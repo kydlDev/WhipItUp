@@ -220,8 +220,8 @@ internal abstract class WeaponFamily
             if (source == null) { ModLog.Warn(Family + "Items: no visual on " + name + " - it keeps the " + VanillaBase + "'s icon"); return; }
             var icon = KyIcons.Render(new KyIconRequest(source)
             {
-                Width = 128,
-                Height = 128,
+                Width = 256,
+                Height = 256,
                 Rotation = IconRotation,
             });
             if (icon == null) { ModLog.Warn(Family + "Items: icon render returned nothing - " + name + " keeps the " + VanillaBase + "'s icon"); return; }
