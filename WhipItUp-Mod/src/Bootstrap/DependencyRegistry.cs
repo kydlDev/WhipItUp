@@ -1,7 +1,7 @@
 using System;
 using KydlCore.Common;
+using KydlCore.Integrations.Valheim;
 using KydlCore.Core;
-using WhipItUp.Integrations.Valheim;
 
 namespace WhipItUp.Bootstrap;
 

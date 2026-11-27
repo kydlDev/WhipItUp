@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -68,9 +69,10 @@ internal static class WeaponNames
     /// The UI text table + the item names + the item descriptions, for Loc.Register. Expected outcome: every name and description key is in the result.
     public static Dictionary<string, string> MergeInto(Dictionary<string, string> ui)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponNames.MergeInto(ui={ui})");
         var all = new Dictionary<string, string>(ui ?? new Dictionary<string, string>());
         foreach (var kv in En) all[kv.Key] = kv.Value;
         foreach (var kv in Desc) all[kv.Key] = kv.Value;
-        return all;
+        { var returnedAt76 = all; if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponNames.MergeInto: returns {returnedAt76} (line 76)"); return returnedAt76; }
     }
 }

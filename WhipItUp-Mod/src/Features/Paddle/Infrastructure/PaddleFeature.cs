@@ -21,8 +21,8 @@ internal sealed class PaddleFeature : IFeature
             _registered = true;
         }
         Running = true;
-        ModLog.Verbose("PaddleFeature: started");
+        ModLog.Verbose($"PaddleFeature: started (running {Running})");
         return Running;
     }
-    public bool Stop() { Running = false; ModLog.Verbose("PaddleFeature: stopped (items stay until the next game start)"); return !Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"PaddleFeature: stopped (running {Running}; items stay until the next game start)"); return !Running; }
 }

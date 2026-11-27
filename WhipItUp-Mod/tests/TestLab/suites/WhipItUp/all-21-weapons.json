@@ -8,6 +8,10 @@
       "do": "hook",
       "name": "whipitup.weapons",
       "contains": "21:"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

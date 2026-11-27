@@ -48,6 +48,10 @@
         "quality": 3
       },
       "contains": "Iron:2"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

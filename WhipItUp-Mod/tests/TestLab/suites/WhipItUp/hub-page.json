@@ -12,7 +12,11 @@
     { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.WhipItUp" }, "contains": "details", "label": "details tab" },
     { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.WhipItUp" }, "contains": "settings", "label": "settings tab" },
     { "do": "hook", "name": "kc.hubClose" },
-    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": false }, "timeout": 5 }
+    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": false }, "timeout": 5 },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [
     { "check": "noErrors", "source": "WhipItUp" }

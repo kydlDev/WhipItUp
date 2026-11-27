@@ -13,6 +13,10 @@
       "name": "whipitup.selftest",
       "notContains": "FAIL",
       "contains": "PASS"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

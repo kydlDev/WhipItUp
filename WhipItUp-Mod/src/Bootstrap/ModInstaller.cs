@@ -7,6 +7,7 @@ using WhipItUp.Features.Skill.Infrastructure;
 using WhipItUp.Features.Viewer.Infrastructure;
 using WhipItUp.Features.Whip.Infrastructure;
 using WhipItUp.Ui;
+using WhipItUp.Core;
 
 namespace WhipItUp.Bootstrap;
 
@@ -26,6 +27,7 @@ internal sealed class ModInstaller
 
     internal ModInstaller(ConfigFile config)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.ModInstaller(config={config})");
         _config = config;
         Deps = new DependencyRegistry();
         Features = new FeatureRegistry(Deps.Trace);
@@ -62,7 +64,7 @@ internal sealed class ModInstaller
         if (!r.IsSuccess) ModLog.Warn("ModInstaller: " + r.Reason);
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this) Current = null;
-        return r.IsSuccess && gone;
+        { var returnedAt67 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt67} (line 67)"); return returnedAt67; }
     }
 
     void Add(IFeature feature)

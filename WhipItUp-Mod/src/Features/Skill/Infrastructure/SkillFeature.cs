@@ -16,8 +16,8 @@ internal sealed class SkillFeature : IFeature
     {
         if (!_registered) { WhipSkill.Register(); _registered = true; }
         Running = true;
-        ModLog.Verbose("SkillFeature: started");
+        ModLog.Verbose($"SkillFeature: started (running {Running})");
         return Running;
     }
-    public bool Stop() { Running = false; ModLog.Verbose("SkillFeature: stopped (the skill stays until the next game start)"); return !Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"SkillFeature: stopped (running {Running}; the skill stays until the next game start)"); return !Running; }
 }

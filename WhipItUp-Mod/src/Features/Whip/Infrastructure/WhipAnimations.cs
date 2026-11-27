@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -29,10 +30,11 @@ internal static class WhipAnimations
 
     static Slot SlotFor(AnimationClip c)
     {
-        if (c == null) return null;
+        if (RuleLog.IsOn()) ModLog.Every("Slot.SlotFor", 2d, $"Slot.SlotFor(c={c})");
+        if (c == null) { if (RuleLog.IsOn()) ModLog.Every("Slot.SlotFor:34", 2d, $"Slot.SlotFor: returns null (line 34) - inputs (c={c})"); return null; }
         foreach (var s in ClipMap)
-            if (c.name == s.Name && Mathf.Abs(c.length - s.Length) <= LengthTolerance) return s;
-        return null;
+            if (c.name == s.Name && Mathf.Abs(c.length - s.Length) <= LengthTolerance) { var returnedAt36 = s; if (RuleLog.IsOn()) ModLog.Every("Slot.SlotFor:36", 2d, $"Slot.SlotFor: returns {returnedAt36} (line 36)"); return returnedAt36; }
+        { if (RuleLog.IsOn()) ModLog.Every("Slot.SlotFor:37", 2d, $"Slot.SlotFor: returns null (line 37) - inputs (c={c})"); return null; }
     }
     /// animator state (short name hash) -> lash clip name in whip_lash_frames.txt
     static readonly Dictionary<int, string> StateToLash = new Dictionary<int, string>
@@ -62,13 +64,14 @@ internal static class WhipAnimations
     /// Number of the game's clip slots on this animator's current controller that play one of our Body_* clips (0 = vanilla controller).
     internal static int ReplacedSlots(Animator a)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Holder.ReplacedSlots(a={a})");
         var aoc = a != null ? a.runtimeAnimatorController as AnimatorOverrideController : null;
-        if (aoc == null) return 0;
+        if (aoc == null) { if (RuleLog.IsOn()) ModLog.Verbose($"Holder.ReplacedSlots: returns 0 (line 69) - inputs (a={a})"); return 0; }
         var list = new List<KeyValuePair<AnimationClip, AnimationClip>>(aoc.overridesCount);
         aoc.GetOverrides(list);
         int n = 0;
         foreach (var kv in list) if (kv.Value != null && kv.Value.name.StartsWith("Body_")) n++;
-        return n;
+        { var returnedAt74 = n; if (RuleLog.IsOn()) ModLog.Verbose($"Holder.ReplacedSlots: returns {returnedAt74} (line 74)"); return returnedAt74; }
     }
 
     /// Plugin.Awake. Expected outcome: all 4 body clips and all 4 lash clips are loaded (returns that check).
@@ -126,7 +129,7 @@ internal static class WhipAnimations
         var original = animator.runtimeAnimatorController;
         if (original == null) { ModLog.Verbose("WhipAnimations: " + who + " has no controller - not attached"); return false; }
         var aoc = OverrideFor(original);
-        if (aoc == null) return false;
+        if (aoc == null) { if (RuleLog.IsOn()) ModLog.Every("Holder.Attach:132", 2d, $"Holder.Attach: returns false (line 132) - inputs (animator={animator}, who={who})"); return false; }
         Swap(animator, aoc, who);
         Attached[animator] = new Holder { Original = original, Count = 1 };
         ModLog.Verbose("WhipAnimations: " + who + " now plays the whip clips (controller '" + original.name + "' -> override, " + Attached.Count + " character(s) attached)");
@@ -139,7 +142,7 @@ internal static class WhipAnimations
     internal static bool Detach(Animator animator, string who)
     {
         Holder h;
-        if (animator == null || !Attached.TryGetValue(animator, out h)) { CleanDead(); return true; }
+        if (animator == null || !Attached.TryGetValue(animator, out h)) { CleanDead(); { if (RuleLog.IsOn()) ModLog.Verbose($"Holder.Detach: returns true (line 145) - inputs (animator={animator}, who={who})"); return true; } }
         if (--h.Count > 0) { ModLog.Verbose("WhipAnimations: " + who + " still holds a whip (holders " + h.Count + ")"); return false; }
         h.Count = 0;
         h.ReleaseFrame = Time.frameCount;
@@ -151,7 +154,7 @@ internal static class WhipAnimations
     /// Expected outcome: the number of characters restored this frame.
     internal static int Tick()
     {
-        if (Attached.Count == 0) return 0;
+        if (Attached.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("Holder.Tick:157", 2d, $"Holder.Tick: returns 0 (line 157) - when Attached.Count == 0: Attached.Count={(Attached.Count)}"); return 0; }
         List<Animator> done = null;
         foreach (var kv in Attached)
         {
@@ -160,17 +163,17 @@ internal static class WhipAnimations
             if (done == null) done = new List<Animator>();
             done.Add(kv.Key);
         }
-        if (done == null) return 0;
+        if (done == null) { if (RuleLog.IsOn()) ModLog.Every("Holder.Tick:166", 2d, $"Holder.Tick: returns 0 (line 166) - when done == null: done={(done)}"); return 0; }
         foreach (var a in done)
         {
             var h = Attached[a];
             Attached.Remove(a);
-            if (a == null) { ModLog.Verbose("WhipAnimations: released animator was destroyed - nothing to put back"); continue; }
+            if (a == null) { ModLog.Verbose($"WhipAnimations: released animator was destroyed - nothing to put back (still attached: {Attached.Count})"); continue; }
             string who = a.transform.root != null ? a.transform.root.name : a.name;
             if (a.runtimeAnimatorController is AnimatorOverrideController) Swap(a, h.Original, who);
             ModLog.Verbose("WhipAnimations: " + who + " back to '" + (h.Original != null ? h.Original.name : "null") + "' (" + Attached.Count + " character(s) still attached)");
         }
-        return done.Count;
+        { var returnedAt176 = done.Count; if (RuleLog.IsOn()) ModLog.Every("Holder.Tick:176", 2d, $"Holder.Tick: returns {returnedAt176} (line 176)"); return returnedAt176; }
     }
 
     static readonly Dictionary<int, float> FloatParams = new Dictionary<int, float>();
@@ -181,7 +184,7 @@ internal static class WhipAnimations
     /// every float / int / bool parameter are carried over. Expected outcome: true when the controller was set.
     static bool Swap(Animator a, RuntimeAnimatorController controller, string who)
     {
-        if (a == null || controller == null) return false;
+        if (a == null || controller == null) { if (RuleLog.IsOn()) ModLog.Every("Holder.Swap:187", 2d, $"Holder.Swap: returns false (line 187) - inputs (a={a}, controller={controller}, who={who})"); return false; }
         int layers = a.isInitialized ? a.layerCount : 0;
         var hashes = new int[layers];
         var times = new float[layers];
@@ -213,7 +216,7 @@ internal static class WhipAnimations
         if (restored < layers) { SwapsLosingState++; LastSwapLoss = who + " -> '" + controller.name + "': " + restored + " of " + layers + " layer state(s)"; }
         ModLog.Verbose("WhipAnimations: " + who + " controller -> '" + controller.name + "', " + restored + " of " + layers + " layer state(s) and "
             + (FloatParams.Count + IntParams.Count + BoolParams.Count) + " parameter(s) carried over (layer 0 state " + (layers > 0 ? hashes[0].ToString() : "-") + ")");
-        return a.runtimeAnimatorController == controller;
+        { var returnedAt219 = a.runtimeAnimatorController == controller; if (RuleLog.IsOn()) ModLog.Every("Holder.Swap:219", 2d, $"Holder.Swap: returns {returnedAt219} (line 219)"); return returnedAt219; }
     }
 
     static void CleanDead()
@@ -227,7 +230,7 @@ internal static class WhipAnimations
     static AnimatorOverrideController OverrideFor(RuntimeAnimatorController original)
     {
         AnimatorOverrideController aoc;
-        if (Overrides.TryGetValue(original, out aoc)) return aoc;
+        if (Overrides.TryGetValue(original, out aoc)) { var returnedAt233 = aoc; if (RuleLog.IsOn()) ModLog.Every("Holder.OverrideFor:233", 2d, $"Holder.OverrideFor: returns {returnedAt233} (line 233)"); return returnedAt233; }
         aoc = new AnimatorOverrideController(original) { name = original.name + "_WhipItUp" };
         var list = new List<KeyValuePair<AnimationClip, AnimationClip>>(aoc.overridesCount);
         aoc.GetOverrides(list);
@@ -256,27 +259,28 @@ internal static class WhipAnimations
             if (!found.Contains(slot.Key)) ModLog.Warn("WhipAnimations: the game's controller '" + original.name + "' has no clip '" + slot.Name + "' of " + slot.Length.ToString("0.000") + " s - its whip clip is not used (game update?)");
         ModLog.Verbose("WhipAnimations: override of '" + original.name + "' made: " + replaced + " clip slot(s) replaced of " + list.Count);
         Overrides[original] = aoc;
-        return aoc;
+        { var returnedAt262 = aoc; if (RuleLog.IsOn()) ModLog.Every("Holder.OverrideFor:262", 2d, $"Holder.OverrideFor: returns {returnedAt262} (line 262)"); return returnedAt262; }
     }
 
     /// Keyed lash clip for the animator's current attack state: the lash clip name and the state's normalized time (0..1).
     /// Prefers the next state during a transition. Expected outcome: false when no whip clip state plays (or the clips are not attached).
     internal static bool CurrentLash(Animator animator, out string clip, out float t)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Holder.CurrentLash", 2d, $"Holder.CurrentLash(animator={animator})");
         clip = null;
         t = 0f;
-        if (animator == null || Lash == null || !Attached.ContainsKey(animator)) return false;
+        if (animator == null || Lash == null || !Attached.ContainsKey(animator)) { if (RuleLog.IsOn()) ModLog.Every("Holder.CurrentLash:272", 2d, $"Holder.CurrentLash: returns false (line 272) - inputs (animator={animator})"); return false; }
         for (int l = 0; l < animator.layerCount; l++)
         {
             if (animator.IsInTransition(l))
             {
                 var next = animator.GetNextAnimatorStateInfo(l);
-                if (StateToLash.TryGetValue(next.shortNameHash, out clip) && Lash.Get(clip) != null) { t = next.normalizedTime; return true; }
+                if (StateToLash.TryGetValue(next.shortNameHash, out clip) && Lash.Get(clip) != null) { t = next.normalizedTime; { if (RuleLog.IsOn()) ModLog.Every("Holder.CurrentLash:278", 2d, $"Holder.CurrentLash: returns true (line 278) - inputs (animator={animator})"); return true; } }
             }
             var cur = animator.GetCurrentAnimatorStateInfo(l);
-            if (StateToLash.TryGetValue(cur.shortNameHash, out clip) && Lash.Get(clip) != null) { t = cur.normalizedTime; return true; }
+            if (StateToLash.TryGetValue(cur.shortNameHash, out clip) && Lash.Get(clip) != null) { t = cur.normalizedTime; { if (RuleLog.IsOn()) ModLog.Every("Holder.CurrentLash:281", 2d, $"Holder.CurrentLash: returns true (line 281) - inputs (animator={animator})"); return true; } }
         }
         clip = null;
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("Holder.CurrentLash:284", 2d, $"Holder.CurrentLash: returns false (line 284) - inputs (animator={animator})"); return false; }
     }
 }

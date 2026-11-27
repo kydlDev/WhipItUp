@@ -2,11 +2,12 @@ using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
-using Jotunn.Utils;
 using KydlCore.Common;
+using WhipItUp.Configuration;
 using UnityEngine;
 using WhipItUp.Bootstrap;
 using WhipItUp.Ui;
+using WhipItUp.Core;
 
 namespace WhipItUp;
 
@@ -15,16 +16,14 @@ namespace WhipItUp;
 /// Entry point. Order in Awake matters: log first, then the config (player settings), then text, then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(Jotunn.Main.ModGuid)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.1")]     // the UI (hub, windows, input lock): manifest KydlDev-KydlCore-1.1.1, same version
-// Weapons, recipes and skill levels exist in the shared world: everybody needs the same version (MIGRATION_DECISIONS "Network compatibility").
-[NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]     // the UI (hub, windows, input lock): manifest KydlDev-KydlCore-1.2.0, same version
+// Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave; no Jotunn - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
     public const string ModGuid = "com.kydldev.WhipItUp";
     public const string ModName = "WhipItUp";
-    public const string ModVersion = "2.0.1";
+    public const string ModVersion = "2.0.2";
     public const string BundleName = "whipitup";
 
     internal static Plugin Instance;
@@ -38,8 +37,12 @@ public class Plugin : BaseUnityPlugin
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " + File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") + ")");
+        WhipItUp.Core.RuleLog.Sink = ModLog.Verbose;   // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
+        WhipItUp.Core.RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
 
         ModSettings.Bind(Config);
+
+        int adminShared = ModSync.ShareAdminOnly(Config);     // network check + server-decided settings (KydlCore KyNetwork)
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(Weapons.WeaponNames.MergeInto(UiText.En));   // English only (PROJECT_RULES 15)
 
@@ -88,6 +91,7 @@ public class Plugin : BaseUnityPlugin
 
     void Update()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Plugin.Update", 2d, $"Plugin.Update(): watcher {(_cfgWatcher != null)}");
         if (_cfgWatcher != null) _cfgWatcher.Tick();
         Weapons.WhipAnimations.Tick();     // T-013: put the game's controller back one frame after a whip visual went away (also when off)
     }
@@ -97,6 +101,6 @@ public class Plugin : BaseUnityPlugin
         Config.SettingChanged -= OnSettingChanged;
         if (_installer != null) { _installer.Uninstall(); _installer = null; }
         if (_cfgWatcher != null) { _cfgWatcher.Dispose(); _cfgWatcher = null; }
-        ModLog.Verbose("Plugin: destroyed");
+        ModLog.Verbose($"Plugin: destroyed (installer gone {(_installer == null)}, watcher gone {(_cfgWatcher == null)})");
     }
 }

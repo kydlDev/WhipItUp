@@ -1,6 +1,6 @@
-using Jotunn.Managers;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -26,6 +26,7 @@ internal sealed class WhipItems : WeaponFamily
     /// Bends every lash bone around the model's Z axis (the icon camera looks along Z) so the lash winds into an outward spiral.
     static void CoilForIcon(Transform root, Transform[] bones)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"WhipItems.CoilForIcon(root={root}, bones={bones})");
         int n = bones.Length;
         for (int i = 0; i < n; i++)
         {
@@ -58,7 +59,7 @@ internal sealed class WhipItems : WeaponFamily
     /// an enemy it hits gets the lash wrapped around its body and is pulled toward the player (GrabPullPatch).
     protected override bool ConfigureSecondary(ItemDrop.ItemData.SharedData shared, int rank, float main, string name)
     {
-        var spear = PrefabManager.Instance.GetPrefab(GrabSource);
+        var spear = KyPrefabs.Get(GrabSource);
         var drop = spear != null ? spear.GetComponent<ItemDrop>() : null;
         var src = drop != null ? drop.m_itemData.m_shared.m_secondaryAttack : null;
         if (src == null || string.IsNullOrEmpty(src.m_attackAnimation)) { ModLog.Error("WhipItems: '" + GrabSource + "' secondary not found - " + name + " has no attack 2"); return src != null; }
@@ -99,6 +100,6 @@ internal sealed class WhipItems : WeaponFamily
         a.m_maxYAngle = from.m_maxYAngle;
         ModLog.Verbose("WhipItems: " + name + " attack 2 hit shape: " + before + " -> height " + a.m_attackHeight + ", width " + a.m_attackRayWidth + " (+" + a.m_attackRayWidthCharExtra
             + "), char heights " + a.m_attackHeightChar1 + " / " + a.m_attackHeightChar2 + ", offset " + a.m_attackOffset + ", max pitch " + a.m_maxYAngle + " (= attack 1)");
-        return Mathf.Approximately(a.m_attackHeight, from.m_attackHeight) && Mathf.Approximately(a.m_attackRayWidth, from.m_attackRayWidth);
+        { var returnedAt103 = Mathf.Approximately(a.m_attackHeight, from.m_attackHeight) && Mathf.Approximately(a.m_attackRayWidth, from.m_attackRayWidth); if (RuleLog.IsOn()) ModLog.Every("WhipItems.CopyHitShape:103", 2d, $"WhipItems.CopyHitShape: returns {returnedAt103} (line 103)"); return returnedAt103; }
     }
 }

@@ -1,5 +1,6 @@
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Sounds;
 
@@ -18,7 +19,7 @@ internal sealed class SoundStartOffset : MonoBehaviour
 
     void Update()
     {
-        if (StartSeconds <= 0f || _sources == null || ++_frames > 10) { enabled = false; return; }
+        if (StartSeconds <= 0f || _sources == null || ++_frames > 10) { enabled = false; { if (RuleLog.IsOn()) ModLog.Every("SoundStartOffset.Update:22", 2d, $"SoundStartOffset.Update: returns (line 22) - when StartSeconds <= 0f || _sources == null || ++_frames > 10: StartSeconds={(StartSeconds)}, _sources={(_sources)}, _frames={(_frames)}"); return; } }
         foreach (var s in _sources)
         {
             if (s == null || s.clip == null || !s.isPlaying || s.time >= StartSeconds) continue;

@@ -1,5 +1,6 @@
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -16,7 +17,7 @@ internal static class WhipStand
     /// Runs once per stand visual (the stand does not move). Expected outcome: the board normal the coil must lie in (zero = not posed).
     internal static Vector3 LayIntoBoard(Transform transform, ItemStand stand, Vector3 start)
     {
-        if (stand == null) return Vector3.zero;
+        if (stand == null) { var returnedAt20 = Vector3.zero; if (RuleLog.IsOn()) ModLog.Every("WhipStand.LayIntoBoard:20", 2d, $"WhipStand.LayIntoBoard: returns {returnedAt20} (line 20)"); return returnedAt20; }
         MeshFilter board = null;
         float bestVol = 0f;
         foreach (var mf in stand.GetComponentsInChildren<MeshFilter>())
@@ -42,7 +43,7 @@ internal static class WhipStand
         // in-plane directions: 'down' = world down on the board (a ground board: keep the handle's current heading instead)
         var axisNow = start - transform.position;
         float h = axisNow.magnitude;
-        if (h < 1e-4f) { ModLog.Verbose("WhipMotion: item stand pose skipped - lash start on the grip"); return Vector3.zero; }
+        if (h < 1e-4f) { ModLog.Verbose($"WhipMotion: item stand pose skipped - lash start on the grip (h {h})"); return Vector3.zero; }
         var dn = Vector3.ProjectOnPlane(Vector3.down, n);
         if (dn.sqrMagnitude < 0.05f) dn = Vector3.ProjectOnPlane(-axisNow, n);
         dn.Normalize();
@@ -60,6 +61,6 @@ internal static class WhipStand
         transform.position += move;
         ModLog.Verbose("WhipMotion: laid into " + stand.name + " board '" + board.name + "' (" + size.ToString("F2") + " m, normal " + n.ToString("F2") + ", " + outward.ToString("0.000")
             + " m in front): handle " + StandHandleTiltDeg + " deg below the board's horizontal, moved " + move.magnitude.ToString("0.000") + " m to centre coil + grip on the board");
-        return n;
+        { var returnedAt64 = n; if (RuleLog.IsOn()) ModLog.Every("WhipStand.LayIntoBoard:64", 2d, $"WhipStand.LayIntoBoard: returns {returnedAt64} (line 64)"); return returnedAt64; }
     }
 }

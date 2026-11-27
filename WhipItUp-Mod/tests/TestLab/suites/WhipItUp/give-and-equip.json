@@ -46,6 +46,10 @@
         "prefab": "Whip_V1"
       },
       "min": 0
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

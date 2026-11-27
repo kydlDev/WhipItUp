@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -34,9 +35,10 @@ internal sealed class WeaponArt
 
     static long BoneKey(string n)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BoneKey", 2d, $"WeaponArt.BoneKey(n={n})");
         var p = n.Split('_');
         int c, b;
-        return p.Length == 3 && int.TryParse(p[1], out c) && int.TryParse(p[2], out b) ? c * 1000L + b : long.MaxValue;
+        { var returnedAt41 = p.Length == 3 && int.TryParse(p[1], out c) && int.TryParse(p[2], out b) ? c * 1000L + b : long.MaxValue; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BoneKey:41", 2d, $"WeaponArt.BoneKey: returns {returnedAt41} (line 41)"); return returnedAt41; }
     }
 
     // Baked icon-pose meshes by item name: the F6 viewer asks for the coiled whip at every switch click, and a baked mesh is not freed with the
@@ -54,7 +56,7 @@ internal sealed class WeaponArt
         }
         mesh = BakePosed(name);
         if (mesh != null) _baked[name] = mesh;
-        return mesh;
+        { var returnedAt59 = mesh; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BakedFor:59", 2d, $"WeaponArt.BakedFor: returns {returnedAt59} (line 59)"); return returnedAt59; }
     }
 
     /// A static copy of the skinned mesh in the PoseForIcon pose (BakeMesh). Null on failure (the icon then uses the rest pose).
@@ -67,7 +69,7 @@ internal sealed class WeaponArt
             var anim = inst.GetComponent<Animator>();
             if (anim != null) UnityEngine.Object.DestroyImmediate(anim);
             var smr = inst.GetComponentInChildren<SkinnedMeshRenderer>(true);
-            if (smr == null) return null;
+            if (smr == null) { if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BakePosed:72", 2d, $"WeaponArt.BakePosed: returns null (line 72) - inputs (name={name})"); return null; }
             var bones = new List<Transform>();
             foreach (var t in inst.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fall_")) bones.Add(t);
             bones.Sort((a, b) => BoneKey(a.name).CompareTo(BoneKey(b.name)));   // chain, then bone number (fall_00_10 after fall_00_9)
@@ -127,7 +129,7 @@ internal sealed class WeaponArt
         SetTexture(material, "_MetallicGlossMap", _metalGloss, "_METALLICGLOSSMAP");
 
         int made = 0;
-        if (Skinned) return ApplySkinned(prefab, filters, material, rotation, grip, scale);
+        if (Skinned) { var returnedAt132 = ApplySkinned(prefab, filters, material, rotation, grip, scale); if (RuleLog.IsOn()) ModLog.Every("WeaponArt.Apply:132", 2d, $"WeaponArt.Apply: returns {returnedAt132} (line 132)"); return returnedAt132; }
         foreach (var f in filters)
         {
             var old = f.GetComponent<MeshRenderer>();
@@ -183,6 +185,7 @@ internal sealed class WeaponArt
     /// false = the rest pose, which the F6 viewer shows, D-048 Q3). Null if the item has no visual.
     public GameObject CreateIconSource(GameObject itemPrefab, string name, bool iconPose = true)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource", 2d, $"WeaponArt.CreateIconSource(itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})");
         Material mat = null;
         foreach (var r in itemPrefab.GetComponentsInChildren<Renderer>(true))
         {
@@ -190,12 +193,12 @@ internal sealed class WeaponArt
             mat = r.sharedMaterial;
             break;
         }
-        if (mat == null || Mesh == null) return null;
+        if (mat == null || Mesh == null) { if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource:196", 2d, $"WeaponArt.CreateIconSource: returns null (line 196) - inputs (itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})"); return null; }
         var mesh = iconPose && Skinned && PoseForIcon != null ? BakedFor(name) : Mesh;
         var go = new GameObject(name + "_IconSource");
         go.AddComponent<MeshFilter>().sharedMesh = mesh != null ? mesh : Mesh;
         go.AddComponent<MeshRenderer>().sharedMaterial = mat;
-        return go;
+        { var returnedAt201 = go; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource:201", 2d, $"WeaponArt.CreateIconSource: returns {returnedAt201} (line 201)"); return returnedAt201; }
     }
 
     /// Re-applies the hand alignment to every visual made so far (called when a Tunable changes in KydlTools).
@@ -216,6 +219,7 @@ internal sealed class WeaponArt
 
     static void Align(Transform t, Vector3 rotation, float grip, float scale)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponArt.Align", 2d, $"WeaponArt.Align(t={t}, rotation={rotation}, grip={grip}, scale={scale})");
         var q = Quaternion.Euler(rotation);
         t.localRotation = q;
         t.localScale = Vector3.one * scale;

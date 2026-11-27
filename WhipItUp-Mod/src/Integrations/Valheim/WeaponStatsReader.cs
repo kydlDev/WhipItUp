@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Ui;
 
@@ -71,7 +72,7 @@ internal static class WeaponStatsReader
                 + ", attack 2 " + (s.Attack2 != null ? LineText(s.Attack2) : "none") + ", block " + N(s.BlockPower) + " (+" + N(s.BlockPowerPerLevel) + "/level), parry x" + N(s.ParryBonus)
                 + ", deflection " + N(s.DeflectionForce) + " (+" + N(s.DeflectionForcePerLevel) + "/level), durability " + N(s.Durability) + " (+" + N(s.DurabilityPerLevel) + "/level), station '"
                 + s.Station + "' " + s.StationLevel + ", " + s.Ingredients.Count + " ingredient(s)");
-            return s;
+            { var returnedAt75 = s; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.Read:75", 2d, $"WeaponStatsReader.Read: returns {returnedAt75} (line 75)"); return returnedAt75; }
         }
         catch (NullReferenceException ex)
         {
@@ -87,6 +88,7 @@ internal static class WeaponStatsReader
 
     static WeaponStats.AttackLine Line(Attack a)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.Line", 2d, $"WeaponStatsReader.Line(a={a})");
         return new WeaponStats.AttackLine
         {
             DamageMultiplier = a.m_damageMultiplier,
@@ -100,6 +102,7 @@ internal static class WeaponStatsReader
     /// Only damage types the weapon really has (a type with base 0 and no per-level gain is left out).
     static void AddDamage(WeaponStats s, string type, float baseValue, float perLevel)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.AddDamage", 2d, $"WeaponStatsReader.AddDamage(s={s}, type={type}, baseValue={baseValue}, perLevel={perLevel})");
         if (baseValue > 0f || perLevel > 0f) s.Damage.Add(new WeaponStats.DamageLine(type, baseValue, perLevel));
     }
 
@@ -119,22 +122,25 @@ internal static class WeaponStatsReader
     /// The shown name of the skill an item trains: our Whips skill, else the game's own text.
     static string SkillName(Skills.SkillType type)
     {
-        if (type != Skills.SkillType.None && type == Weapons.WhipSkill.Type) return Weapons.WhipSkill.Name;
-        return Localize("$skill_" + type.ToString().ToLowerInvariant());
+        if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName", 2d, $"WeaponStatsReader.SkillName(type={type})");
+        if (type != Skills.SkillType.None && type == Weapons.WhipSkill.Type) { var returnedAt126 = Weapons.WhipSkill.Name; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName:126", 2d, $"WeaponStatsReader.SkillName: returns {returnedAt126} (line 126)"); return returnedAt126; }
+        { var returnedAt127 = Localize("$skill_" + type.ToString().ToLowerInvariant()); if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName:127", 2d, $"WeaponStatsReader.SkillName: returns {returnedAt127} (line 127)"); return returnedAt127; }
     }
 
     static string Localize(string token) { return Localization.instance != null ? Localization.instance.Localize(token) : token; }
 
     static string DamageText(WeaponStats s)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.DamageText", 2d, $"WeaponStatsReader.DamageText(s={s})");
         var parts = new List<string>();
         foreach (var d in s.Damage) parts.Add(d.Type + " " + N(d.Base) + " (+" + N(d.PerLevel) + "/level)");
-        return string.Join(", ", parts.ToArray());
+        { var returnedAt137 = string.Join(", ", parts.ToArray()); if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.DamageText:137", 2d, $"WeaponStatsReader.DamageText: returns {returnedAt137} (line 137)"); return returnedAt137; }
     }
 
     static string LineText(WeaponStats.AttackLine a)
     {
-        return "(damage x" + N(a.DamageMultiplier) + ", force x" + N(a.ForceMultiplier) + ", stagger x" + N(a.StaggerMultiplier) + ", stamina " + N(a.Stamina) + ", reach " + N(a.Range) + " m)";
+        if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.LineText", 2d, $"WeaponStatsReader.LineText(a={a})");
+        { var returnedAt143 = "(damage x" + N(a.DamageMultiplier) + ", force x" + N(a.ForceMultiplier) + ", stagger x" + N(a.StaggerMultiplier) + ", stamina " + N(a.Stamina) + ", reach " + N(a.Range) + " m)"; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.LineText:143", 2d, $"WeaponStatsReader.LineText: returns {returnedAt143} (line 143)"); return returnedAt143; }
     }
 
     static string N(float v) { return v.ToString("0.##", CultureInfo.InvariantCulture); }

@@ -1,6 +1,7 @@
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 namespace WhipItUp.Weapons;
 
 /// <summary>
@@ -15,12 +16,12 @@ internal static class GrabPullPatch
     [HarmonyPrefix]
     static void Prefix(Character __instance, HitData hit)
     {
-        if (hit == null || __instance == null) return;
+        if (hit == null || __instance == null) { if (RuleLog.IsOn()) ModLog.Every("GrabPullPatch.Prefix:19", 2d, $"GrabPullPatch.Prefix: returns (line 19) - inputs (__instance={__instance}, hit={hit})"); return; }
         var attacker = hit.GetAttacker() as Humanoid;
-        if (attacker == null || attacker == __instance || !SecondaryRef(attacker)) return;
+        if (attacker == null || attacker == __instance || !SecondaryRef(attacker)) { if (RuleLog.IsOn()) ModLog.Every("GrabPullPatch.Prefix:21", 2d, $"GrabPullPatch.Prefix: returns (line 21) - inputs (__instance={__instance}, hit={hit})"); return; }
         var weapon = attacker.GetCurrentWeapon();
         var prefab = weapon != null ? weapon.m_dropPrefab : null;
-        if (prefab == null || !prefab.name.StartsWith(WhipItems.FamilyName + "_V")) return;
+        if (prefab == null || !prefab.name.StartsWith(WhipItems.FamilyName + "_V")) { if (RuleLog.IsOn()) ModLog.Every("GrabPullPatch.Prefix:24", 2d, $"GrabPullPatch.Prefix: returns (line 24) - inputs (__instance={__instance}, hit={hit})"); return; }
         var dir = attacker.transform.position - __instance.transform.position;
         dir.y = 0f;
         float dist = dir.magnitude;

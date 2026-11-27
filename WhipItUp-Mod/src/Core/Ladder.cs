@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -92,14 +93,15 @@ internal static class Ladder
     /// Expected outcome: a non-empty id.
     public static string Resolve(Ingredient ingredient, Func<string, bool> exists)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("Ingredient.Resolve", 2d, $"Ingredient.Resolve(ingredient={ingredient}, exists={exists})");
         if (ingredient.Candidates != null)
         {
             foreach (var id in ingredient.Candidates)
             {
-                if (exists(id)) return id;
+                if (exists(id)) { var returnedAt101 = id; if (RuleLog.IsOn()) RuleLog.Every("Ingredient.Resolve:101", 2d, $"Ingredient.Resolve: returns {returnedAt101} (line 101)"); return returnedAt101; }
             }
         }
-        return ingredient.Item;
+        { var returnedAt104 = ingredient.Item; if (RuleLog.IsOn()) RuleLog.Every("Ingredient.Resolve:104", 2d, $"Ingredient.Resolve: returns {returnedAt104} (line 104)"); return returnedAt104; }
     }
 
     /// How much of an ingredient the game charges at a quality level: a mirror of the game's `Piece.Requirement.GetAmount`
@@ -107,17 +109,19 @@ internal static class Ladder
     /// Jotunn's RequirementConfig does not set `m_upgraderResource`, so the base amount is not added on upgrades.
     public static int UpgradeAmount(Ingredient ingredient, int quality)
     {
-        if (quality <= 1) return ingredient.Amount;
-        if (ingredient.FlatUpgrade) return ingredient.AmountPerLevel;     // FlatUpgradePatch (D-105)
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Ingredient.UpgradeAmount(ingredient={ingredient}, quality={quality})");
+        if (quality <= 1) { var returnedAt113 = ingredient.Amount; if (RuleLog.IsOn()) RuleLog.Verbose($"Ingredient.UpgradeAmount: returns {returnedAt113} (line 113)"); return returnedAt113; }
+        if (ingredient.FlatUpgrade) { var returnedAt114 = ingredient.AmountPerLevel; if (RuleLog.IsOn()) RuleLog.Verbose($"Ingredient.UpgradeAmount: returns {returnedAt114} (line 114)"); return returnedAt114; }     // FlatUpgradePatch (D-105)
         float factor = quality < 4 ? quality - 1 : 4f + (quality - 4) / 2f;
-        return (int)Math.Floor(factor * ingredient.AmountPerLevel);
+        { var returnedAt116 = (int)Math.Floor(factor * ingredient.AmountPerLevel); if (RuleLog.IsOn()) RuleLog.Verbose($"Ingredient.UpgradeAmount: returns {returnedAt116} (line 116)"); return returnedAt116; }
     }
 
     /// Rank number 1..7 -> index 0..6. Throws for anything else.
     public static int Index(int rank)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("Ingredient.Index", 2d, $"Ingredient.Index(rank={rank})");
         if (rank < 1 || rank > Ranks) throw new ArgumentOutOfRangeException(nameof(rank), rank, "rank is 1.." + Ranks);
-        return rank - 1;
+        { var returnedAt124 = rank - 1; if (RuleLog.IsOn()) RuleLog.Every("Ingredient.Index:124", 2d, $"Ingredient.Index: returns {returnedAt124} (line 124)"); return returnedAt124; }
     }
 
     public static string PrefabName(string family, int rank) { Index(rank); return family + "_V" + rank; }
@@ -138,6 +142,7 @@ internal static class Ladder
     /// One line per rank for logs / the debug command.
     public static IEnumerable<string> Describe(string family, Func<int, float> blunt)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Ingredient.Describe(family={family}, blunt={blunt})");
         for (int rank = 1; rank <= Ranks; rank++)
         {
             int i = rank - 1;

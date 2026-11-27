@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -21,6 +22,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     static readonly Dictionary<int, string> AttackStates = new Dictionary<int, string>();
     static WhipMotion()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"WhipMotion.WhipMotion(): attack states {AttackStates.Count}");
         foreach (var n in new[] { "swing_sword 0", "swing_sword 1", "swing_sword 2", "swing_longsword0", "swing_longsword1", "swing_longsword2", "spear_throw" })
             AttackStates[Animator.StringToHash(n)] = n;
     }
@@ -34,6 +36,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     void OnEnable() { _holder = GetComponentInParent<Character>(); _sinceAttack = 99f; _grabTarget = null; _attachTried = false; _standChecked = -1; _standPosed = false; _coilNormal = Vector3.zero; Live.Add(this); }
     void OnDisable()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"WhipMotion.OnDisable(): live {Live.Count}");
         Live.Remove(this);
         if (_attachTried) WhipAnimations.Detach(_attached, _holder != null ? _holder.name : "a whip holder");
         _attachTried = false;
@@ -61,7 +64,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         float prev = newSwing ? -1f : _lastKeyedT;
         _lastKeyedClip = clip;
         _lastKeyedT = t;
-        if (c == null || c.CrackTime < 0f || !(prev < c.CrackTime && t >= c.CrackTime)) return false;
+        if (c == null || c.CrackTime < 0f || !(prev < c.CrackTime && t >= c.CrackTime)) { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.Crack:67", 2d, $"WhipMotion.Crack: returns false (line 67) - inputs (lash={lash}, clip={clip}, t={t})"); return false; }
         // one crack per swing: a hit of THIS swing already played its slap (TEST-021: hit 2's slap + its crack 0.26 s later = a double sound)
         float slap = Sounds.SlapOncePerSwingPatch.LastSlapTime;
         if (slap >= _swingStart)
@@ -86,13 +89,13 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     {
         string clip;
         float t;
-        if (!WhipAnimations.CurrentLash(_attached, out clip, out t)) { _keyedClip = null; _lastKeyedClip = null; return false; }
+        if (!WhipAnimations.CurrentLash(_attached, out clip, out t)) { _keyedClip = null; _lastKeyedClip = null; { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.DriveKeyed:92", 2d, $"WhipMotion.DriveKeyed: returns false (line 92) - inputs (chains={chains})"); return false; } }
         var lash = WhipAnimations.Lash;
         var self = transform;
         chains.Override = (c, i) =>
         {
             float x, y, z;
-            return lash.Sample(clip, t, i, out x, out y, out z) ? self.TransformPoint(new Vector3(x, y, z)) : chains.NodePosition(c, i);
+            { var returnedAt98 = lash.Sample(clip, t, i, out x, out y, out z) ? self.TransformPoint(new Vector3(x, y, z)) : chains.NodePosition(c, i); if (RuleLog.IsOn()) ModLog.Every("WhipMotion.DriveKeyed:98", 2d, $"WhipMotion.DriveKeyed: returns {returnedAt98} (line 98)"); return returnedAt98; }
         };
         chains.Pull = 60f;
         chains.GravityScale = 0f;
@@ -112,7 +115,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             _nextKeyedLog = Time.time + 0.25f;
             _keyedClip = clip;
         }
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.DriveKeyed:118", 2d, $"WhipMotion.DriveKeyed: returns true (line 118) - inputs (chains={chains})"); return true; }
     }
 
     // ---- read by the in-game tests (Testing/InGameTests, run by the user's GameProbe) ----------------------------------------------
@@ -146,10 +149,10 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             {
                 if (stand == "item stand" && !_standPosed && chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f) { _standPosed = true; _coilNormal = WhipStand.LayIntoBoard(transform, GetComponentInParent<ItemStand>(), chains.RootPosition(0)); }
                 DriveCoil(chains, 1f, "coiled (" + stand + ")");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.Drive:152", 2d, $"WhipMotion.Drive: returns (line 152) - inputs (chains={chains}, dt={dt})"); return; }
             }
             SetMode("free (dropped)");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.Drive:155", 2d, $"WhipMotion.Drive: returns (line 155) - inputs (chains={chains}, dt={dt})"); return; }
         }
         if (!_attachTried)
         {
@@ -176,16 +179,16 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             chains.Pull = ModSettings.WhipGrabPull.Value;
             chains.GravityScale = 0f;
             SetMode("grab");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.Drive:182", 2d, $"WhipMotion.Drive: returns (line 182) - inputs (chains={chains}, dt={dt})"); return; }
         }
         _grabTarget = null;
-        if (DriveKeyed(chains)) { _sinceAttack = 0f; return; }
+        if (DriveKeyed(chains)) { _sinceAttack = 0f; { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.Drive:185", 2d, $"WhipMotion.Drive: returns (line 185) - inputs (chains={chains}, dt={dt})"); return; } }
         if (attacking)
         {
             chains.Pull = ModSettings.WhipLashStiffness.Value;
             chains.GravityScale = ModSettings.WhipLashGravity.Value;
             SetMode("lash");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.Drive:191", 2d, $"WhipMotion.Drive: returns (line 191) - inputs (chains={chains}, dt={dt})"); return; }
         }
         // idle: wind into the coil quickly (linear blend over CoilReturnSeconds), no gravity once coiled
         DriveCoil(chains, Mathf.Clamp01(_sinceAttack / Mathf.Max(0.01f, ModSettings.WhipCoilReturnSeconds.Value)), null);
@@ -196,16 +199,17 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// The coil's 'down' for a handle axis: in the hand the world down across the handle; on a board the in-plane perpendicular that points down.
     internal static Vector3 CoilDown(Vector3 axis, Vector3 planeNormal, Vector3 fallbackRight)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WhipMotion.CoilDown", 2d, $"WhipMotion.CoilDown(axis={axis}, planeNormal={planeNormal}, fallbackRight={fallbackRight})");
         Vector3 down;
         if (planeNormal != Vector3.zero)
         {
             down = Vector3.Cross(planeNormal, axis);
             if (Vector3.Dot(down, Vector3.down) < 0f) down = -down;
-            if (down.sqrMagnitude > 1e-6f) return down.normalized;
+            if (down.sqrMagnitude > 1e-6f) { var returnedAt208 = down.normalized; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.CoilDown:208", 2d, $"WhipMotion.CoilDown: returns {returnedAt208} (line 208)"); return returnedAt208; }
         }
         down = Vector3.ProjectOnPlane(Vector3.down, axis);
         if (down.sqrMagnitude < 1e-4f) down = Vector3.ProjectOnPlane(fallbackRight, axis);
-        return down.normalized;
+        { var returnedAt212 = down.normalized; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.CoilDown:212", 2d, $"WhipMotion.CoilDown: returns {returnedAt212} (line 212)"); return returnedAt212; }
     }
 
     int _standChecked = -1;
@@ -215,7 +219,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// looked up again every 0.5 s, because the game may parent the visual to the stand after creating it. Logged when it changes.
     string StandName()
     {
-        if (_standChecked == 1 && (_stand != null || Time.time < _standNextCheck)) return _stand;
+        if (_standChecked == 1 && (_stand != null || Time.time < _standNextCheck)) { var returnedAt222 = _stand; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.StandName:222", 2d, $"WhipMotion.StandName: returns {returnedAt222} (line 222)"); return returnedAt222; }
         string was = _standChecked == 1 ? _stand ?? "none" : "unknown";
         _standChecked = 1;
         _standNextCheck = Time.time + 0.5f;
@@ -228,7 +232,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// The idle coil. back = 0..1 blend from the lash into the coil (1 = settled, kinematic). standMode = the mode name for a stand, null in a hand.
     void DriveCoil(FallChains chains, float back, string standMode)
     {
-        if (!BuildCoil(chains)) { SetMode("free (no chain)"); return; }
+        if (!BuildCoil(chains)) { SetMode("free (no chain)"); { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.DriveCoil:235", 2d, $"WhipMotion.DriveCoil: returns (line 235) - inputs (chains={chains}, back={back}, standMode={standMode})"); return; } }
         chains.Override = (c, i) => _coil[Mathf.Clamp(i, 0, _coil.Length - 1)];
         chains.Pull = Mathf.Lerp(ModSettings.WhipLashStiffness.Value, ModSettings.WhipCoilPull.Value, back);
         chains.GravityScale = 1f - back;
@@ -269,7 +273,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         LastCoilAt = Time.time;
         LastCoilDetail = "mismatch " + chains.LastMismatch.ToString("0.000") + " m (expected 0 +- " + CoilMismatchTolerance + "), max bone turn "
             + chains.LastMaxTurn.ToString("0.0") + " deg (expected " + expectedTurn.ToString("0.0") + " +- " + CoilTurnToleranceDeg + "), radius " + _coilRadiusUsed.ToString("0.000") + " m";
-        return mismatchOk && turnOk;
+        { var returnedAt276 = mismatchOk && turnOk; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.LogCoilHealth:276", 2d, $"WhipMotion.LogCoilHealth: returns {returnedAt276} (line 276)"); return returnedAt276; }
     }
 
     const double CoilMismatchTolerance = 0.01;    // m: more than 1 cm between a bone and its node = the bones do not follow the coil
@@ -286,7 +290,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// side by side (each loop shifted along the plane normal). Expected outcome: a coil with one point per node.
     bool BuildCoil(FallChains chains)
     {
-        if (chains.ChainCount == 0 || chains.SegmentLength(0, 1) <= 1e-5f) return chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f;   // not primed yet
+        if (chains.ChainCount == 0 || chains.SegmentLength(0, 1) <= 1e-5f) { var returnedAt293 = chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.BuildCoil:293", 2d, $"WhipMotion.BuildCoil: returns {returnedAt293} (line 293)"); return returnedAt293; }   // not primed yet
         int n = chains.NodeCount(0);
         if (_coil == null || _coil.Length != n) _coil = new Vector3[n];
         var start = chains.RootPosition(0);
@@ -338,7 +342,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             _coil[i] = d.sqrMagnitude > 1e-10f ? _coil[i - 1] + d.normalized * len : p;
         }
         for (int i = 1; i < n; i++) _coil[i] += shift * Mathf.Clamp01(i / 4f);     // ease the shift in so the first bones stay attached
-        return _coil.Length == n;
+        { var returnedAt345 = _coil.Length == n; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.BuildCoil:345", 2d, $"WhipMotion.BuildCoil: returns {returnedAt345} (line 345)"); return returnedAt345; }
     }
 
     Character _grabLogged;
@@ -346,31 +350,33 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// Distance s (m) along the lash: first straight to the target's body, then a helix around it (radius r, slowly going down).
     static Vector3 GrabTarget(Vector3 start, Vector3 head, float s, float r)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget", 2d, $"WhipMotion.GrabTarget(start={start}, head={head}, s={s}, r={r})");
         var toHead = head - start;
         float reach = Mathf.Max(0.01f, toHead.magnitude - r);
-        if (s <= reach) return start + toHead.normalized * s;
+        if (s <= reach) { var returnedAt356 = start + toHead.normalized * s; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget:356", 2d, $"WhipMotion.GrabTarget: returns {returnedAt356} (line 356)"); return returnedAt356; }
         float a = (s - reach) / r;
         var side = Vector3.Cross(Vector3.up, toHead.normalized).normalized;
         var back = Vector3.Cross(side, Vector3.up);
-        return head + (side * Mathf.Cos(a) - back * Mathf.Sin(a)) * r + Vector3.down * (0.02f * a);
+        { var returnedAt360 = head + (side * Mathf.Cos(a) - back * Mathf.Sin(a)) * r + Vector3.down * (0.02f * a); if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget:360", 2d, $"WhipMotion.GrabTarget: returns {returnedAt360} (line 360)"); return returnedAt360; }
     }
 
     bool IsAttacking()
     {
+        if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking", 2d, $"WhipMotion.IsAttacking(): holder {(_holder != null ? _holder.name : "none")}");
         var h = _holder as Humanoid;
         bool local = h != null && h.IsOwner() && h.InAttack();
-        if (local) return local;
+        if (local) { var returnedAt368 = local; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking:368", 2d, $"WhipMotion.IsAttacking: returns {returnedAt368} (line 368)"); return returnedAt368; }
         var a = AnimatorRef(_holder);
         bool found = false;
         for (int l = 0; a != null && l < a.layerCount && !found; l++)
             found = AttackStates.ContainsKey(a.GetCurrentAnimatorStateInfo(l).shortNameHash)
                     || (a.IsInTransition(l) && AttackStates.ContainsKey(a.GetNextAnimatorStateInfo(l).shortNameHash));
-        return found;
+        { var returnedAt374 = found; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking:374", 2d, $"WhipMotion.IsAttacking: returns {returnedAt374} (line 374)"); return returnedAt374; }
     }
 
     void SetMode(string mode)
     {
-        if (mode == _mode) return;
+        if (mode == _mode) { if (RuleLog.IsOn()) ModLog.Every("WhipMotion.SetMode:379", 2d, $"WhipMotion.SetMode: returns (line 379) - inputs (mode={mode})"); return; }
         _mode = mode;
         ModLog.Verbose("WhipMotion: " + (_holder != null ? _holder.name : "dropped whip") + " -> " + mode);
     }

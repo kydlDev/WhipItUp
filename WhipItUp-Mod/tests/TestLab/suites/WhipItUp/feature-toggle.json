@@ -32,7 +32,11 @@
     { "do": "wait", "until": { "check": "hook", "name": "whipitup.featureRunning", "args": { "id": "paddle" }, "expect": false }, "timeout": 5 },
     { "do": "hook", "name": "whipitup.featureRunning", "args": { "id": "flogger" }, "expect": true, "label": "General/Enable flogger unaffected by Paddle" },
     { "do": "setConfig", "values": { "General/Enable Paddle": true } },
-    { "do": "wait", "until": { "check": "hook", "name": "whipitup.featureRunning", "args": { "id": "paddle" }, "expect": true }, "timeout": 5 }
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.featureRunning", "args": { "id": "paddle" }, "expect": true }, "timeout": 5 },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [
     { "check": "noErrors", "source": "WhipItUp" }

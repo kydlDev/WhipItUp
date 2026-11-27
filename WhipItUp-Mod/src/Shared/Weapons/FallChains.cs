@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -97,7 +98,7 @@ internal sealed class FallChains : MonoBehaviour
     void LogPrime(int ci, Chain c, Vector3[] target, string why)
     {
         _primes++;
-        if (!ModLog.DebugOn) return;
+        if (!ModLog.DebugOn) { ModLog.Every("FallChains.LogPrime", 5d, $"FallChains.LogPrime: debug off, primes {_primes}"); return; }
         var holder = GetComponentInParent<Character>();
         float total = 0f;
         foreach (var l in c.Length) total += l;
@@ -117,10 +118,11 @@ internal sealed class FallChains : MonoBehaviour
     /// (nearly) opposite - in a coil that happens every frame and made the lash twist / spin; then the bone's last axis is reused.
     static Quaternion Turn(Chain c, int i, Vector3 from, Vector3 to)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Chain.Turn", 2d, $"Chain.Turn(c={c}, i={i}, from={from}, to={to})");
         var f = from.normalized;
         var t = to.normalized;
         float angle = Vector3.Angle(f, t);
-        if (angle < 0.01f) return Quaternion.identity;
+        if (angle < 0.01f) { var returnedAt125 = Quaternion.identity; if (RuleLog.IsOn()) ModLog.Every("Chain.Turn:125", 2d, $"Chain.Turn: returns {returnedAt125} (line 125)"); return returnedAt125; }
         var axis = Vector3.Cross(f, t);
         if (axis.sqrMagnitude < 1e-4f || angle > 170f)
         {
@@ -130,14 +132,14 @@ internal sealed class FallChains : MonoBehaviour
         }
         axis.Normalize();
         c.LastAxis[i] = axis;
-        return Quaternion.AngleAxis(angle, axis);
+        { var returnedAt135 = Quaternion.AngleAxis(angle, axis); if (RuleLog.IsOn()) ModLog.Every("Chain.Turn:135", 2d, $"Chain.Turn: returns {returnedAt135} (line 135)"); return returnedAt135; }
     }
 
     void OnEnable() { _primed = false; _held = GetComponentInParent<Character>() != null; if (_driver == null) _driver = GetComponent<IFallDriver>(); }
 
     void LateUpdate()
     {
-        if (_chains.Count == 0) return;
+        if (_chains.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("Chain.LateUpdate:142", 2d, $"Chain.LateUpdate: returns (line 142) - when _chains.Count == 0: _chains.Count={(_chains.Count)}"); return; }
         float dt = Mathf.Clamp(Time.deltaTime, 0.0001f, 1f / 30f);
         Override = null; Pull = -1f; GravityScale = 1f; Snap = 0f; if (!_held) _held = GetComponentInParent<Character>() != null;   // parented to the hand after OnEnable
         Grounded = !_held;
