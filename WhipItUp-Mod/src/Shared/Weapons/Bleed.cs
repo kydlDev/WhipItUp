@@ -1,7 +1,6 @@
-using Jotunn.Entities;
-using Jotunn.Managers;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -25,6 +24,7 @@ public class SE_WhipItUpBleed : StatusEffect
 
     public void Configure(float damagePerSecond, float seconds)
     {
+        if (RuleLog.IsOn()) ModLog.Every("SE_WhipItUpBleed.Configure", 2d, $"SE_WhipItUpBleed.Configure(damagePerSecond={damagePerSecond}, seconds={seconds})");
         m_tickInterval = 1f;
         m_damagePerTick = damagePerSecond * m_tickInterval;
         m_ticksTotal = Mathf.Max(1, Mathf.RoundToInt(seconds / m_tickInterval));
@@ -64,9 +64,9 @@ public class SE_WhipItUpBleed : StatusEffect
     public override void UpdateStatusEffect(float dt)
     {
         base.UpdateStatusEffect(dt);
-        if (m_character == null || !IsBleeding) return;
+        if (m_character == null || !IsBleeding) { if (RuleLog.IsOn()) ModLog.Verbose($"SE_WhipItUpBleed.UpdateStatusEffect: returns (line 67) - inputs (dt={dt})"); return; }
         _tickTimer -= dt;
-        if (_tickTimer > 0f) return;
+        if (_tickTimer > 0f) { if (RuleLog.IsOn()) ModLog.Verbose($"SE_WhipItUpBleed.UpdateStatusEffect: returns (line 69) - inputs (dt={dt})"); return; }
         _tickTimer += m_tickInterval;
         _ticksDone++;
         ModLog.Verbose("Bleed: '" + name + "' tick " + _ticksDone + "/" + m_ticksTotal + " on '" + m_character.name + "' for " + m_damagePerTick.ToString("0.#"));
@@ -81,7 +81,7 @@ public class SE_WhipItUpBleed : StatusEffect
 
 internal static class Bleed
 {
-    /// One registered effect per item (unique name = unique hash). Returns null (and logs) if Jotunn refuses it.
+    /// One registered effect per item (unique name = unique hash). Returns null (and logs) if KyStatusEffects refuses it.
     public static SE_WhipItUpBleed Create(string itemName, float damagePerSecond, float seconds)
     {
         var se = ScriptableObject.CreateInstance<SE_WhipItUpBleed>();
@@ -89,9 +89,9 @@ internal static class Bleed
         se.Configure(damagePerSecond, seconds);
         se.m_name = "Bleeding";
         se.m_tooltip = "Bleeding: " + damagePerSecond.ToString("0.#") + " damage per second for " + seconds.ToString("0.#") + " seconds.";
-        if (!ItemManager.Instance.AddStatusEffect(new CustomStatusEffect(se, false)))
+        if (!KyStatusEffects.Add(se))
         {
-            ModLog.Warn("Bleed: Jotunn did not accept '" + se.name + "' - " + itemName + " will not make targets bleed");
+            ModLog.Warn("Bleed: KyStatusEffects did not accept '" + se.name + "' - " + itemName + " will not make targets bleed");
             return null;
         }
         ModLog.Verbose("Bleed: '" + se.name + "' registered (" + damagePerSecond.ToString("0.#") + "/s x " + seconds + " s)");

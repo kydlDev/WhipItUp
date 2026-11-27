@@ -1,6 +1,7 @@
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Sounds;
 
@@ -34,7 +35,7 @@ internal static class SlapOncePerSwingPatch
     {
         var entries = __instance != null ? __instance.m_effectPrefabs : null;
         var whoosh = WeaponSounds.WhooshPrefab;
-        if (entries == null) return;
+        if (entries == null) { if (RuleLog.IsOn()) ModLog.Every("SlapOncePerSwingPatch.Prefix:38", 2d, $"SlapOncePerSwingPatch.Prefix: returns (line 38) - inputs (__instance={__instance})"); return; }
         foreach (var e in entries)
         {
             if (e == null || e.m_prefab == null) continue;

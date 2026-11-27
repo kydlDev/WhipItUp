@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using WhipItUp.Weapons;
+using WhipItUp.Core;
 
 namespace WhipItUp.Ui;
 
@@ -15,6 +16,7 @@ internal static class WeaponCatalog
     /// Expected outcome: Families x Ladder.Ranks entries, weakest rank first within each family.
     internal static List<WeaponInfo> Build(Func<string, string> text, Action<string> log = null, Func<string, int, WeaponStats> stats = null, Func<string, bool> familyOn = null)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponCatalog.Build(text={text}, log={log}, stats={stats}, familyOn={familyOn})");
         var list = new List<WeaponInfo>();
         int withDetails = 0;
         // `Weapons.Ladder`, not `Ladder`: the game has its own global class named Ladder, which wins over the using-imported one in this namespace
@@ -40,6 +42,6 @@ internal static class WeaponCatalog
             }
         }
         if (log != null) log("WeaponCatalog: " + list.Count + " weapon(s) built (" + WeaponSelection.Families.Length + " families x " + Weapons.Ladder.Ranks + " ranks, off families left out), " + withDetails + " with details");
-        return list;
+        { var returnedAt45 = list; if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponCatalog.Build: returns {returnedAt45} (line 45)"); return returnedAt45; }
     }
 }

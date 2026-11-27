@@ -1,6 +1,7 @@
 using KydlCore.Common;
 using KydlCore.Ui;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Ui;
 
@@ -27,7 +28,7 @@ internal static class WeaponViewerScene
     static int PickLayer()
     {
         for (int i = FirstLayer; i >= LastLayer; i--)
-            if (string.IsNullOrEmpty(LayerMask.LayerToName(i))) return i;
+            if (string.IsNullOrEmpty(LayerMask.LayerToName(i))) { var returnedAt31 = i; if (RuleLog.IsOn()) ModLog.Every("WeaponViewerScene.PickLayer:31", 2d, $"WeaponViewerScene.PickLayer: returns {returnedAt31} (line 31)"); return returnedAt31; }
         ModLog.Warn("WeaponViewerScene: layers " + LastLayer + ".." + FirstLayer + " all have names in the game - using " + FirstLayer + " ('" + LayerMask.LayerToName(FirstLayer) + "'); the view may show other objects");
         return FirstLayer;
     }

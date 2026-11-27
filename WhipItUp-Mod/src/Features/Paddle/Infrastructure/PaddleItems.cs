@@ -1,5 +1,6 @@
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -25,7 +26,7 @@ internal sealed class PaddleItems : WeaponFamily
         shared.m_attackStatusEffect = null;     // no bleed on the paddle (user)
         ModLog.Verbose("PaddleItems: " + name + " blunt " + blunt.ToString("0.#") + " (Club " + clubBlunt.ToString("0.#") + ", crop " + Ladder.CropBlunt(rank).ToString("0.#")
             + " + bleed tick " + Ladder.CropBleedPerSecond(rank).ToString("0.#") + ")");
-        return Mathf.Approximately(shared.m_damages.m_blunt, blunt);
+        { var returnedAt29 = Mathf.Approximately(shared.m_damages.m_blunt, blunt); if (RuleLog.IsOn()) ModLog.Every("PaddleItems.ApplyDamage:29", 2d, $"PaddleItems.ApplyDamage: returns {returnedAt29} (line 29)"); return returnedAt29; }
     }
 
     // placeholder skill icon until Whip_V1 exists (D-028)

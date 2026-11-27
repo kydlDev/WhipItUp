@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2
+
+- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: everyone must have the mod, same version).
+- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+- Docs: the FAQ has 12 questions.
+- Testing: full TestLab suite (10 tests) green on 2026-11-27, run t116-wiu.
+
 ## 2.0.1
 
 - Changed: the menus of this mod take their text sizes, text colours and font from KydlCore. Needs KydlCore 1.1.1 or newer.

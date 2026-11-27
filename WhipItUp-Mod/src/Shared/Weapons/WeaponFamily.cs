@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
 using KydlCore.Common;
+using KydlCore.Features.Items.Contracts;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -25,7 +24,7 @@ internal abstract class WeaponFamily
     protected abstract float Scale { get; }
     protected virtual Sounds.HitSound HitSound { get { return Sounds.HitSound.Slap; } }
     protected virtual float IconTiltDegrees { get { return 45f; } }
-    /// Rotation of the model in the icon render (Jotunn's camera looks along -Z, screen-right = world -X; the model's long axis is +Y).
+    /// Rotation of the model in the icon render (the icon camera, KyIcons, looks along -Z, screen-right = world -X; the model's long axis is +Y).
     protected virtual Quaternion IconRotation { get { return Quaternion.Euler(0f, 0f, IconTiltDegrees); } }
     /// Bone pose for the icon (skinned families). Null = rest pose.
     protected virtual Action<Transform, Transform[]> PoseForIcon { get { return null; } }
@@ -33,7 +32,7 @@ internal abstract class WeaponFamily
     protected WeaponArt Art;
     /// Every registered family by name ("Paddle", "Flogger", "Whip"): the F6 viewer asks it for models.
     static readonly Dictionary<string, WeaponFamily> Registered = new Dictionary<string, WeaponFamily>();
-    protected readonly List<CustomItem> Items = new List<CustomItem>();
+    protected readonly List<GameObject> Items = new List<GameObject>();
 
     /// The family's damage for a rank (blunt / slash / bleed...). Expected outcome: shared damage set (returns that check).
     protected abstract bool ApplyDamage(ItemDrop.ItemData.SharedData shared, int rank, string name);
@@ -46,7 +45,8 @@ internal abstract class WeaponFamily
     /// Attack 2. Default: the mace secondary (+ wrist roll). Expected outcome: the item has the attack 2 the family wants.
     protected virtual bool ConfigureSecondary(ItemDrop.ItemData.SharedData shared, int rank, float main, string name)
     {
-        return !HasMaceSecondary || SetSecondaryAttack(shared, rank, main, name);
+        if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ConfigureSecondary", 2d, $"WeaponFamily.ConfigureSecondary(shared={shared}, rank={rank}, main={main}, name={name})");
+        { var returnedAt49 = !HasMaceSecondary || SetSecondaryAttack(shared, rank, main, name); if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ConfigureSecondary:49", 2d, $"WeaponFamily.ConfigureSecondary: returns {returnedAt49} (line 49)"); return returnedAt49; }
     }
     /// Called with the rank-1 icon once it rendered.
     protected virtual void OnFirstIcon(Sprite icon) { }
@@ -58,7 +58,7 @@ internal abstract class WeaponFamily
         bool loaded = Art.Load(bundle);
         if (Art.Mesh == null) { ModLog.Error(Family + "Items: no " + Family + " mesh - the " + Family + " items are NOT added"); return Art.Mesh != null; }
         Registered[Family] = this;
-        PrefabManager.OnVanillaPrefabsAvailable += AddAll;
+        KyPrefabs.WhenVanillaAvailable(AddAll);      // runs again on every later ObjectDB copy: AddAll / Add skip what exists
         subscribeAlignmentChanged(() => Art.ApplyAlignment(Rotation, Grip, Scale));
         ModLog.Verbose(Family + "Items: registered (art complete " + loaded + ", skinned " + Art.Skinned + "), waiting for the vanilla prefabs");
         return loaded;
@@ -66,7 +66,7 @@ internal abstract class WeaponFamily
 
     void AddAll()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= AddAll;
+        if (Items.Count >= Ladder.Ranks) { ModLog.Verbose(Family + "Items: AddAll again, all " + Items.Count + " items exist - nothing to do"); return; }
         for (int rank = 1; rank <= Ladder.Ranks; rank++)
         {
             try { Add(rank); }
@@ -80,29 +80,45 @@ internal abstract class WeaponFamily
     void Add(int rank)
     {
         string name = Ladder.PrefabName(Family, rank);
+        if (Items.Any(p => p != null && p.name == name)) { ModLog.Verbose(Family + "Items: " + name + " exists already - skipped"); return; }
         if (!Art.HasRank(rank)) { ModLog.Error(Family + "Items: skipping " + name + " (its texture is not in the bundle)"); return; }
         int i = Ladder.Index(rank);
         var ingredients = ResolveIngredients(name, i);
-        var config = new ItemConfig
+        var recipe = new KyRecipe
         {
-            Name = KydlCore.Common.Loc.Token(WeaponNames.Key(Family, rank)),
-            Description = KydlCore.Common.Loc.Token(WeaponNames.DescKey(Family, rank)),
             CraftingStation = Ladder.Station[i],
             MinStationLevel = Ladder.StationLevel[i],
-            Requirements = ingredients.Select(g => new RequirementConfig(g.Item, g.Amount, g.AmountPerLevel, true)).ToArray(),
+            Amount = 1,
+            Resources = ingredients.Select(g => new KyResource(g.Item, g.Amount) { AmountPerLevel = g.AmountPerLevel, Recover = true }).ToArray(),
         };
-        var item = new CustomItem(name, VanillaBase, config);
-        if (item.ItemPrefab == null) { ModLog.Error(Family + "Items: could not clone '" + VanillaBase + "' for " + name); return; }
+        GameObject prefab = KyPrefabs.Clone(name, VanillaBase);
+        ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
+        if (drop == null) { ModLog.Error(Family + "Items: could not clone '" + VanillaBase + "' for " + name + " (prefab " + (prefab != null) + ")"); return; }
 
-        Art.Apply(item.ItemPrefab, rank, () => Rotation, () => Grip, () => Scale);
-        var shared = item.ItemDrop.m_itemData.m_shared;
+        Art.Apply(prefab, rank, () => Rotation, () => Grip, () => Scale);
+        var shared = drop.m_itemData.m_shared;
+        shared.m_name = KydlCore.Common.Loc.Token(WeaponNames.Key(Family, rank));
+        shared.m_description = KydlCore.Common.Loc.Token(WeaponNames.DescKey(Family, rank));
+        drop.m_itemData.m_dropPrefab = prefab;
         ApplyStats(shared, rank, name);
         ApplyExtras(shared, rank, name);
         Sounds.WeaponSounds.Apply(shared, name, HitSound);
-        ItemManager.Instance.AddItem(item);
-        Items.Add(item);
-        RenderIcon(item, shared, name, rank);
-        ModLog.Verbose(Family + "Items: " + name + " '" + KydlCore.Common.Loc.T(WeaponNames.Key(Family, rank)) + "' (" + KydlCore.Common.Loc.T(WeaponNames.DescKey(Family, rank)) + ") added (" + config.CraftingStation + " " + config.MinStationLevel + ", " + string.Join(", ", ingredients.Select(g => g.ToString())) + ")");
+        RenderIcon(prefab, shared, name, rank);
+        KyPrefabs.Add(prefab);
+        KyResult result = KyItems.Contribute(new KyContribution
+        {
+            Id = "whipitup:" + name.ToLowerInvariant(),
+            ModGuid = Plugin.ModGuid,
+            DisplayName = KydlCore.Common.Loc.T(WeaponNames.Key(Family, rank)),
+            Prefab = prefab,
+            Kind = KyKind.Item,
+            Recipe = recipe,
+            RegisterInGame = true,
+            Tags = new[] { "WhipItUp", "weapon" },
+        });
+        if (!result.Accepted) { ModLog.Error(Family + "Items: KY-Items refused '" + name + "': " + result.Reason); return; }
+        Items.Add(prefab);
+        ModLog.Verbose(Family + "Items: " + name + " '" + KydlCore.Common.Loc.T(WeaponNames.Key(Family, rank)) + "' (" + KydlCore.Common.Loc.T(WeaponNames.DescKey(Family, rank)) + ") added (" + recipe.CraftingStation + " " + recipe.MinStationLevel + ", " + string.Join(", ", ingredients.Select(g => g.ToString())) + ")");
     }
 
     /// The recipe of one rank with every item id resolved against the game's prefabs (Ladder.Resolve: the user's metal id first, the rip's name as fallback).
@@ -113,8 +129,8 @@ internal abstract class WeaponFamily
         var result = new List<Ladder.Ingredient>();
         foreach (var g in Ladder.Ingredients[index])
         {
-            string id = Ladder.Resolve(g, candidate => PrefabManager.Instance.GetPrefab(candidate) != null);
-            if (PrefabManager.Instance.GetPrefab(id) == null)
+            string id = Ladder.Resolve(g, candidate => KyPrefabs.Get(candidate) != null);
+            if (KyPrefabs.Get(id) == null)
             {
                 ModLog.Error(Family + "Items: " + name + ": ingredient '" + g.Item + "'" + (g.Candidates != null ? " (tried " + string.Join(", ", g.Candidates) + ")" : "") + " is not in the game - the recipe is made WITHOUT it");
                 continue;
@@ -145,14 +161,14 @@ internal abstract class WeaponFamily
         ConfigureSecondary(shared, rank, main, name);
         ModLog.Verbose(Family + "Items: " + name + " main damage " + main.ToString("0.#") + ", stagger " + Ladder.Stagger[i] + ", durability " + shared.m_maxDurability
             + ", attack 2 " + (shared.m_secondaryAttack != null && !string.IsNullOrEmpty(shared.m_secondaryAttack.m_attackAnimation) ? shared.m_secondaryAttack.m_attackAnimation : "none"));
-        return damaged && shared.m_maxQuality == Ladder.MaxQuality;
+        { var returnedAt164 = damaged && shared.m_maxQuality == Ladder.MaxQuality; if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ApplyStats:164", 2d, $"WeaponFamily.ApplyStats: returns {returnedAt164} (line 164)"); return returnedAt164; }
     }
 
     /// Attack 2 (D-026): a copy of MaceEldner's secondary attack, mace multipliers on top of the rank; stamina = rank stamina x factor.
     /// Expected outcome: the item has a secondary attack with that animation.
     protected bool SetSecondaryAttack(ItemDrop.ItemData.SharedData shared, int rank, float main, string name)
     {
-        var mace = PrefabManager.Instance.GetPrefab(SecondarySource);
+        var mace = KyPrefabs.Get(SecondarySource);
         var maceDrop = mace != null ? mace.GetComponent<ItemDrop>() : null;
         var src = maceDrop != null ? maceDrop.m_itemData.m_shared.m_secondaryAttack : null;
         if (src == null || string.IsNullOrEmpty(src.m_attackAnimation))
@@ -169,7 +185,7 @@ internal abstract class WeaponFamily
         BackhandRoll.RegisterItem(name);
         ModLog.Verbose(Family + "Items: " + name + " attack 2 = " + SecondarySource + " '" + a.m_attackAnimation + "' (type " + a.m_attackType + ", damage x" + a.m_damageMultiplier
             + ", force x" + a.m_forceMultiplier + ", stagger x" + maceStagger + ", stamina " + a.m_attackStamina.ToString("0.#") + ")");
-        return shared.m_secondaryAttack.m_attackAnimation == BackhandRoll.SecondaryState;
+        { var returnedAt188 = shared.m_secondaryAttack.m_attackAnimation == BackhandRoll.SecondaryState; if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.SetSecondaryAttack:188", 2d, $"WeaponFamily.SetSecondaryAttack: returns {returnedAt188} (line 188)"); return returnedAt188; }
     }
 
     /// A new model of that weapon for the F6 viewer: the family mesh with the rank's material, taken from the registered item prefab. The pose
@@ -195,19 +211,18 @@ internal abstract class WeaponFamily
         return model;
     }
 
-    void RenderIcon(CustomItem item, ItemDrop.ItemData.SharedData shared, string name, int rank)
+    void RenderIcon(GameObject itemPrefab, ItemDrop.ItemData.SharedData shared, string name, int rank)
     {
         GameObject source = null;
         try
         {
-            source = Art.CreateIconSource(item.ItemPrefab, name);
+            source = Art.CreateIconSource(itemPrefab, name);
             if (source == null) { ModLog.Warn(Family + "Items: no visual on " + name + " - it keeps the " + VanillaBase + "'s icon"); return; }
-            var icon = RenderManager.Instance.Render(new RenderManager.RenderRequest(source)
+            var icon = KyIcons.Render(new KyIconRequest(source)
             {
                 Width = 128,
                 Height = 128,
                 Rotation = IconRotation,
-                UseCache = false,
             });
             if (icon == null) { ModLog.Warn(Family + "Items: icon render returned nothing - " + name + " keeps the " + VanillaBase + "'s icon"); return; }
             shared.m_icons = new[] { icon };

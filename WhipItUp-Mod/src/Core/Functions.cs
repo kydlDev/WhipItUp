@@ -1,3 +1,4 @@
+using WhipItUp.Core;
 namespace WhipItUp;
 
 /// <summary>
@@ -16,10 +17,11 @@ internal static class Functions
     /// Is the weapon family (Paddle / Flogger / Whip, case ignored) on? Unknown names are off. Expected outcome: the matching flag, false for an unknown name.
     internal static bool FamilyOn(string family, bool paddle, bool flogger, bool whip)
     {
-        if (string.Equals(family, "Paddle", System.StringComparison.OrdinalIgnoreCase)) return paddle;
-        if (string.Equals(family, "Flogger", System.StringComparison.OrdinalIgnoreCase)) return flogger;
-        if (string.Equals(family, "Whip", System.StringComparison.OrdinalIgnoreCase)) return whip;
-        return false;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn(family={family}, paddle={paddle}, flogger={flogger}, whip={whip})");
+        if (string.Equals(family, "Paddle", System.StringComparison.OrdinalIgnoreCase)) { var returnedAt21 = paddle; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {returnedAt21} (line 21)"); return returnedAt21; }
+        if (string.Equals(family, "Flogger", System.StringComparison.OrdinalIgnoreCase)) { var returnedAt22 = flogger; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {returnedAt22} (line 22)"); return returnedAt22; }
+        if (string.Equals(family, "Whip", System.StringComparison.OrdinalIgnoreCase)) { var returnedAt23 = whip; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {returnedAt23} (line 23)"); return returnedAt23; }
+        { if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns false (line 24) - inputs (family={family}, paddle={paddle}, flogger={flogger}, whip={whip})"); return false; }
     }
 
     /// The viewer / details tabs show weapons, so they are shown when the viewer is on AND at least one family is on.

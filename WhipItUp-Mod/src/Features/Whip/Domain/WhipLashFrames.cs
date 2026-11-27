@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -32,14 +33,15 @@ internal sealed class WhipLashFrames
     /// Parses the text. Bad lines are skipped and logged; a clip with missing frames is dropped. Expected outcome: the number of clips read.
     internal static WhipLashFrames Parse(string text, Action<string> log)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse(text={text}, log={log})");
         var f = new WhipLashFrames();
-        if (string.IsNullOrEmpty(text)) { if (log != null) log("WhipLashFrames: no text - no keyed lash"); return f; }
+        if (string.IsNullOrEmpty(text)) { if (log != null) log("WhipLashFrames: no text - no keyed lash"); { var returnedAt38 = f; if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse: returns {returnedAt38} (line 38)"); return returnedAt38; } }
         Clip cur = null;
         var rows = new List<float[]>();
         int lineNo = 0, skipped = 0;
         Action close = () =>
         {
-            if (cur == null) return;
+            if (cur == null) { if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse: returns (line 44) - inputs (text={text}, log={log})"); return; }
             if (rows.Count != cur.Frames) { if (log != null) log("WhipLashFrames: clip " + cur.Name + " has " + rows.Count + " frame line(s), expected " + cur.Frames + " - dropped"); }
             else { cur.Data = rows.ToArray(); f._clips[cur.Name] = cur; if (log != null) log("WhipLashFrames: clip " + cur.Name + ": " + cur.Frames + " frames x " + cur.Nodes + " nodes, crack frame " + cur.Crack); }
             rows = new List<float[]>();
@@ -78,21 +80,23 @@ internal sealed class WhipLashFrames
         }
         close();
         if (log != null) log("WhipLashFrames: " + f._clips.Count + " clip(s) read, " + skipped + " line(s) skipped");
-        return f;
+        { var returnedAt83 = f; if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse: returns {returnedAt83} (line 83)"); return returnedAt83; }
     }
 
     internal Clip Get(string name)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("Clip.Get", 2d, $"Clip.Get(name={name})");
         Clip c = null;
-        return name != null && _clips.TryGetValue(name, out c) ? c : null;
+        { var returnedAt90 = name != null && _clips.TryGetValue(name, out c) ? c : null; if (RuleLog.IsOn()) RuleLog.Every("Clip.Get:90", 2d, $"Clip.Get: returns {returnedAt90} (line 90)"); return returnedAt90; }
     }
 
     /// Node position at normalized clip time t (0..1, clamped), linear between frames. Expected outcome: false when the clip / node is unknown.
     internal bool Sample(string clip, float t, int node, out float x, out float y, out float z)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("Clip.Sample", 2d, $"Clip.Sample(clip={clip}, t={t}, node={node})");
         x = y = z = 0f;
         var c = Get(clip);
-        if (c == null || node < 0 || node >= c.Nodes) return false;
+        if (c == null || node < 0 || node >= c.Nodes) { if (RuleLog.IsOn()) RuleLog.Every("Clip.Sample:99", 2d, $"Clip.Sample: returns false (line 99) - inputs (clip={clip}, t={t}, node={node})"); return false; }
         if (float.IsNaN(t)) t = 0f;
         float fr = Math.Max(0f, Math.Min(1f, t)) * (c.Frames - 1);
         int a = (int)Math.Floor(fr);
@@ -104,6 +108,6 @@ internal sealed class WhipLashFrames
         x = ra[k] + (rb[k] - ra[k]) * w;
         y = ra[k + 1] + (rb[k + 1] - ra[k + 1]) * w;
         z = ra[k + 2] + (rb[k + 2] - ra[k + 2]) * w;
-        return true;
+        { if (RuleLog.IsOn()) RuleLog.Every("Clip.Sample:111", 2d, $"Clip.Sample: returns true (line 111) - inputs (clip={clip}, t={t}, node={node})"); return true; }
     }
 }

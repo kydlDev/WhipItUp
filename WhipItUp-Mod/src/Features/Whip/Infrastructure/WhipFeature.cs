@@ -21,8 +21,8 @@ internal sealed class WhipFeature : IFeature
             _registered = true;
         }
         Running = true;
-        ModLog.Verbose("WhipFeature: started");
+        ModLog.Verbose($"WhipFeature: started (running {Running})");
         return Running;
     }
-    public bool Stop() { Running = false; ModLog.Verbose("WhipFeature: stopped (items stay until the next game start)"); return !Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"WhipFeature: stopped (running {Running}; items stay until the next game start)"); return !Running; }
 }

@@ -21,8 +21,8 @@ internal sealed class FloggerFeature : IFeature
             _registered = true;
         }
         Running = true;
-        ModLog.Verbose("FloggerFeature: started");
+        ModLog.Verbose($"FloggerFeature: started (running {Running})");
         return Running;
     }
-    public bool Stop() { Running = false; ModLog.Verbose("FloggerFeature: stopped (items stay until the next game start)"); return !Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"FloggerFeature: stopped (running {Running}; items stay until the next game start)"); return !Running; }
 }

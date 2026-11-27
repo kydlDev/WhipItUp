@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using Jotunn.Managers;
 using KydlCore.Common;
 using UnityEngine;
+using WhipItUp.Core;
 
 namespace WhipItUp.Sounds;
 
@@ -34,7 +34,7 @@ internal static class WeaponSounds
     /// Expected outcome: both clips found in the bundle (returns that check).
     public static bool Load(AssetBundle bundle)
     {
-        if (bundle == null) { ModLog.Warn("WeaponSounds: no bundle - weapons keep the vanilla sounds"); return _whooshClip != null && _slapClip != null; }
+        if (bundle == null) { ModLog.Warn($"WeaponSounds: no bundle - weapons keep the vanilla sounds (whoosh {(_whooshClip != null)}, slap {(_slapClip != null)})"); return _whooshClip != null && _slapClip != null; }
         _whooshClip = bundle.LoadAsset<AudioClip>(WhooshAsset);
         _slapClip = bundle.LoadAsset<AudioClip>(SlapAsset);
         _floggerClip = bundle.LoadAsset<AudioClip>(FloggerSlapAsset);
@@ -76,11 +76,11 @@ internal static class WeaponSounds
 
     static void Prepare(ItemDrop.ItemData.SharedData shared)
     {
-        if (_prepared) return;
+        if (_prepared) { if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.Prepare:79", 2d, $"WeaponSounds.Prepare: returns (line 79) - inputs (shared={shared})"); return; }
         _prepared = true;
         Log("start", shared.m_startEffect); Log("trigger", shared.m_triggerEffect); Log("hit", shared.m_hitEffect); Log("hitTerrain", shared.m_hitTerrainEffect);
         var template = FindTemplate(shared);
-        if (template == null) { ModLog.Warn("WeaponSounds: no vanilla sound prefab to copy - weapons keep the vanilla sounds"); return; }
+        if (template == null) { ModLog.Warn($"WeaponSounds: no vanilla sound prefab to copy - weapons keep the vanilla sounds (shared {shared.m_name})"); return; }
         ModLog.Verbose("WeaponSounds: template sound prefab '" + template.name + "'");
         if (_whooshClip != null) WhooshPrefab = Create("sfx_whipitup_whoosh", template, false);
         if (_slapClip != null) SlapPrefab = Create("sfx_whipitup_slap", template, true);
@@ -135,13 +135,13 @@ internal static class WeaponSounds
         ok &= AsIs(WhipSlapPrefab, _whipClip, ModSettings.WhipSlapVolume.Value, ModSettings.WhipSlapSync.Value, "whip slap");
         ModLog.Verbose("WeaponSounds: clips (re)built - whoosh gain " + ModSettings.WhooshGain.Value + " vol " + ModSettings.WhooshVolume.Value
             + ", slap trim " + ModSettings.SlapTrim.Value + " gain " + ModSettings.SlapGain.Value + " vol " + ModSettings.SlapVolume.Value + ", ok " + ok);
-        return ok;
+        { var returnedAt138 = ok; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.Rebuild:138", 2d, $"WeaponSounds.Rebuild: returns {returnedAt138} (line 138)"); return returnedAt138; }
     }
 
     /// A hit sound played as the file is; sync = playback starts at the impact. Expected outcome: clip + start set (or no prefab).
     static bool AsIs(GameObject prefab, AudioClip clip, float volume, bool sync, string label)
     {
-        if (prefab == null) return clip == null;
+        if (prefab == null) { var returnedAt144 = clip == null; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.AsIs:144", 2d, $"WeaponSounds.AsIs: returns {returnedAt144} (line 144)"); return returnedAt144; }
         bool ok = SetClip(prefab, clip, volume);
         float start = sync ? ClipTools.OnsetSeconds(clip, label) : 0f;
         foreach (var o in prefab.GetComponentsInChildren<SoundStartOffset>(true)) o.StartSeconds = start;
@@ -151,6 +151,7 @@ internal static class WeaponSounds
 
     static void Replace(ref AudioClip made, AudioClip next, AudioClip original)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.Replace", 2d, $"WeaponSounds.Replace(made={made}, next={next}, original={original})");
         if (made != null && made != next && made != original) Object.Destroy(made);
         made = next != original ? next : null;
     }
@@ -166,7 +167,7 @@ internal static class WeaponSounds
 
     static GameObject Create(string name, GameObject template, bool critical)
     {
-        var prefab = PrefabManager.Instance.CreateClonedPrefab(name, template);
+        var prefab = KyPrefabs.Clone(name, template);
         if (prefab == null) { ModLog.Warn("WeaponSounds: could not clone '" + template.name + "' as " + name); return null; }
         foreach (var sfx in prefab.GetComponentsInChildren<ZSFX>(true))
         {
@@ -182,25 +183,26 @@ internal static class WeaponSounds
             src.spatialBlend = 0f;     // camera sits metres behind the player: a 3D slap at the hit point is quieted by that distance
             src.loop = false;
         }
-        PrefabManager.Instance.AddPrefab(prefab);
+        KyPrefabs.Add(prefab);
         ModLog.Verbose("WeaponSounds: prefab " + name + " made from '" + template.name + "' (critical " + critical + ")");
         return prefab;
     }
 
     static GameObject FindTemplate(ItemDrop.ItemData.SharedData shared)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate", 2d, $"WeaponSounds.FindTemplate(shared={shared})");
         var found = new List<GameObject>();
         foreach (var list in new[] { shared.m_triggerEffect, shared.m_startEffect, shared.m_hitEffect, shared.m_hitTerrainEffect })
             if (list != null && list.m_effectPrefabs != null)
                 found.AddRange(list.m_effectPrefabs.Where(e => e != null && IsSound(e.m_prefab)).Select(e => e.m_prefab));
         var best = found.FirstOrDefault(p => p.name.StartsWith("sfx_", System.StringComparison.OrdinalIgnoreCase));
-        if (best != null) return best;
+        if (best != null) { var returnedAt199 = best; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:199", 2d, $"WeaponSounds.FindTemplate: returns {returnedAt199} (line 199)"); return returnedAt199; }
         foreach (var n in new[] { "sfx_club_hit", "sfx_sword_hit", "sfx_club_swing" })
         {
-            var p = PrefabManager.Instance.GetPrefab(n);
-            if (IsSound(p)) return p;
+            var p = KyPrefabs.Get(n);
+            if (IsSound(p)) { var returnedAt203 = p; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:203", 2d, $"WeaponSounds.FindTemplate: returns {returnedAt203} (line 203)"); return returnedAt203; }
         }
-        return found.FirstOrDefault();
+        { var returnedAt205 = found.FirstOrDefault(); if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:205", 2d, $"WeaponSounds.FindTemplate: returns {returnedAt205} (line 205)"); return returnedAt205; }
     }
 
     static bool IsSound(GameObject p) { return p != null && p.GetComponent<ZSFX>() != null; }
@@ -209,15 +211,17 @@ internal static class WeaponSounds
 
     static EffectList WithoutSounds(EffectList l)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.WithoutSounds", 2d, $"WeaponSounds.WithoutSounds(l={l})");
         var kept = l == null || l.m_effectPrefabs == null ? new List<EffectList.EffectData>() : l.m_effectPrefabs.Where(e => e != null && !IsSound(e.m_prefab)).ToList();
-        return new EffectList { m_effectPrefabs = kept.ToArray() };
+        { var returnedAt216 = new EffectList { m_effectPrefabs = kept.ToArray() }; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.WithoutSounds:216", 2d, $"WeaponSounds.WithoutSounds: returns {returnedAt216} (line 216)"); return returnedAt216; }
     }
 
     static EffectList With(EffectList l, GameObject p)
     {
+        if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.With", 2d, $"WeaponSounds.With(l={l}, p={p})");
         var e = l == null || l.m_effectPrefabs == null ? new List<EffectList.EffectData>() : l.m_effectPrefabs.Where(x => x != null).ToList();
         e.Add(new EffectList.EffectData { m_prefab = p, m_enabled = true, m_variant = -1 });
-        return new EffectList { m_effectPrefabs = e.ToArray() };
+        { var returnedAt224 = new EffectList { m_effectPrefabs = e.ToArray() }; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.With:224", 2d, $"WeaponSounds.With: returns {returnedAt224} (line 224)"); return returnedAt224; }
     }
 
     static void Log(string label, EffectList l)

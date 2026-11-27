@@ -1,5 +1,6 @@
 using HarmonyLib;
 using KydlCore.Common;
+using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
@@ -14,11 +15,11 @@ internal static class WhipHitStopPatch
     [HarmonyPrefix]
     static bool Prefix(Character __instance, ref float duration)
     {
-        if (!ModSettings.On) return true;
+        if (!ModSettings.On) { if (RuleLog.IsOn()) ModLog.Every("WhipHitStopPatch.Prefix:18", 2d, $"WhipHitStopPatch.Prefix: returns true (line 18) - inputs (__instance={__instance}, duration={duration})"); return true; }
         var h = __instance as Humanoid;
         var weapon = h != null ? h.GetCurrentWeapon() : null;
         var prefab = weapon != null ? weapon.m_dropPrefab : null;
-        if (prefab == null || !prefab.name.StartsWith(WhipItems.FamilyName + "_V")) return true;
+        if (prefab == null || !prefab.name.StartsWith(WhipItems.FamilyName + "_V")) { if (RuleLog.IsOn()) ModLog.Every("WhipHitStopPatch.Prefix:22", 2d, $"WhipHitStopPatch.Prefix: returns true (line 22) - inputs (__instance={__instance}, duration={duration})"); return true; }
         float vanilla = duration;
         duration = HitStopMath.Duration(vanilla, ModSettings.WhipHitStop.Value);
         ModLog.Verbose("Whip: hit-stop " + vanilla.ToString("0.###") + " s -> " + duration.ToString("0.###") + " s (" + prefab.name + ")");
