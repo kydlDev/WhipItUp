@@ -44,11 +44,11 @@ The F6 menu shows the exact numbers of every weapon at every quality level.
 
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
-| General | EnableAll | true | Switches the whole mod on / off while playing |
-| Paddle | Enable | true | Paddle family (restart the game after changing) |
-| Flogger | Enable | true | Flogger family and the Whips skill (restart the game after changing) |
-| Whip | Enable | true | Whip family and the Whips skill (restart the game after changing) |
-| Viewer | Enable | true | Weapon viewer and details tabs in the KY hub |
+| General | Enable Mod | true | Switches the whole mod on / off while playing |
+| General | Enable Paddle | true | Paddle family (restart the game after changing) |
+| General | Enable Flogger | true | Flogger family and the Whips skill (restart the game after changing) |
+| General | Enable Whip | true | Whip family and the Whips skill (restart the game after changing) |
+| General | Enable Viewer | true | Weapon viewer and details tabs in the KY hub |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 
 Edits to the file are picked up while the game runs.
@@ -58,3 +58,11 @@ Every player (and the server) needs WhipItUp and KydlCore, and the versions must
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
+
+---
+
+![KydlDev](https://raw.githubusercontent.com/kydlDev/.github/main/branding/KydlDev-banner-960x240.png)
+
+## Get help and stay in touch
+Questions, bug reports, ideas or mod requests? Come say hi in the **KydlDev Discord**: **https://discord.gg/tX2CcTNC4W**
+Everyone is welcome, and it is the quickest way to reach me. Source code and issues: https://github.com/kydlDev
