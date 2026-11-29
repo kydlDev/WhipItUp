@@ -2,10 +2,22 @@
 
 ## 2.0.2
 
-- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: everyone must have the mod, same version).
-- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
-- Docs: the FAQ has 12 questions.
-- Testing: full TestLab suite (10 tests) green on 2026-11-27, run t116-wiu.
+### Changed
+- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: everyone must have the mod, same version).
+- Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+
+### Fixed
+- The name of the Whips skill showed as `skill_-<number>` when the skill went up a level; it shows now (fixed in KydlCore 1.2.0, which this version needs).
+
+### Docs
+- The FAQ has 12 questions.
+
+### Testing
+- Unit tests: 175 passed. Integration tests: 46 passed.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 5.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 11 tests per run (1 of them visual tests that check screenshots), run 3 times in a row on the release build, all green (the release requirement).
 
 ## 2.0.1
 
