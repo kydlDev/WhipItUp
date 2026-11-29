@@ -29,6 +29,11 @@
   ],
   "asserts": [
     {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
       "check": "hasItem",
       "prefab": "Paddle_V1"
     },

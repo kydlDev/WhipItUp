@@ -54,6 +54,11 @@
   ],
   "asserts": [
     {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
       "check": "hasItem",
       "prefab": "Whip_V1"
     },
