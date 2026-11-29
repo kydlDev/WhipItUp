@@ -13,11 +13,13 @@
 - The FAQ has 12 questions.
 
 ### Testing
-- Unit tests: 175 passed. Integration tests: 46 passed.
+- Unit tests: 175 passed.
+- Integration tests: 46 passed.
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
 - Performance benchmarks (BenchmarkDotNet): 5.
 - Static analysis (SonarQube): no Medium or High issues.
-- In game with DrakesTestLab: the full suite of 11 tests per run (1 of them visual tests that check screenshots), run 3 times in a row on the release build, all green (the release requirement).
+- TestLab tests (in game with DrakesTestLab): the full suite of 11 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- Visual tests: 1 (screenshots of icons and views, looked at in the test run).
 
 ## 2.0.1
 
