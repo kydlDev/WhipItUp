@@ -6,6 +6,7 @@
     { "do": "hook", "name": "whipitup.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "wait", "until": { "check": "hook", "name": "kc.itemsReady", "args": {}, "expect": true }, "timeout": 20 },
     { "do": "hook", "name": "kc.itemsIcons", "args": { "mod": "com.kydldev.WhipItUp", "minPx": 128 }, "regex": "^entries ([1-9][0-9]*), with icon \\1, smallest [0-9]+x[0-9]+, below 128 0$", "label": "every item of the mod has an icon of at least 128 px" },
+    { "do": "hook", "name": "kc.itemsLook", "args": { "mod": "com.kydldev.WhipItUp" }, "regex": "^entries 21, names bad 0, descriptions bad 0, icons bad 0, icons shared 0$", "label": "all 21 weapons: a real name and description (no [key]) and an icon of their own (no two share one)" },
     { "do": "hook", "name": "kc.kyItemsFilter", "args": { "mod": "com.kydldev.WhipItUp" }, "regex": "^[1-9][0-9]*$", "label": "the KY-Items page lists only this mod's items" },
     { "do": "hook", "name": "kc.kyItemsView", "args": { "grid": true }, "contains": "grid", "label": "the grid view is on" },
     { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.KydlCore", "tab": "ky-items" }, "expect": true, "label": "open the KY-Items page" },

@@ -34,6 +34,7 @@ public static class UiLog
     /// <summary>A value as one short log text: line breaks become " | ", at most 160 characters, "CHECK OFF" written "CHECK_OFF" (same rule as CoreLog.Shown).</summary>
     internal static string Shown(object value)
     {
+        // self-contained on purpose: Shared/Ui is copied alone into every mod's Unity project (KydlUiSync), which has no KydlCore.Core
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
         return text.Length <= 160 ? text : $"{text.Substring(0, 160)}... ({text.Length} chars)";
