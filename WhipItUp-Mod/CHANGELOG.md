@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.3
+
+### Changed
+- Needs KydlCore 1.2.1 or newer (it checks that no item shows a bare name or a wrong or shared icon).
+
+### Fixed
+- Whips, floggers and paddles had wrong, near-identical inventory icons. The 21 icons are now made in Unity (whips coiled, floggers hanging, paddles tilted, one colour per rank), packed in the mod's asset bundle and loaded from it. Nothing is rendered while the game runs any more.
+
+### Testing
+- The icon test now also checks that every weapon has a real name and description (no `[key]`) and an icon of its own, and that the test run logged no errors.
+
 ## 2.0.2
 
 ### Changed

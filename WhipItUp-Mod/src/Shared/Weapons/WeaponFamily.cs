@@ -103,7 +103,7 @@ internal abstract class WeaponFamily
         ApplyStats(shared, rank, name);
         ApplyExtras(shared, rank, name);
         Sounds.WeaponSounds.Apply(shared, name, HitSound);
-        RenderIcon(prefab, shared, name, rank);
+        ApplyIcon(shared, name, rank);
         KyPrefabs.Add(prefab);
         KyResult result = KyItems.Contribute(new KyContribution
         {
@@ -211,26 +211,13 @@ internal abstract class WeaponFamily
         return model;
     }
 
-    void RenderIcon(GameObject itemPrefab, ItemDrop.ItemData.SharedData shared, string name, int rank)
+    /// The inventory icon comes from the bundle (made in Unity, WhipItUpIconExporter): nothing is rendered at runtime.
+    void ApplyIcon(ItemDrop.ItemData.SharedData shared, string name, int rank)
     {
-        GameObject source = null;
-        try
-        {
-            source = Art.CreateIconSource(itemPrefab, name);
-            if (source == null) { ModLog.Warn(Family + "Items: no visual on " + name + " - it keeps the " + VanillaBase + "'s icon"); return; }
-            var icon = KyIcons.Render(new KyIconRequest(source)
-            {
-                Width = 256,
-                Height = 256,
-                Rotation = IconRotation,
-            });
-            if (icon == null) { ModLog.Warn(Family + "Items: icon render returned nothing - " + name + " keeps the " + VanillaBase + "'s icon"); return; }
-            shared.m_icons = new[] { icon };
-            if (rank == 1) OnFirstIcon(icon);
-            ModLog.Verbose(Family + "Items: " + name + " icon rendered");
-        }
-        catch (NullReferenceException ex) { ModLog.Warn(Family + "Items: icon render failed (missing render setup) - " + name + " keeps the vanilla icon. " + ex.Message); }
-        catch (Exception ex) { ModLog.Warn(Family + "Items: icon render failed - " + name + " keeps the vanilla icon. " + ex.Message); }
-        finally { if (source != null) UnityEngine.Object.DestroyImmediate(source); }
+        var icon = Art.IconFor(rank);
+        if (icon == null) { ModLog.Warn(Family + "Items: no icon in the bundle for " + name + " - it keeps the " + VanillaBase + "'s icon"); return; }
+        shared.m_icons = new[] { icon };
+        if (rank == 1) OnFirstIcon(icon);
+        ModLog.Verbose(Family + "Items: " + name + " icon " + icon.name + " from the bundle");
     }
 }

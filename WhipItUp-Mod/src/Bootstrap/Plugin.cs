@@ -16,14 +16,14 @@ namespace WhipItUp;
 /// Entry point. Order in Awake matters: log first, then the config (player settings), then text, then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]     // the UI (hub, windows, input lock): manifest KydlDev-KydlCore-1.2.0, same version
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.1")]     // the UI (hub, windows, input lock): manifest KydlDev-KydlCore-1.2.0, same version
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave; no Jotunn - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
     public const string ModGuid = "com.kydldev.WhipItUp";
     public const string ModName = "WhipItUp";
-    public const string ModVersion = "2.0.2";
+    public const string ModVersion = "2.0.3";
     public const string BundleName = "whipitup";
 
     internal static Plugin Instance;

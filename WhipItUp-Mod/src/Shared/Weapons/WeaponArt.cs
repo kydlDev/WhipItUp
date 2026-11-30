@@ -20,6 +20,7 @@ internal sealed class WeaponArt
     public bool Skinned { get; private set; }
     GameObject _model;
     readonly Dictionary<int, Texture2D> _albedo = new Dictionary<int, Texture2D>();
+    readonly Dictionary<int, Sprite> _icons = new Dictionary<int, Sprite>();   // inventory icons made in Unity (WhipItUpIconExporter), never rendered at runtime
     Texture2D _normal, _metalGloss;
     /// The visual children made so far (all ranks): ApplyAlignment re-positions them when a Tunable changes.
     readonly List<Transform> _visuals = new List<Transform>();
@@ -101,6 +102,9 @@ internal sealed class WeaponArt
             var tex = bundle.LoadAsset<Texture2D>(prefix + "_Albedo_V" + rank);
             if (tex == null) { ModLog.Error("WeaponArt: texture '" + prefix + "_Albedo_V" + rank + "' is not in the bundle - " + Ladder.PrefabName(Family, rank) + " will be skipped"); continue; }
             _albedo[rank] = tex;
+            var icon = bundle.LoadAsset<Sprite>(Family + "_Icon_V" + rank);
+            if (icon != null) _icons[rank] = icon;
+            else ModLog.Error("WeaponArt: icon '" + Family + "_Icon_V" + rank + "' is not in the bundle (Unity: Valheim > Export WhipItUp icons, then Build AssetBundles) - " + Ladder.PrefabName(Family, rank) + " will keep the " + Family + "'s vanilla icon");
         }
         _normal = bundle.LoadAsset<Texture2D>(prefix + "_Normal");
         _metalGloss = bundle.LoadAsset<Texture2D>(prefix + "_MetalGloss");
@@ -111,6 +115,15 @@ internal sealed class WeaponArt
     }
 
     public bool HasRank(int rank) { return _albedo.ContainsKey(rank); }
+
+    /// The inventory icon of that rank from the bundle. Expected outcome: the sprite, null when the bundle has none.
+    public Sprite IconFor(int rank)
+    {
+        Sprite icon;
+        _icons.TryGetValue(rank, out icon);
+        ModLog.Verbose("WeaponArt.IconFor: " + Family + " rank " + rank + " -> " + (icon != null ? icon.name + " " + icon.rect.width + "x" + icon.rect.height : "none"));
+        return icon;
+    }
 
     /// Replaces every mesh of the cloned prefab with this family's mesh + the rank's material.
     /// Expected outcome: at least one visual made (returns that check).

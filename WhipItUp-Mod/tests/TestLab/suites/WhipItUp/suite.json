@@ -2,8 +2,8 @@
   "name": "WhipItUp",
   "description": "WhipItUp: 21 weapons, Whips skill, damage ladder, recipes, flat metal cost, equip, craft, KY hub tabs, live feature switching (KydlCore D-084)",
   "requireMods": [
-    { "guid": "com.kydldev.WhipItUp", "minVersion": "2.0.2" },
-    { "guid": "com.kydldev.KydlCore", "minVersion": "1.2.0" }
+    { "guid": "com.kydldev.WhipItUp", "minVersion": "2.0.3" },
+    { "guid": "com.kydldev.KydlCore", "minVersion": "1.2.1" }
   ],
   "configOverrides": [
     { "guid": "com.kydldev.WhipItUp", "section": "General", "key": "Enable Mod", "value": "true" },
