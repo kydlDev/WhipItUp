@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace WhipItUp.Ui;
 
 /// <summary>
-/// Player-facing text of the mod, English only (user rule: no other languages). Shared by the game (registered with Jotunn in Plugin.Awake through KydlCore.Common.Loc)
+/// Player-facing text of the mod, English only (user rule: no other languages). Shared by the game (registered in Plugin.Awake through KydlCore.Common.Loc)
 /// and the Unity preview (English). Every key starts with "whipitup_" so it never clashes with another mod.
 /// </summary>
 internal static class UiText
@@ -75,7 +75,7 @@ internal static class UiText
     };
 
 
-    /// English text (the Unity preview; the game reads the same table through Jotunn).
+    /// English text (the Unity preview; the game reads the same table through KydlCore.Common.Loc).
     internal static string English(string key)
     {
         string s;

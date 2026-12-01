@@ -9,7 +9,7 @@ namespace WhipItUp.Sounds;
 /// <summary>
 /// The mod's weapon sounds (user 2026-10-21): swing = the RidingCrop whoosh (bundle asset sfx_whoosh), hit = the user's slap (sfx_slap).
 /// A sound is a cloned vanilla sound prefab (keeps the game's mixer, 3D settings and networking) with our clip; it is registered with
-/// Jotunn so other players hear it too. Lessons kept from the crop: own sound hash per prefab (AudioMan limits same-hash sounds),
+/// KydlCore so other players hear it too. Lessons kept from the crop: own sound hash per prefab (AudioMan limits same-hash sounds),
 /// the slap is never refused, starts at once and is not positional; duplicate slaps of one swing are dropped (SlapOncePerSwingPatch).
 /// </summary>
 internal enum HitSound { Slap, FloggerSlap, WhipSlap }

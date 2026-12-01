@@ -17,7 +17,7 @@ namespace WhipItUp;
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.1")]     // the UI (hub, windows, input lock): manifest KydlDev-KydlCore-1.2.0, same version
-// Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave; no Jotunn - MIGRATION_PLAN part 0).
+// Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).

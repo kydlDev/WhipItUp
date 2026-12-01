@@ -34,7 +34,7 @@ internal static class Ladder
     public static readonly float[] BlockArmor = { 3f, 12f, 21f, 30f, 39f, 57f, 66f };
     public static readonly float[] BlockForce = { 20f, 30f, 30f, 30f, 30f, 30f, 30f };
 
-    /// Crafting station prefab names (Jotunn CraftingStations.* values) + level needed for quality 1, per rank.
+    /// Crafting station prefab names (the game's station prefab names) + level needed for quality 1, per rank.
     public static readonly string[] Station = { "piece_workbench", "piece_workbench", "forge", "forge", "forge", "blackforge", "blackforge" };
     public static readonly int[] StationLevel = { 1, 2, 1, 2, 3, 1, 2 };
 
@@ -106,7 +106,7 @@ internal static class Ladder
 
     /// How much of an ingredient the game charges at a quality level: a mirror of the game's `Piece.Requirement.GetAmount`
     /// (read from assembly_valheim.dll 1.0.20): quality 1 = amount, then amountPerLevel x (quality - 1) up to quality 3, x (4 + (quality - 4) / 2) from quality 4.
-    /// Jotunn's RequirementConfig does not set `m_upgraderResource`, so the base amount is not added on upgrades.
+    /// The requirement setup does not set `m_upgraderResource`, so the base amount is not added on upgrades.
     public static int UpgradeAmount(Ingredient ingredient, int quality)
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"Ingredient.UpgradeAmount(ingredient={ingredient}, quality={quality})");

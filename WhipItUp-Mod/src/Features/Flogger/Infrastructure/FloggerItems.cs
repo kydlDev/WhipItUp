@@ -16,7 +16,7 @@ internal sealed class FloggerItems : WeaponFamily
     protected override float Scale { get { return ModSettings.FloggerScale.Value; } }
     protected override Sounds.HitSound HitSound { get { return Sounds.HitSound.FloggerSlap; } }
     /// Icon (user 2026-10-21: "like the floggers hang in game"): handle almost level (pommel left, slightly higher), the falls bend
-    /// at the collar and hang straight down in a tight bundle. Jotunn's camera: screen-right = world -X, up = +Y.
+    /// at the collar and hang straight down in a tight bundle. The icon camera (KyIcons): screen-right = world -X, up = +Y.
     const float IconHandleAngle = 110f;      // turns the model's +Y (pommel -> collar) to screen-right, 20 degrees below level
     protected override Quaternion IconRotation { get { return Quaternion.Euler(0f, 0f, IconHandleAngle); } }
     protected override System.Action<Transform, Transform[]> PoseForIcon { get { return HangForIcon; } }
