@@ -2,16 +2,64 @@
   "name": "WhipItUp",
   "description": "WhipItUp: 21 weapons, Whips skill, damage ladder, recipes, flat metal cost, equip, craft, KY hub tabs, live feature switching (KydlCore D-084)",
   "requireMods": [
-    { "guid": "com.kydldev.WhipItUp", "minVersion": "2.0.3" },
-    { "guid": "com.kydldev.KydlCore", "minVersion": "1.2.1" }
+    {
+      "guid": "com.kydldev.WhipItUp",
+      "minVersion": "2.0.3"
+    },
+    {
+      "guid": "com.kydldev.KydlCore",
+      "minVersion": "1.2.1"
+    }
   ],
   "configOverrides": [
-    { "guid": "com.kydldev.WhipItUp", "section": "General", "key": "Enable Mod", "value": "true" },
-    { "guid": "com.kydldev.WhipItUp", "section": "General", "key": "Enable Paddle", "value": "true" },
-    { "guid": "com.kydldev.WhipItUp", "section": "General", "key": "Enable Flogger", "value": "true" },
-    { "guid": "com.kydldev.WhipItUp", "section": "General", "key": "Enable Whip", "value": "true" },
-    { "guid": "com.kydldev.WhipItUp", "section": "General", "key": "Enable Viewer", "value": "true" },
-    { "guid": "com.kydldev.WhipItUp", "section": "DebugLog", "key": "Enable", "value": "true" }
+    {
+      "guid": "com.kydldev.WhipItUp",
+      "section": "General",
+      "key": "Enable Mod",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.WhipItUp",
+      "section": "General",
+      "key": "Enable Paddle",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.WhipItUp",
+      "section": "General",
+      "key": "Enable Flogger",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.WhipItUp",
+      "section": "General",
+      "key": "Enable Whip",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.WhipItUp",
+      "section": "General",
+      "key": "Enable Viewer",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.WhipItUp",
+      "section": "DebugLog",
+      "key": "Enable",
+      "value": "true"
+    },
+    {
+      "guid": "server_devcommands",
+      "section": "1. General",
+      "key": "Disable unlock messages",
+      "value": "false"
+    },
+    {
+      "guid": "com.drakemods.testlab",
+      "section": "Rules",
+      "key": "HideUnlockPopups",
+      "value": "false"
+    }
   ],
   "resetBetweenTests": true,
   "tests": [
