@@ -46,7 +46,7 @@ internal abstract class WeaponFamily
     protected virtual bool ConfigureSecondary(ItemDrop.ItemData.SharedData shared, int rank, float main, string name)
     {
         if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ConfigureSecondary", 2d, $"WeaponFamily.ConfigureSecondary(shared={shared}, rank={rank}, main={main}, name={name})");
-        { var returnedAt49 = !HasMaceSecondary || SetSecondaryAttack(shared, rank, main, name); if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ConfigureSecondary:49", 2d, $"WeaponFamily.ConfigureSecondary: returns {returnedAt49} (line 49)"); return returnedAt49; }
+        { var configureSecondary = !HasMaceSecondary || SetSecondaryAttack(shared, rank, main, name); if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ConfigureSecondary:49", 2d, $"WeaponFamily.ConfigureSecondary: returns {configureSecondary} (line 49)"); return configureSecondary; }
     }
     /// Called with the rank-1 icon once it rendered.
     protected virtual void OnFirstIcon(Sprite icon) { }
@@ -161,7 +161,7 @@ internal abstract class WeaponFamily
         ConfigureSecondary(shared, rank, main, name);
         ModLog.Verbose(Family + "Items: " + name + " main damage " + main.ToString("0.#") + ", stagger " + Ladder.Stagger[i] + ", durability " + shared.m_maxDurability
             + ", attack 2 " + (shared.m_secondaryAttack != null && !string.IsNullOrEmpty(shared.m_secondaryAttack.m_attackAnimation) ? shared.m_secondaryAttack.m_attackAnimation : "none"));
-        { var returnedAt164 = damaged && shared.m_maxQuality == Ladder.MaxQuality; if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ApplyStats:164", 2d, $"WeaponFamily.ApplyStats: returns {returnedAt164} (line 164)"); return returnedAt164; }
+        { var applyStats = damaged && shared.m_maxQuality == Ladder.MaxQuality; if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.ApplyStats:164", 2d, $"WeaponFamily.ApplyStats: returns {applyStats} (line 164)"); return applyStats; }
     }
 
     /// Attack 2 (D-026): a copy of MaceEldner's secondary attack, mace multipliers on top of the rank; stamina = rank stamina x factor.
@@ -185,7 +185,7 @@ internal abstract class WeaponFamily
         BackhandRoll.RegisterItem(name);
         ModLog.Verbose(Family + "Items: " + name + " attack 2 = " + SecondarySource + " '" + a.m_attackAnimation + "' (type " + a.m_attackType + ", damage x" + a.m_damageMultiplier
             + ", force x" + a.m_forceMultiplier + ", stagger x" + maceStagger + ", stamina " + a.m_attackStamina.ToString("0.#") + ")");
-        { var returnedAt188 = shared.m_secondaryAttack.m_attackAnimation == BackhandRoll.SecondaryState; if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.SetSecondaryAttack:188", 2d, $"WeaponFamily.SetSecondaryAttack: returns {returnedAt188} (line 188)"); return returnedAt188; }
+        { var setSecondaryAttack = shared.m_secondaryAttack.m_attackAnimation == BackhandRoll.SecondaryState; if (RuleLog.IsOn()) ModLog.Every("WeaponFamily.SetSecondaryAttack:188", 2d, $"WeaponFamily.SetSecondaryAttack: returns {setSecondaryAttack} (line 188)"); return setSecondaryAttack; }
     }
 
     /// A new model of that weapon for the F6 viewer: the family mesh with the rank's material, taken from the registered item prefab. The pose

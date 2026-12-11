@@ -64,7 +64,7 @@ internal sealed class ModInstaller
         if (!r.IsSuccess) ModLog.Warn("ModInstaller: " + r.Reason);
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this) Current = null;
-        { var returnedAt67 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt67} (line 67)"); return returnedAt67; }
+        { var uninstall = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 67)"); return uninstall; }
     }
 
     void Add(IFeature feature)

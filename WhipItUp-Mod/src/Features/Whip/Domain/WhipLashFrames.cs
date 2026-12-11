@@ -35,7 +35,7 @@ internal sealed class WhipLashFrames
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse(text={text}, log={log})");
         var f = new WhipLashFrames();
-        if (string.IsNullOrEmpty(text)) { if (log != null) log("WhipLashFrames: no text - no keyed lash"); { var returnedAt38 = f; if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse: returns {returnedAt38} (line 38)"); return returnedAt38; } }
+        if (string.IsNullOrEmpty(text)) { if (log != null) log("WhipLashFrames: no text - no keyed lash"); { var parse = f; if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse: returns {parse} (line 38)"); return parse; } }
         Clip cur = null;
         var rows = new List<float[]>();
         int lineNo = 0, skipped = 0;
@@ -80,14 +80,14 @@ internal sealed class WhipLashFrames
         }
         close();
         if (log != null) log("WhipLashFrames: " + f._clips.Count + " clip(s) read, " + skipped + " line(s) skipped");
-        { var returnedAt83 = f; if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse: returns {returnedAt83} (line 83)"); return returnedAt83; }
+        { var parseResult = f; if (RuleLog.IsOn()) RuleLog.Verbose($"Clip.Parse: returns {parseResult} (line 83)"); return parseResult; }
     }
 
     internal Clip Get(string name)
     {
         if (RuleLog.IsOn()) RuleLog.Every("Clip.Get", 2d, $"Clip.Get(name={name})");
         Clip c = null;
-        { var returnedAt90 = name != null && _clips.TryGetValue(name, out c) ? c : null; if (RuleLog.IsOn()) RuleLog.Every("Clip.Get:90", 2d, $"Clip.Get: returns {returnedAt90} (line 90)"); return returnedAt90; }
+        { var getResult = name != null && _clips.TryGetValue(name, out c) ? c : null; if (RuleLog.IsOn()) RuleLog.Every("Clip.Get:90", 2d, $"Clip.Get: returns {getResult} (line 90)"); return getResult; }
     }
 
     /// Node position at normalized clip time t (0..1, clamped), linear between frames. Expected outcome: false when the clip / node is unknown.

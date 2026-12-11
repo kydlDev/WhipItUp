@@ -170,7 +170,7 @@ internal static class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                { var returnedAt172 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {returnedAt172} (line 172)"); return returnedAt172; }
+                { var oldResult = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 172)"); return oldResult; }
             }
         }
 

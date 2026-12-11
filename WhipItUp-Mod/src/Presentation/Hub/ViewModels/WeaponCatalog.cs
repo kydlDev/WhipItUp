@@ -42,6 +42,6 @@ internal static class WeaponCatalog
             }
         }
         if (log != null) log("WeaponCatalog: " + list.Count + " weapon(s) built (" + WeaponSelection.Families.Length + " families x " + Weapons.Ladder.Ranks + " ranks, off families left out), " + withDetails + " with details");
-        { var returnedAt45 = list; if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponCatalog.Build: returns {returnedAt45} (line 45)"); return returnedAt45; }
+        { var build = list; if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponCatalog.Build: returns {build} (line 45)"); return build; }
     }
 }

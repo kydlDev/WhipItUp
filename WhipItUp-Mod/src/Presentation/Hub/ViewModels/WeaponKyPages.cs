@@ -45,7 +45,7 @@ internal static class WeaponKyPages
         Pickers(s, selection, text, state);
         s.Hosted(() => WeaponViewportView.Build(text, selection, () => WeaponViewerScene.Make(viewer), viewer, false));
         page.State = state.ToString();
-        { var returnedAt48 = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Viewer: returns {returnedAt48} (line 48)"); return returnedAt48; }
+        { var viewerResult = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Viewer: returns {viewerResult} (line 48)"); return viewerResult; }
     }
 
     /// <summary>Expected outcome: the two choices, then the chosen weapon's name, description and detail blocks (a note when it has none).</summary>
@@ -58,11 +58,11 @@ internal static class WeaponKyPages
         var state = new StringBuilder("details|");
         Pickers(page.Section(""), selection, text, state);
         var w = selection.Current;
-        if (w == null) { page.State = state.ToString(); { var returnedAt61 = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Details: returns {returnedAt61} (line 61)"); return returnedAt61; } }
+        if (w == null) { page.State = state.ToString(); { var detailsResult = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Details: returns {detailsResult} (line 61)"); return detailsResult; } }
         var head = page.Section(w.Name);
         head.Note(w.Description);
         state.Append(w.Name).Append('|');
-        if (w.Groups.Count == 0) { head.Note(text("whipitup_details_unavailable")); page.State = state.ToString(); { var returnedAt65 = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Details: returns {returnedAt65} (line 65)"); return returnedAt65; } }
+        if (w.Groups.Count == 0) { head.Note(text("whipitup_details_unavailable")); page.State = state.ToString(); { var detailsValue = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Details: returns {detailsValue} (line 65)"); return detailsValue; } }
         foreach (var g in w.Groups)
         {
             var s = page.Section(g.Title);
@@ -76,6 +76,6 @@ internal static class WeaponKyPages
             }
         }
         page.State = state.ToString();
-        { var returnedAt79 = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Details: returns {returnedAt79} (line 79)"); return returnedAt79; }
+        { var details2 = page; if (RuleLog.IsOn()) ModLog.Verbose($"WeaponKyPages.Details: returns {details2} (line 79)"); return details2; }
     }
 }

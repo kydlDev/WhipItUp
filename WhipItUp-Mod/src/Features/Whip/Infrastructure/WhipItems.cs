@@ -100,6 +100,6 @@ internal sealed class WhipItems : WeaponFamily
         a.m_maxYAngle = from.m_maxYAngle;
         ModLog.Verbose("WhipItems: " + name + " attack 2 hit shape: " + before + " -> height " + a.m_attackHeight + ", width " + a.m_attackRayWidth + " (+" + a.m_attackRayWidthCharExtra
             + "), char heights " + a.m_attackHeightChar1 + " / " + a.m_attackHeightChar2 + ", offset " + a.m_attackOffset + ", max pitch " + a.m_maxYAngle + " (= attack 1)");
-        { var returnedAt103 = Mathf.Approximately(a.m_attackHeight, from.m_attackHeight) && Mathf.Approximately(a.m_attackRayWidth, from.m_attackRayWidth); if (RuleLog.IsOn()) ModLog.Every("WhipItems.CopyHitShape:103", 2d, $"WhipItems.CopyHitShape: returns {returnedAt103} (line 103)"); return returnedAt103; }
+        { var copyHitShape = Mathf.Approximately(a.m_attackHeight, from.m_attackHeight) && Mathf.Approximately(a.m_attackRayWidth, from.m_attackRayWidth); if (RuleLog.IsOn()) ModLog.Every("WhipItems.CopyHitShape:103", 2d, $"WhipItems.CopyHitShape: returns {copyHitShape} (line 103)"); return copyHitShape; }
     }
 }
