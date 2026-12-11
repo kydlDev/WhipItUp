@@ -17,7 +17,7 @@ internal static class WhipStand
     /// Runs once per stand visual (the stand does not move). Expected outcome: the board normal the coil must lie in (zero = not posed).
     internal static Vector3 LayIntoBoard(Transform transform, ItemStand stand, Vector3 start)
     {
-        if (stand == null) { var returnedAt20 = Vector3.zero; if (RuleLog.IsOn()) ModLog.Every("WhipStand.LayIntoBoard:20", 2d, $"WhipStand.LayIntoBoard: returns {returnedAt20} (line 20)"); return returnedAt20; }
+        if (stand == null) { var layIntoBoard = Vector3.zero; if (RuleLog.IsOn()) ModLog.Every("WhipStand.LayIntoBoard:20", 2d, $"WhipStand.LayIntoBoard: returns {layIntoBoard} (line 20)"); return layIntoBoard; }
         MeshFilter board = null;
         float bestVol = 0f;
         foreach (var mf in stand.GetComponentsInChildren<MeshFilter>())
@@ -61,6 +61,6 @@ internal static class WhipStand
         transform.position += move;
         ModLog.Verbose("WhipMotion: laid into " + stand.name + " board '" + board.name + "' (" + size.ToString("F2") + " m, normal " + n.ToString("F2") + ", " + outward.ToString("0.000")
             + " m in front): handle " + StandHandleTiltDeg + " deg below the board's horizontal, moved " + move.magnitude.ToString("0.000") + " m to centre coil + grip on the board");
-        { var returnedAt64 = n; if (RuleLog.IsOn()) ModLog.Every("WhipStand.LayIntoBoard:64", 2d, $"WhipStand.LayIntoBoard: returns {returnedAt64} (line 64)"); return returnedAt64; }
+        { var layIntoBoardResult = n; if (RuleLog.IsOn()) ModLog.Every("WhipStand.LayIntoBoard:64", 2d, $"WhipStand.LayIntoBoard: returns {layIntoBoardResult} (line 64)"); return layIntoBoardResult; }
     }
 }

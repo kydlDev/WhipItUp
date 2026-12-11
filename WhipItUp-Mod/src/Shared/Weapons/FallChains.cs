@@ -122,7 +122,7 @@ internal sealed class FallChains : MonoBehaviour
         var f = from.normalized;
         var t = to.normalized;
         float angle = Vector3.Angle(f, t);
-        if (angle < 0.01f) { var returnedAt125 = Quaternion.identity; if (RuleLog.IsOn()) ModLog.Every("Chain.Turn:125", 2d, $"Chain.Turn: returns {returnedAt125} (line 125)"); return returnedAt125; }
+        if (angle < 0.01f) { var turnResult = Quaternion.identity; if (RuleLog.IsOn()) ModLog.Every("Chain.Turn:125", 2d, $"Chain.Turn: returns {turnResult} (line 125)"); return turnResult; }
         var axis = Vector3.Cross(f, t);
         if (axis.sqrMagnitude < 1e-4f || angle > 170f)
         {
@@ -132,7 +132,7 @@ internal sealed class FallChains : MonoBehaviour
         }
         axis.Normalize();
         c.LastAxis[i] = axis;
-        { var returnedAt135 = Quaternion.AngleAxis(angle, axis); if (RuleLog.IsOn()) ModLog.Every("Chain.Turn:135", 2d, $"Chain.Turn: returns {returnedAt135} (line 135)"); return returnedAt135; }
+        { var angleAxis = Quaternion.AngleAxis(angle, axis); if (RuleLog.IsOn()) ModLog.Every("Chain.Turn:135", 2d, $"Chain.Turn: returns {angleAxis} (line 135)"); return angleAxis; }
     }
 
     void OnEnable() { _primed = false; _held = GetComponentInParent<Character>() != null; if (_driver == null) _driver = GetComponent<IFallDriver>(); }

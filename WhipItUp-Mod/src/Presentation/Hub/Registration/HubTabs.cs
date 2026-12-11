@@ -43,7 +43,7 @@ internal static class HubTabs
         if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.RemoveWeaponTabs(): viewer id {ViewerId}, details id {DetailsId}");
         bool viewer = RemoveTab(ViewerId);       // both tabs are always removed, so no short-circuit
         bool details = RemoveTab(DetailsId);
-        { var returnedAt46 = viewer && details; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.RemoveWeaponTabs: returns {returnedAt46} (line 46)"); return returnedAt46; }
+        { var removeWeaponTabs = viewer && details; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.RemoveWeaponTabs: returns {removeWeaponTabs} (line 46)"); return removeWeaponTabs; }
     }
 
     /// Mod unload: every tab of this mod is removed. Expected outcome: no tab of this mod is left.
@@ -52,7 +52,7 @@ internal static class HubTabs
         if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage(): settings id {SettingsId}");
         bool weapons = RemoveWeaponTabs();
         bool settings = RemoveTab(SettingsId);
-        { var returnedAt55 = weapons && settings; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt55} (line 55)"); return returnedAt55; }
+        { var unregisterModPage = weapons && settings; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 55)"); return unregisterModPage; }
     }
 
     static bool RemoveTab(string id)
@@ -70,6 +70,6 @@ internal static class HubTabs
         var selection = new WeaponSelection(weapons, s => ModLog.Verbose(s));
         if (_family != null) selection.Set(_family, _rank);
         selection.Changed += () => { _family = selection.Family; _rank = selection.Rank; };
-        { var returnedAt73 = selection; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.NewSelection: returns {returnedAt73} (line 73)"); return returnedAt73; }
+        { var newSelection = selection; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.NewSelection: returns {newSelection} (line 73)"); return newSelection; }
     }
 }

@@ -95,7 +95,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         chains.Override = (c, i) =>
         {
             float x, y, z;
-            { var returnedAt98 = lash.Sample(clip, t, i, out x, out y, out z) ? self.TransformPoint(new Vector3(x, y, z)) : chains.NodePosition(c, i); if (RuleLog.IsOn()) ModLog.Every("WhipMotion.DriveKeyed:98", 2d, $"WhipMotion.DriveKeyed: returns {returnedAt98} (line 98)"); return returnedAt98; }
+            { var driveKeyed = lash.Sample(clip, t, i, out x, out y, out z) ? self.TransformPoint(new Vector3(x, y, z)) : chains.NodePosition(c, i); if (RuleLog.IsOn()) ModLog.Every("WhipMotion.DriveKeyed:98", 2d, $"WhipMotion.DriveKeyed: returns {driveKeyed} (line 98)"); return driveKeyed; }
         };
         chains.Pull = 60f;
         chains.GravityScale = 0f;
@@ -205,11 +205,11 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         {
             down = Vector3.Cross(planeNormal, axis);
             if (Vector3.Dot(down, Vector3.down) < 0f) down = -down;
-            if (down.sqrMagnitude > 1e-6f) { var returnedAt208 = down.normalized; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.CoilDown:208", 2d, $"WhipMotion.CoilDown: returns {returnedAt208} (line 208)"); return returnedAt208; }
+            if (down.sqrMagnitude > 1e-6f) { var coilDown = down.normalized; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.CoilDown:208", 2d, $"WhipMotion.CoilDown: returns {coilDown} (line 208)"); return coilDown; }
         }
         down = Vector3.ProjectOnPlane(Vector3.down, axis);
         if (down.sqrMagnitude < 1e-4f) down = Vector3.ProjectOnPlane(fallbackRight, axis);
-        { var returnedAt212 = down.normalized; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.CoilDown:212", 2d, $"WhipMotion.CoilDown: returns {returnedAt212} (line 212)"); return returnedAt212; }
+        { var coilDownResult = down.normalized; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.CoilDown:212", 2d, $"WhipMotion.CoilDown: returns {coilDownResult} (line 212)"); return coilDownResult; }
     }
 
     int _standChecked = -1;
@@ -219,7 +219,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// looked up again every 0.5 s, because the game may parent the visual to the stand after creating it. Logged when it changes.
     string StandName()
     {
-        if (_standChecked == 1 && (_stand != null || Time.time < _standNextCheck)) { var returnedAt222 = _stand; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.StandName:222", 2d, $"WhipMotion.StandName: returns {returnedAt222} (line 222)"); return returnedAt222; }
+        if (_standChecked == 1 && (_stand != null || Time.time < _standNextCheck)) { var standName = _stand; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.StandName:222", 2d, $"WhipMotion.StandName: returns {standName} (line 222)"); return standName; }
         string was = _standChecked == 1 ? _stand ?? "none" : "unknown";
         _standChecked = 1;
         _standNextCheck = Time.time + 0.5f;
@@ -273,7 +273,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         LastCoilAt = Time.time;
         LastCoilDetail = "mismatch " + chains.LastMismatch.ToString("0.000") + " m (expected 0 +- " + CoilMismatchTolerance + "), max bone turn "
             + chains.LastMaxTurn.ToString("0.0") + " deg (expected " + expectedTurn.ToString("0.0") + " +- " + CoilTurnToleranceDeg + "), radius " + _coilRadiusUsed.ToString("0.000") + " m";
-        { var returnedAt276 = mismatchOk && turnOk; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.LogCoilHealth:276", 2d, $"WhipMotion.LogCoilHealth: returns {returnedAt276} (line 276)"); return returnedAt276; }
+        { var logCoilHealth = mismatchOk && turnOk; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.LogCoilHealth:276", 2d, $"WhipMotion.LogCoilHealth: returns {logCoilHealth} (line 276)"); return logCoilHealth; }
     }
 
     const double CoilMismatchTolerance = 0.01;    // m: more than 1 cm between a bone and its node = the bones do not follow the coil
@@ -290,7 +290,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// side by side (each loop shifted along the plane normal). Expected outcome: a coil with one point per node.
     bool BuildCoil(FallChains chains)
     {
-        if (chains.ChainCount == 0 || chains.SegmentLength(0, 1) <= 1e-5f) { var returnedAt293 = chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.BuildCoil:293", 2d, $"WhipMotion.BuildCoil: returns {returnedAt293} (line 293)"); return returnedAt293; }   // not primed yet
+        if (chains.ChainCount == 0 || chains.SegmentLength(0, 1) <= 1e-5f) { var buildCoil = chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.BuildCoil:293", 2d, $"WhipMotion.BuildCoil: returns {buildCoil} (line 293)"); return buildCoil; }   // not primed yet
         int n = chains.NodeCount(0);
         if (_coil == null || _coil.Length != n) _coil = new Vector3[n];
         var start = chains.RootPosition(0);
@@ -342,7 +342,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             _coil[i] = d.sqrMagnitude > 1e-10f ? _coil[i - 1] + d.normalized * len : p;
         }
         for (int i = 1; i < n; i++) _coil[i] += shift * Mathf.Clamp01(i / 4f);     // ease the shift in so the first bones stay attached
-        { var returnedAt345 = _coil.Length == n; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.BuildCoil:345", 2d, $"WhipMotion.BuildCoil: returns {returnedAt345} (line 345)"); return returnedAt345; }
+        { var buildCoilResult = _coil.Length == n; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.BuildCoil:345", 2d, $"WhipMotion.BuildCoil: returns {buildCoilResult} (line 345)"); return buildCoilResult; }
     }
 
     Character _grabLogged;
@@ -353,11 +353,11 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget", 2d, $"WhipMotion.GrabTarget(start={start}, head={head}, s={s}, r={r})");
         var toHead = head - start;
         float reach = Mathf.Max(0.01f, toHead.magnitude - r);
-        if (s <= reach) { var returnedAt356 = start + toHead.normalized * s; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget:356", 2d, $"WhipMotion.GrabTarget: returns {returnedAt356} (line 356)"); return returnedAt356; }
+        if (s <= reach) { var grabTarget = start + toHead.normalized * s; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget:356", 2d, $"WhipMotion.GrabTarget: returns {grabTarget} (line 356)"); return grabTarget; }
         float a = (s - reach) / r;
         var side = Vector3.Cross(Vector3.up, toHead.normalized).normalized;
         var back = Vector3.Cross(side, Vector3.up);
-        { var returnedAt360 = head + (side * Mathf.Cos(a) - back * Mathf.Sin(a)) * r + Vector3.down * (0.02f * a); if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget:360", 2d, $"WhipMotion.GrabTarget: returns {returnedAt360} (line 360)"); return returnedAt360; }
+        { var grabTargetResult = head + (side * Mathf.Cos(a) - back * Mathf.Sin(a)) * r + Vector3.down * (0.02f * a); if (RuleLog.IsOn()) ModLog.Every("WhipMotion.GrabTarget:360", 2d, $"WhipMotion.GrabTarget: returns {grabTargetResult} (line 360)"); return grabTargetResult; }
     }
 
     bool IsAttacking()
@@ -365,13 +365,13 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking", 2d, $"WhipMotion.IsAttacking(): holder {(_holder != null ? _holder.name : "none")}");
         var h = _holder as Humanoid;
         bool local = h != null && h.IsOwner() && h.InAttack();
-        if (local) { var returnedAt368 = local; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking:368", 2d, $"WhipMotion.IsAttacking: returns {returnedAt368} (line 368)"); return returnedAt368; }
+        if (local) { var isAttacking = local; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking:368", 2d, $"WhipMotion.IsAttacking: returns {isAttacking} (line 368)"); return isAttacking; }
         var a = AnimatorRef(_holder);
         bool found = false;
         for (int l = 0; a != null && l < a.layerCount && !found; l++)
             found = AttackStates.ContainsKey(a.GetCurrentAnimatorStateInfo(l).shortNameHash)
                     || (a.IsInTransition(l) && AttackStates.ContainsKey(a.GetNextAnimatorStateInfo(l).shortNameHash));
-        { var returnedAt374 = found; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking:374", 2d, $"WhipMotion.IsAttacking: returns {returnedAt374} (line 374)"); return returnedAt374; }
+        { var isAttackingResult = found; if (RuleLog.IsOn()) ModLog.Every("WhipMotion.IsAttacking:374", 2d, $"WhipMotion.IsAttacking: returns {isAttackingResult} (line 374)"); return isAttackingResult; }
     }
 
     void SetMode(string mode)

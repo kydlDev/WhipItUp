@@ -39,7 +39,7 @@ internal sealed class WeaponArt
         if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BoneKey", 2d, $"WeaponArt.BoneKey(n={n})");
         var p = n.Split('_');
         int c, b;
-        { var returnedAt41 = p.Length == 3 && int.TryParse(p[1], out c) && int.TryParse(p[2], out b) ? c * 1000L + b : long.MaxValue; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BoneKey:41", 2d, $"WeaponArt.BoneKey: returns {returnedAt41} (line 41)"); return returnedAt41; }
+        { var boneKey = p.Length == 3 && int.TryParse(p[1], out c) && int.TryParse(p[2], out b) ? c * 1000L + b : long.MaxValue; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BoneKey:41", 2d, $"WeaponArt.BoneKey: returns {boneKey} (line 41)"); return boneKey; }
     }
 
     // Baked icon-pose meshes by item name: the F6 viewer asks for the coiled whip at every switch click, and a baked mesh is not freed with the
@@ -57,7 +57,7 @@ internal sealed class WeaponArt
         }
         mesh = BakePosed(name);
         if (mesh != null) _baked[name] = mesh;
-        { var returnedAt59 = mesh; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BakedFor:59", 2d, $"WeaponArt.BakedFor: returns {returnedAt59} (line 59)"); return returnedAt59; }
+        { var bakedFor = mesh; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BakedFor:59", 2d, $"WeaponArt.BakedFor: returns {bakedFor} (line 59)"); return bakedFor; }
     }
 
     /// A static copy of the skinned mesh in the PoseForIcon pose (BakeMesh). Null on failure (the icon then uses the rest pose).
@@ -142,7 +142,7 @@ internal sealed class WeaponArt
         SetTexture(material, "_MetallicGlossMap", _metalGloss, "_METALLICGLOSSMAP");
 
         int made = 0;
-        if (Skinned) { var returnedAt132 = ApplySkinned(prefab, filters, material, rotation, grip, scale); if (RuleLog.IsOn()) ModLog.Every("WeaponArt.Apply:132", 2d, $"WeaponArt.Apply: returns {returnedAt132} (line 132)"); return returnedAt132; }
+        if (Skinned) { var applySkinned = ApplySkinned(prefab, filters, material, rotation, grip, scale); if (RuleLog.IsOn()) ModLog.Every("WeaponArt.Apply:132", 2d, $"WeaponArt.Apply: returns {applySkinned} (line 132)"); return applySkinned; }
         foreach (var f in filters)
         {
             var old = f.GetComponent<MeshRenderer>();
@@ -211,7 +211,7 @@ internal sealed class WeaponArt
         var go = new GameObject(name + "_IconSource");
         go.AddComponent<MeshFilter>().sharedMesh = mesh != null ? mesh : Mesh;
         go.AddComponent<MeshRenderer>().sharedMaterial = mat;
-        { var returnedAt201 = go; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource:201", 2d, $"WeaponArt.CreateIconSource: returns {returnedAt201} (line 201)"); return returnedAt201; }
+        { var createIconSource = go; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource:201", 2d, $"WeaponArt.CreateIconSource: returns {createIconSource} (line 201)"); return createIconSource; }
     }
 
     /// Re-applies the hand alignment to every visual made so far (called when a Tunable changes in KydlTools).

@@ -73,6 +73,6 @@ internal static class WeaponNames
         var all = new Dictionary<string, string>(ui ?? new Dictionary<string, string>());
         foreach (var kv in En) all[kv.Key] = kv.Value;
         foreach (var kv in Desc) all[kv.Key] = kv.Value;
-        { var returnedAt76 = all; if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponNames.MergeInto: returns {returnedAt76} (line 76)"); return returnedAt76; }
+        { var mergeInto = all; if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponNames.MergeInto: returns {mergeInto} (line 76)"); return mergeInto; }
     }
 }

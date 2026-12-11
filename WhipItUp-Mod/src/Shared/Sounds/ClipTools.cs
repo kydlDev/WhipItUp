@@ -44,7 +44,7 @@ internal static class ClipTools
             ModLog.Warn("ClipTools: " + label + ": the samples of '" + clip.name + "' cannot be read (is it 'Decompress On Load' in Unity?) - used unchanged");
             data = null;
         }
-        { var returnedAt45 = data != null; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Read:45", 2d, $"ClipTools.Read: returns {returnedAt45} (line 45)"); return returnedAt45; }
+        { var readResult = data != null; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Read:45", 2d, $"ClipTools.Read: returns {readResult} (line 45)"); return readResult; }
     }
 
     static AudioClip Make(string name, float[] data, int channels, int frequency)
@@ -53,7 +53,7 @@ internal static class ClipTools
         var clip = AudioClip.Create(name, data.Length / channels, channels, frequency, false);
         CallData(SetDataArray, clip, data);
         clip.hideFlags = HideFlags.DontUnloadUnusedAsset;   // runtime-made clip: Unity must not clean it up
-        { var returnedAt54 = clip; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Make:54", 2d, $"ClipTools.Make: returns {returnedAt54} (line 54)"); return returnedAt54; }
+        { var make = clip; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Make:54", 2d, $"ClipTools.Make: returns {make} (line 54)"); return make; }
     }
 
     /// Where the impact starts (seconds): first sample at OnsetFraction of the peak, minus KeepBeforeSeconds. Reads the data, changes nothing.
@@ -80,7 +80,7 @@ internal static class ClipTools
         try
         {
             float[] data;
-            if (!Read(source, out data, label)) { var returnedAt81 = source; if (RuleLog.IsOn()) ModLog.Every("ClipTools.TrimLeadIn:81", 2d, $"ClipTools.TrimLeadIn: returns {returnedAt81} (line 81)"); return returnedAt81; }
+            if (!Read(source, out data, label)) { var trimLeadIn = source; if (RuleLog.IsOn()) ModLog.Every("ClipTools.TrimLeadIn:81", 2d, $"ClipTools.TrimLeadIn: returns {trimLeadIn} (line 81)"); return trimLeadIn; }
             int ch = source.channels;
             float peak = 0f;
             for (int i = 0; i < data.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
@@ -100,7 +100,7 @@ internal static class ClipTools
             var trimmed = Make(source.name + "_trimmed", outData, ch, source.frequency);
             ModLog.Verbose("ClipTools: " + label + ": '" + source.name + "' peak " + peak.ToString("0.000") + ", x" + gain.ToString("0.00") + ", "
                 + (start * 1000f / source.frequency).ToString("0") + " ms lead-in removed (" + source.length.ToString("0.000") + " s -> " + trimmed.length.ToString("0.000") + " s)");
-            { var returnedAt101 = trimmed; if (RuleLog.IsOn()) ModLog.Every("ClipTools.TrimLeadIn:101", 2d, $"ClipTools.TrimLeadIn: returns {returnedAt101} (line 101)"); return returnedAt101; }
+            { var trimLeadInResult = trimmed; if (RuleLog.IsOn()) ModLog.Every("ClipTools.TrimLeadIn:101", 2d, $"ClipTools.TrimLeadIn: returns {trimLeadInResult} (line 101)"); return trimLeadInResult; }
         }
         catch (TargetInvocationException ex) { ModLog.Warn("ClipTools: " + label + ": Get/SetData failed (" + (ex.InnerException ?? ex).Message + ") - used unchanged"); return source; }
         catch (UnityException ex) { ModLog.Warn("ClipTools: " + label + ": Unity refused the clip data (" + ex.Message + ") - used unchanged"); return source; }
@@ -113,7 +113,7 @@ internal static class ClipTools
         try
         {
             float[] data;
-            if (!Read(source, out data, label)) { var returnedAt114 = source; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Boost:114", 2d, $"ClipTools.Boost: returns {returnedAt114} (line 114)"); return returnedAt114; }
+            if (!Read(source, out data, label)) { var boost = source; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Boost:114", 2d, $"ClipTools.Boost: returns {boost} (line 114)"); return boost; }
             float before = 0f, after = 0f;
             int limited = 0;
             for (int i = 0; i < data.Length; i++)
@@ -133,7 +133,7 @@ internal static class ClipTools
             var boosted = Make(source.name + "_gain", data, source.channels, source.frequency);
             ModLog.Verbose("ClipTools: " + label + ": x" + gain.ToString("0.##") + " on '" + source.name + "', peak " + before.ToString("0.000") + " -> " + after.ToString("0.000")
                 + (limited > 0 ? ", soft limiter on " + limited + " of " + data.Length + " samples" : ", no limiting"));
-            { var returnedAt134 = boosted; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Boost:134", 2d, $"ClipTools.Boost: returns {returnedAt134} (line 134)"); return returnedAt134; }
+            { var boostResult = boosted; if (RuleLog.IsOn()) ModLog.Every("ClipTools.Boost:134", 2d, $"ClipTools.Boost: returns {boostResult} (line 134)"); return boostResult; }
         }
         catch (TargetInvocationException ex) { ModLog.Warn("ClipTools: " + label + ": Get/SetData failed (" + (ex.InnerException ?? ex).Message + ") - used unchanged"); return source; }
         catch (UnityException ex) { ModLog.Warn("ClipTools: " + label + ": Unity refused the clip data (" + ex.Message + ") - used unchanged"); return source; }

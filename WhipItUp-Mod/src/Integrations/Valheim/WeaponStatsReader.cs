@@ -72,7 +72,7 @@ internal static class WeaponStatsReader
                 + ", attack 2 " + (s.Attack2 != null ? LineText(s.Attack2) : "none") + ", block " + N(s.BlockPower) + " (+" + N(s.BlockPowerPerLevel) + "/level), parry x" + N(s.ParryBonus)
                 + ", deflection " + N(s.DeflectionForce) + " (+" + N(s.DeflectionForcePerLevel) + "/level), durability " + N(s.Durability) + " (+" + N(s.DurabilityPerLevel) + "/level), station '"
                 + s.Station + "' " + s.StationLevel + ", " + s.Ingredients.Count + " ingredient(s)");
-            { var returnedAt75 = s; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.Read:75", 2d, $"WeaponStatsReader.Read: returns {returnedAt75} (line 75)"); return returnedAt75; }
+            { var readResult = s; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.Read:75", 2d, $"WeaponStatsReader.Read: returns {readResult} (line 75)"); return readResult; }
         }
         catch (NullReferenceException ex)
         {
@@ -123,8 +123,8 @@ internal static class WeaponStatsReader
     static string SkillName(Skills.SkillType type)
     {
         if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName", 2d, $"WeaponStatsReader.SkillName(type={type})");
-        if (type != Skills.SkillType.None && type == Weapons.WhipSkill.Type) { var returnedAt126 = Weapons.WhipSkill.Name; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName:126", 2d, $"WeaponStatsReader.SkillName: returns {returnedAt126} (line 126)"); return returnedAt126; }
-        { var returnedAt127 = Localize("$skill_" + type.ToString().ToLowerInvariant()); if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName:127", 2d, $"WeaponStatsReader.SkillName: returns {returnedAt127} (line 127)"); return returnedAt127; }
+        if (type != Skills.SkillType.None && type == Weapons.WhipSkill.Type) { var skillName = Weapons.WhipSkill.Name; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName:126", 2d, $"WeaponStatsReader.SkillName: returns {skillName} (line 126)"); return skillName; }
+        { var skillNameResult = Localize("$skill_" + type.ToString().ToLowerInvariant()); if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.SkillName:127", 2d, $"WeaponStatsReader.SkillName: returns {skillNameResult} (line 127)"); return skillNameResult; }
     }
 
     static string Localize(string token) { return Localization.instance != null ? Localization.instance.Localize(token) : token; }
@@ -134,13 +134,13 @@ internal static class WeaponStatsReader
         if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.DamageText", 2d, $"WeaponStatsReader.DamageText(s={s})");
         var parts = new List<string>();
         foreach (var d in s.Damage) parts.Add(d.Type + " " + N(d.Base) + " (+" + N(d.PerLevel) + "/level)");
-        { var returnedAt137 = string.Join(", ", parts.ToArray()); if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.DamageText:137", 2d, $"WeaponStatsReader.DamageText: returns {returnedAt137} (line 137)"); return returnedAt137; }
+        { var join = string.Join(", ", parts.ToArray()); if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.DamageText:137", 2d, $"WeaponStatsReader.DamageText: returns {join} (line 137)"); return join; }
     }
 
     static string LineText(WeaponStats.AttackLine a)
     {
         if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.LineText", 2d, $"WeaponStatsReader.LineText(a={a})");
-        { var returnedAt143 = "(damage x" + N(a.DamageMultiplier) + ", force x" + N(a.ForceMultiplier) + ", stagger x" + N(a.StaggerMultiplier) + ", stamina " + N(a.Stamina) + ", reach " + N(a.Range) + " m)"; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.LineText:143", 2d, $"WeaponStatsReader.LineText: returns {returnedAt143} (line 143)"); return returnedAt143; }
+        { var lineText = "(damage x" + N(a.DamageMultiplier) + ", force x" + N(a.ForceMultiplier) + ", stagger x" + N(a.StaggerMultiplier) + ", stamina " + N(a.Stamina) + ", reach " + N(a.Range) + " m)"; if (RuleLog.IsOn()) ModLog.Every("WeaponStatsReader.LineText:143", 2d, $"WeaponStatsReader.LineText: returns {lineText} (line 143)"); return lineText; }
     }
 
     static string N(float v) { return v.ToString("0.##", CultureInfo.InvariantCulture); }

@@ -18,9 +18,9 @@ internal static class Functions
     internal static bool FamilyOn(string family, bool paddle, bool flogger, bool whip)
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn(family={family}, paddle={paddle}, flogger={flogger}, whip={whip})");
-        if (string.Equals(family, "Paddle", System.StringComparison.OrdinalIgnoreCase)) { var returnedAt21 = paddle; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {returnedAt21} (line 21)"); return returnedAt21; }
-        if (string.Equals(family, "Flogger", System.StringComparison.OrdinalIgnoreCase)) { var returnedAt22 = flogger; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {returnedAt22} (line 22)"); return returnedAt22; }
-        if (string.Equals(family, "Whip", System.StringComparison.OrdinalIgnoreCase)) { var returnedAt23 = whip; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {returnedAt23} (line 23)"); return returnedAt23; }
+        if (string.Equals(family, "Paddle", System.StringComparison.OrdinalIgnoreCase)) { var familyOn = paddle; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {familyOn} (line 21)"); return familyOn; }
+        if (string.Equals(family, "Flogger", System.StringComparison.OrdinalIgnoreCase)) { var familyOnResult = flogger; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {familyOnResult} (line 22)"); return familyOnResult; }
+        if (string.Equals(family, "Whip", System.StringComparison.OrdinalIgnoreCase)) { var familyOnValue = whip; if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns {familyOnValue} (line 23)"); return familyOnValue; }
         { if (RuleLog.IsOn()) RuleLog.Verbose($"Functions.FamilyOn: returns false (line 24) - inputs (family={family}, paddle={paddle}, flogger={flogger}, whip={whip})"); return false; }
     }
 

@@ -135,13 +135,13 @@ internal static class WeaponSounds
         ok &= AsIs(WhipSlapPrefab, _whipClip, ModSettings.WhipSlapVolume.Value, ModSettings.WhipSlapSync.Value, "whip slap");
         ModLog.Verbose("WeaponSounds: clips (re)built - whoosh gain " + ModSettings.WhooshGain.Value + " vol " + ModSettings.WhooshVolume.Value
             + ", slap trim " + ModSettings.SlapTrim.Value + " gain " + ModSettings.SlapGain.Value + " vol " + ModSettings.SlapVolume.Value + ", ok " + ok);
-        { var returnedAt138 = ok; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.Rebuild:138", 2d, $"WeaponSounds.Rebuild: returns {returnedAt138} (line 138)"); return returnedAt138; }
+        { var rebuild = ok; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.Rebuild:138", 2d, $"WeaponSounds.Rebuild: returns {rebuild} (line 138)"); return rebuild; }
     }
 
     /// A hit sound played as the file is; sync = playback starts at the impact. Expected outcome: clip + start set (or no prefab).
     static bool AsIs(GameObject prefab, AudioClip clip, float volume, bool sync, string label)
     {
-        if (prefab == null) { var returnedAt144 = clip == null; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.AsIs:144", 2d, $"WeaponSounds.AsIs: returns {returnedAt144} (line 144)"); return returnedAt144; }
+        if (prefab == null) { var asIs = clip == null; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.AsIs:144", 2d, $"WeaponSounds.AsIs: returns {asIs} (line 144)"); return asIs; }
         bool ok = SetClip(prefab, clip, volume);
         float start = sync ? ClipTools.OnsetSeconds(clip, label) : 0f;
         foreach (var o in prefab.GetComponentsInChildren<SoundStartOffset>(true)) o.StartSeconds = start;
@@ -196,13 +196,13 @@ internal static class WeaponSounds
             if (list != null && list.m_effectPrefabs != null)
                 found.AddRange(list.m_effectPrefabs.Where(e => e != null && IsSound(e.m_prefab)).Select(e => e.m_prefab));
         var best = found.FirstOrDefault(p => p.name.StartsWith("sfx_", System.StringComparison.OrdinalIgnoreCase));
-        if (best != null) { var returnedAt199 = best; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:199", 2d, $"WeaponSounds.FindTemplate: returns {returnedAt199} (line 199)"); return returnedAt199; }
+        if (best != null) { var findTemplate = best; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:199", 2d, $"WeaponSounds.FindTemplate: returns {findTemplate} (line 199)"); return findTemplate; }
         foreach (var n in new[] { "sfx_club_hit", "sfx_sword_hit", "sfx_club_swing" })
         {
             var p = KyPrefabs.Get(n);
-            if (IsSound(p)) { var returnedAt203 = p; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:203", 2d, $"WeaponSounds.FindTemplate: returns {returnedAt203} (line 203)"); return returnedAt203; }
+            if (IsSound(p)) { var findTemplateResult = p; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:203", 2d, $"WeaponSounds.FindTemplate: returns {findTemplateResult} (line 203)"); return findTemplateResult; }
         }
-        { var returnedAt205 = found.FirstOrDefault(); if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:205", 2d, $"WeaponSounds.FindTemplate: returns {returnedAt205} (line 205)"); return returnedAt205; }
+        { var firstOrDefault = found.FirstOrDefault(); if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.FindTemplate:205", 2d, $"WeaponSounds.FindTemplate: returns {firstOrDefault} (line 205)"); return firstOrDefault; }
     }
 
     static bool IsSound(GameObject p) { return p != null && p.GetComponent<ZSFX>() != null; }
@@ -213,7 +213,7 @@ internal static class WeaponSounds
     {
         if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.WithoutSounds", 2d, $"WeaponSounds.WithoutSounds(l={l})");
         var kept = l == null || l.m_effectPrefabs == null ? new List<EffectList.EffectData>() : l.m_effectPrefabs.Where(e => e != null && !IsSound(e.m_prefab)).ToList();
-        { var returnedAt216 = new EffectList { m_effectPrefabs = kept.ToArray() }; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.WithoutSounds:216", 2d, $"WeaponSounds.WithoutSounds: returns {returnedAt216} (line 216)"); return returnedAt216; }
+        { var withoutSounds = new EffectList { m_effectPrefabs = kept.ToArray() }; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.WithoutSounds:216", 2d, $"WeaponSounds.WithoutSounds: returns {withoutSounds} (line 216)"); return withoutSounds; }
     }
 
     static EffectList With(EffectList l, GameObject p)
@@ -221,7 +221,7 @@ internal static class WeaponSounds
         if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.With", 2d, $"WeaponSounds.With(l={l}, p={p})");
         var e = l == null || l.m_effectPrefabs == null ? new List<EffectList.EffectData>() : l.m_effectPrefabs.Where(x => x != null).ToList();
         e.Add(new EffectList.EffectData { m_prefab = p, m_enabled = true, m_variant = -1 });
-        { var returnedAt224 = new EffectList { m_effectPrefabs = e.ToArray() }; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.With:224", 2d, $"WeaponSounds.With: returns {returnedAt224} (line 224)"); return returnedAt224; }
+        { var withResult = new EffectList { m_effectPrefabs = e.ToArray() }; if (RuleLog.IsOn()) ModLog.Every("WeaponSounds.With:224", 2d, $"WeaponSounds.With: returns {withResult} (line 224)"); return withResult; }
     }
 
     static void Log(string label, EffectList l)

@@ -53,15 +53,15 @@ internal sealed class BackhandRoll : MonoBehaviour
         for (int layer = 0; layer < a.layerCount; layer++)
         {
             var cur = a.GetCurrentAnimatorStateInfo(layer);
-            if (cur.shortNameHash == StateHash) { t = cur.normalizedTime; { var returnedAt56 = t >= 0f; if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.TryStateTime:56", 2d, $"BackhandRoll.TryStateTime: returns {returnedAt56} (line 56)"); return returnedAt56; } }
+            if (cur.shortNameHash == StateHash) { t = cur.normalizedTime; { var tryStateTime = t >= 0f; if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.TryStateTime:56", 2d, $"BackhandRoll.TryStateTime: returns {tryStateTime} (line 56)"); return tryStateTime; } }
             if (a.IsInTransition(layer))
             {
                 var next = a.GetNextAnimatorStateInfo(layer);
-                if (next.shortNameHash == StateHash) { t = next.normalizedTime; { var returnedAt60 = t >= 0f; if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.TryStateTime:60", 2d, $"BackhandRoll.TryStateTime: returns {returnedAt60} (line 60)"); return returnedAt60; } }
+                if (next.shortNameHash == StateHash) { t = next.normalizedTime; { var tryStateTimeResult = t >= 0f; if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.TryStateTime:60", 2d, $"BackhandRoll.TryStateTime: returns {tryStateTimeResult} (line 60)"); return tryStateTimeResult; } }
             }
         }
         t = -1f;
-        { var returnedAt64 = t >= 0f; if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.TryStateTime:64", 2d, $"BackhandRoll.TryStateTime: returns {returnedAt64} (line 64)"); return returnedAt64; }
+        { var tryStateTimeValue = t >= 0f; if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.TryStateTime:64", 2d, $"BackhandRoll.TryStateTime: returns {tryStateTimeValue} (line 64)"); return tryStateTimeValue; }
     }
 
     /// 0 before InStart, smooth ramp to 1 at InFull, 1 until OutStart, smooth ramp to 0 at OutEnd.
@@ -71,9 +71,9 @@ internal sealed class BackhandRoll : MonoBehaviour
         float a = ModSettings.BackhandInStart.Value, b = ModSettings.BackhandInFull.Value;
         float c = ModSettings.BackhandOutStart.Value, d = ModSettings.BackhandOutEnd.Value;
         if (t <= a || t >= d) { if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.Weight:73", 2d, $"BackhandRoll.Weight: returns 0f (line 73) - inputs (t={t})"); return 0f; }
-        if (t < b) { var returnedAt74 = Mathf.SmoothStep(0f, 1f, (t - a) / Mathf.Max(0.001f, b - a)); if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.Weight:74", 2d, $"BackhandRoll.Weight: returns {returnedAt74} (line 74)"); return returnedAt74; }
+        if (t < b) { var weightResult = Mathf.SmoothStep(0f, 1f, (t - a) / Mathf.Max(0.001f, b - a)); if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.Weight:74", 2d, $"BackhandRoll.Weight: returns {weightResult} (line 74)"); return weightResult; }
         if (t <= c) { if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.Weight:75", 2d, $"BackhandRoll.Weight: returns 1f (line 75) - inputs (t={t})"); return 1f; }
-        { var returnedAt76 = Mathf.SmoothStep(1f, 0f, (t - c) / Mathf.Max(0.001f, d - c)); if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.Weight:76", 2d, $"BackhandRoll.Weight: returns {returnedAt76} (line 76)"); return returnedAt76; }
+        { var weightValue = Mathf.SmoothStep(1f, 0f, (t - c) / Mathf.Max(0.001f, d - c)); if (RuleLog.IsOn()) ModLog.Every("BackhandRoll.Weight:76", 2d, $"BackhandRoll.Weight: returns {weightValue} (line 76)"); return weightValue; }
     }
 
     void SetPhase(string phase, float t, float w)

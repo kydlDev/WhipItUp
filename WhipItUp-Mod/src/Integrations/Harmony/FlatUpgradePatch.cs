@@ -33,8 +33,8 @@ internal static class FlatUpgradePatch
     internal static int Scan()
     {
         var db = ObjectDB.instance;
-        if (db == null || db.m_recipes == null) { var returnedAt36 = Flat.Count; if (RuleLog.IsOn()) ModLog.Every("FlatUpgradePatch.Scan:36", 2d, $"FlatUpgradePatch.Scan: returns {returnedAt36} (line 36)"); return returnedAt36; }
-        if (db == _scanned && db.m_recipes.Count == _scannedRecipes) { var returnedAt37 = Flat.Count; if (RuleLog.IsOn()) ModLog.Every("FlatUpgradePatch.Scan:37", 2d, $"FlatUpgradePatch.Scan: returns {returnedAt37} (line 37)"); return returnedAt37; }
+        if (db == null || db.m_recipes == null) { var scan = Flat.Count; if (RuleLog.IsOn()) ModLog.Every("FlatUpgradePatch.Scan:36", 2d, $"FlatUpgradePatch.Scan: returns {scan} (line 36)"); return scan; }
+        if (db == _scanned && db.m_recipes.Count == _scannedRecipes) { var scanResult = Flat.Count; if (RuleLog.IsOn()) ModLog.Every("FlatUpgradePatch.Scan:37", 2d, $"FlatUpgradePatch.Scan: returns {scanResult} (line 37)"); return scanResult; }
         Flat.Clear();
         foreach (var r in db.m_recipes)
         {
@@ -59,7 +59,7 @@ internal static class FlatUpgradePatch
         {
             string pre = fam + "_V";
             int n;
-            if (prefab.StartsWith(pre) && int.TryParse(prefab.Substring(pre.Length), out n) && n >= 1 && n <= Ladder.Ranks) { var returnedAt62 = n; if (RuleLog.IsOn()) ModLog.Every("FlatUpgradePatch.RankOf:62", 2d, $"FlatUpgradePatch.RankOf: returns {returnedAt62} (line 62)"); return returnedAt62; }
+            if (prefab.StartsWith(pre) && int.TryParse(prefab.Substring(pre.Length), out n) && n >= 1 && n <= Ladder.Ranks) { var rankOf = n; if (RuleLog.IsOn()) ModLog.Every("FlatUpgradePatch.RankOf:62", 2d, $"FlatUpgradePatch.RankOf: returns {rankOf} (line 62)"); return rankOf; }
         }
         { if (RuleLog.IsOn()) ModLog.Every("FlatUpgradePatch.RankOf:64", 2d, $"FlatUpgradePatch.RankOf: returns 0 (line 64) - inputs (prefab={prefab})"); return 0; }
     }
