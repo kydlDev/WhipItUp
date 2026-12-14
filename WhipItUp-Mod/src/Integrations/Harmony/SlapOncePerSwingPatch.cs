@@ -53,35 +53,30 @@ internal static class SlapOncePerSwingPatch
     {
         EffectList.EffectData[] entries = __instance != null ? __instance.m_effectPrefabs : null;
         GameObject whoosh = WeaponSounds.WhooshPrefab;
-        if (entries == null)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("SlapOncePerSwingPatch.Prefix:52", LogPace.Often,
-                    $"SlapOncePerSwingPatch.Prefix: returns (line 52) - inputs (__instance={__instance})");
-            }
-
-            return;
+            ModLog.Every("SlapOncePerSwingPatch.Prefix", LogPace.Often,
+                $"SlapOncePerSwingPatch.Prefix: {(entries != null ? entries.Length : 0)} entries - inputs (__instance={__instance})");
         }
 
-        foreach (EffectList.EffectData e in entries)
+        foreach (EffectList.EffectData e in entries ?? new EffectList.EffectData[0])
         {
-            if (e == null || e.m_prefab == null)
+            if (e != null && e.m_prefab != null)
             {
-                continue;
+                Judge(e, whoosh);
             }
+        }
+    }
 
-            if (e.m_prefab == whoosh)
-            {
-                ModLog.Verbose("Sound: frame " + Time.frameCount + " whoosh requested");
-                continue;
-            }
-
-            if (!WeaponSounds.IsHitPrefab(e.m_prefab))
-            {
-                continue;
-            }
-
+    /// A whoosh is only logged; a hit slap of the same swing as the last one is switched off.
+    private static void Judge(EffectList.EffectData e, GameObject whoosh)
+    {
+        if (e.m_prefab == whoosh)
+        {
+            ModLog.Verbose("Sound: frame " + Time.frameCount + " whoosh requested");
+        }
+        else if (WeaponSounds.IsHitPrefab(e.m_prefab))
+        {
             float now = Time.time;
             bool duplicate = now >= LastSlapTime && now - LastSlapTime < SameSwingSeconds;
             e.m_enabled = !duplicate; // EffectList.Create skips disabled entries
@@ -92,6 +87,10 @@ internal static class SlapOncePerSwingPatch
 
             ModLog.Verbose("Sound: frame " + Time.frameCount +
                            (duplicate ? " duplicate slap of the same swing dropped" : " slap requested"));
+        }
+        else
+        {
+            // a sound that is not ours: left alone
         }
     }
 }

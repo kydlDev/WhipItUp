@@ -83,77 +83,56 @@ internal static class WeaponKyPages
     /// </summary>
     internal static KyPage Details()
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"WeaponKyPages.Details(): page {HubTabs.DetailsId}");
-        }
-
         Func<string, string> text = k => Loc.T(k);
         WeaponSelection selection = HubTabs.NewSelection();
         var page = new KyPage();
         var state = new StringBuilder("details|");
         Pickers(page.Section(""), selection, text, state);
         WeaponInfo w = selection.Current;
-        if (w == null)
+        if (w != null)
         {
-            page.State = state.ToString();
-            KyPage detailsResult = page;
-            if (RuleLog.IsOn())
+            KySection head = page.Section(w.Name);
+            head.Note(w.Description);
+            state.Append(w.Name).Append('|');
+            if (w.Groups.Count == 0)
             {
-                ModLog.Verbose($"WeaponKyPages.Details: returns {detailsResult} (line 104)");
+                head.Note(text("whipitup_details_unavailable"));
             }
 
-            return detailsResult;
-        }
-
-        KySection head = page.Section(w.Name);
-        head.Note(w.Description);
-        state.Append(w.Name).Append('|');
-        if (w.Groups.Count == 0)
-        {
-            head.Note(text("whipitup_details_unavailable"));
-            page.State = state.ToString();
-            KyPage detailsValue = page;
-            if (RuleLog.IsOn())
+            foreach (DetailGroup g in w.Groups)
             {
-                ModLog.Verbose($"WeaponKyPages.Details: returns {detailsValue} (line 122)");
-            }
-
-            return detailsValue;
-        }
-
-        foreach (DetailGroup g in w.Groups)
-        {
-            KySection s = page.Section(g.Title);
-            bool hasMax = false;
-            foreach (DetailRow r in g.Rows)
-            {
-                if (r.HasMax)
-                {
-                    hasMax = true;
-                    break;
-                }
-            }
-
-            if (hasMax)
-            {
-                s.Columns(w.QualityHeader, w.MaxQualityHeader);
-            }
-
-            foreach (DetailRow r in g.Rows)
-            {
-                s.Value(r.Label, r.Value, hasMax && r.HasMax ? r.MaxValue : "");
-                state.Append(r.Label).Append('=').Append(r.Value).Append('/').Append(r.MaxValue).Append('|');
+                AddGroup(page, w, g, state);
             }
         }
 
         page.State = state.ToString();
-        KyPage details2 = page;
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"WeaponKyPages.Details: returns {details2} (line 159)");
+            ModLog.Verbose($"WeaponKyPages.Details: returns {page} (page {HubTabs.DetailsId}, weapon {w})");
         }
 
-        return details2;
+        return page;
+    }
+
+    /// One block of the Details page: its rows, with the max-quality column when a row has one.
+    private static void AddGroup(KyPage page, WeaponInfo w, DetailGroup g, StringBuilder state)
+    {
+        KySection s = page.Section(g.Title);
+        bool hasMax = g.Rows.Exists(row => row.HasMax);
+        if (hasMax)
+        {
+            s.Columns(w.QualityHeader, w.MaxQualityHeader);
+        }
+
+        foreach (DetailRow r in g.Rows)
+        {
+            s.Value(r.Label, r.Value, hasMax && r.HasMax ? r.MaxValue : "");
+            state.Append(r.Label).Append('=').Append(r.Value).Append('/').Append(r.MaxValue).Append('|');
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"WeaponKyPages.AddGroup(): {g.Title}, {g.Rows.Count} row(s), max column {hasMax}");
+        }
     }
 }

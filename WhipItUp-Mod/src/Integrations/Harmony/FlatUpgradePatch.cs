@@ -64,50 +64,33 @@ internal static class FlatUpgradePatch
     internal static int Scan()
     {
         ObjectDB db = ObjectDB.instance;
-        if (db == null || db.m_recipes == null)
+        bool usable = db != null && db.m_recipes != null;
+        bool fresh = usable && db == _scanned && db.m_recipes.Count == _scannedRecipes;
+        if (usable && !fresh)
         {
-            int scan = Flat.Count;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("FlatUpgradePatch.Scan:73", LogPace.Often,
-                    $"FlatUpgradePatch.Scan: returns {scan} (line 73)");
-            }
-
-            return scan;
+            Collect(db);
         }
 
-        if (db == _scanned && db.m_recipes.Count == _scannedRecipes)
+        int scan = Flat.Count;
+        if (RuleLog.IsOn())
         {
-            int scanResult = Flat.Count;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("FlatUpgradePatch.Scan:84", LogPace.Often, $"FlatUpgradePatch.Scan: returns {scanResult} (line 84)");
-            }
-
-            return scanResult;
+            ModLog.Every("FlatUpgradePatch.Scan", LogPace.Often,
+                $"FlatUpgradePatch.Scan: returns {scan} (usable {usable}, up to date {fresh})");
         }
 
+        return scan;
+    }
+
+    /// Reads every recipe of the database again: its rank-metal requirements are the flat ones.
+    private static void Collect(ObjectDB db)
+    {
         Flat.Clear();
         foreach (Recipe r in db.m_recipes)
         {
-            if (r == null || r.m_item == null || r.m_resources == null)
+            int rank = r != null && r.m_item != null && r.m_resources != null ? RankOf(r.m_item.name) : 0;
+            if (rank >= 1)
             {
-                continue;
-            }
-
-            int rank = RankOf(r.m_item.name);
-            if (rank < 1)
-            {
-                continue;
-            }
-
-            string[] metals = Ladder.MetalIds[Ladder.Index(rank)];
-            foreach (Piece.Requirement req in r.m_resources)
-            {
-                if (req != null && req.m_resItem != null && Array.IndexOf(metals, req.m_resItem.name) >= 0)
-                {
-                    Flat.Add(req);
-                }
+                AddMetals(r, Ladder.MetalIds[Ladder.Index(rank)]);
             }
         }
 
@@ -115,13 +98,24 @@ internal static class FlatUpgradePatch
         _scannedRecipes = db.m_recipes.Count;
         ModLog.Verbose("FlatUpgrade: " + Flat.Count + " rank-metal requirement(s) of WhipItUp recipes cost a flat " +
                        Ladder.MetalAmountPerLevel + " per upgrade (" + db.m_recipes.Count + " recipes scanned)");
-        int scan3 = Flat.Count;
-        if (RuleLog.IsOn())
+    }
+
+    /// The requirements of the recipe that are one of the rank's metals.
+    private static void AddMetals(Recipe r, string[] metals)
+    {
+        foreach (Piece.Requirement req in r.m_resources)
         {
-            ModLog.Every("FlatUpgradePatch.Scan:115", LogPace.Often, $"FlatUpgradePatch.Scan: returns {scan3} (line 115)");
+            if (req != null && req.m_resItem != null && Array.IndexOf(metals, req.m_resItem.name) >= 0)
+            {
+                Flat.Add(req);
+            }
         }
 
-        return scan3;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FlatUpgradePatch.AddMetals", LogPace.Often,
+                $"FlatUpgradePatch.AddMetals(): {r.m_item.name}, {Flat.Count} flat requirement(s) so far");
+        }
     }
 
     /// "Whip_V3" -> 3 for our three families, else 0.

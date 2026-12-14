@@ -30,122 +30,111 @@ internal static class WeaponStatsReader
     {
         string name = Weapons.Ladder.PrefabName(family, rank);
         ObjectDB db = ObjectDB.instance;
+        GameObject prefab = db != null ? db.GetItemPrefab(name) : null;
+        ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
+        WeaponStats result = null;
         if (db == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("WeaponStatsReader: no ObjectDB yet (not in a world?), no stats for " + name);
-            }
-
-            return null;
+            ModLog.Verbose("WeaponStatsReader: no ObjectDB yet (not in a world?), no stats for " + name);
         }
-
-        GameObject prefab = db.GetItemPrefab(name);
-        ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
-        if (drop == null)
+        else if (drop == null)
         {
             ModLog.Verbose("WeaponStatsReader: item '" + name + "' is not in the ObjectDB (prefab " + (prefab != null) +
                            "), no stats");
-            if (RuleLog.IsOn())
+        }
+        else
+        {
+            try
             {
-                ModLog.Every("WeaponStatsReader.Read:38", LogPace.Often,
-                    $"WeaponStatsReader.Read: returns null (line 38) - inputs (family={family}, rank={rank})");
+                result = ReadItem(db, drop, family, rank, name);
             }
-
-            return null;
+            catch (NullReferenceException ex)
+            {
+                ModLog.Warn("WeaponStatsReader: " + name + " has missing item data (" + ex.Message +
+                            ") - its Details tab shows no numbers");
+            }
+            catch (Exception ex)
+            {
+                ModLog.Warn("WeaponStatsReader: could not read " + name + " (" + ex.GetType().Name + ": " + ex.Message +
+                            ") - its Details tab shows no numbers");
+            }
         }
 
-        try
+        if (RuleLog.IsOn())
         {
-            ItemDrop.ItemData.SharedData sh = drop.m_itemData.m_shared;
-            var s = new WeaponStats
-            {
-                Family = family,
-                Rank = rank,
-                Skill = SkillName(sh.m_skillType),
-                Weight = sh.m_weight,
-                OneHanded = sh.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon,
-                MaxQuality = sh.m_maxQuality,
-                AttackForce = sh.m_attackForce,
-                Attack1 = Line(sh.m_attack),
-                BlockPower = sh.m_blockPower,
-                BlockPowerPerLevel = sh.m_blockPowerPerLevel,
-                ParryBonus = sh.m_timedBlockBonus,
-                DeflectionForce = sh.m_deflectionForce,
-                DeflectionForcePerLevel = sh.m_deflectionForcePerLevel,
-                Durability = sh.m_maxDurability,
-                DurabilityPerLevel = sh.m_durabilityPerLevel
-            };
-            HitData.DamageTypes d = sh.m_damages;
-            HitData.DamageTypes p = sh.m_damagesPerLevel;
-            AddDamage(s, "blunt", d.m_blunt, p.m_blunt);
-            AddDamage(s, "slash", d.m_slash, p.m_slash);
-            AddDamage(s, "pierce", d.m_pierce, p.m_pierce);
-            AddDamage(s, "chop", d.m_chop, p.m_chop);
-            AddDamage(s, "pickaxe", d.m_pickaxe, p.m_pickaxe);
-            AddDamage(s, "fire", d.m_fire, p.m_fire);
-            AddDamage(s, "frost", d.m_frost, p.m_frost);
-            AddDamage(s, "lightning", d.m_lightning, p.m_lightning);
-            AddDamage(s, "poison", d.m_poison, p.m_poison);
-            AddDamage(s, "spirit", d.m_spirit, p.m_spirit);
-
-            var bleed = sh.m_attackStatusEffect as SE_WhipItUpBleed;
-            if (bleed != null && bleed.m_tickInterval > 0f)
-            {
-                s.BleedPerSecond = bleed.m_damagePerTick / bleed.m_tickInterval;
-                s.BleedSeconds = bleed.m_ticksTotal * bleed.m_tickInterval;
-            }
-
-            if (sh.m_secondaryAttack != null && !string.IsNullOrEmpty(sh.m_secondaryAttack.m_attackAnimation))
-            {
-                s.Attack2 = Line(sh.m_secondaryAttack);
-            }
-
-            ReadRecipe(db, drop, s);
-
-            ModLog.Verbose("WeaponStatsReader: " + name + ": skill " + s.Skill + ", weight " + N(s.Weight) +
-                           " kg, max quality " + s.MaxQuality + ", damage [" + DamageText(s) + "], bleed "
-                           + (s.BleedPerSecond > 0f
-                               ? N(s.BleedPerSecond) + "/s for " + N(s.BleedSeconds) + " s"
-                               : "none") + ", force " + N(s.AttackForce) + ", attack 1 " + LineText(s.Attack1)
-                           + ", attack 2 " + (s.Attack2 != null ? LineText(s.Attack2) : "none") + ", block " +
-                           N(s.BlockPower) + " (+" + N(s.BlockPowerPerLevel) + "/level), parry x" + N(s.ParryBonus)
-                           + ", deflection " + N(s.DeflectionForce) + " (+" + N(s.DeflectionForcePerLevel) +
-                           "/level), durability " + N(s.Durability) + " (+" + N(s.DurabilityPerLevel) +
-                           "/level), station '"
-                           + s.Station + "' " + s.StationLevel + ", " + s.Ingredients.Count + " ingredient(s)");
-            WeaponStats readResult = s;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WeaponStatsReader.Read:108", LogPace.Often,
-                    $"WeaponStatsReader.Read: returns {readResult} (line 108)");
-            }
-
-            return readResult;
+            ModLog.Every("WeaponStatsReader.Read", LogPace.Often,
+                $"WeaponStatsReader.Read: returns {result} - inputs (family={family}, rank={rank})");
         }
-        catch (NullReferenceException ex)
-        {
-            ModLog.Warn("WeaponStatsReader: " + name + " has missing item data (" + ex.Message +
-                        ") - its Details tab shows no numbers");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WeaponStatsReader.Read:115", LogPace.Often,
-                    $"WeaponStatsReader.Read: returns null (line 115) - inputs (family={family}, rank={rank})");
-            }
 
-            return null;
+        return result;
+    }
+
+    /// The numbers of one weapon prefab (throws when its item data is half set up).
+    private static WeaponStats ReadItem(ObjectDB db, ItemDrop drop, string family, int rank, string name)
+    {
+        ItemDrop.ItemData.SharedData sh = drop.m_itemData.m_shared;
+        var s = new WeaponStats
+        {
+            Family = family,
+            Rank = rank,
+            Skill = SkillName(sh.m_skillType),
+            Weight = sh.m_weight,
+            OneHanded = sh.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon,
+            MaxQuality = sh.m_maxQuality,
+            AttackForce = sh.m_attackForce,
+            Attack1 = Line(sh.m_attack),
+            BlockPower = sh.m_blockPower,
+            BlockPowerPerLevel = sh.m_blockPowerPerLevel,
+            ParryBonus = sh.m_timedBlockBonus,
+            DeflectionForce = sh.m_deflectionForce,
+            DeflectionForcePerLevel = sh.m_deflectionForcePerLevel,
+            Durability = sh.m_maxDurability,
+            DurabilityPerLevel = sh.m_durabilityPerLevel
+        };
+        AddDamages(s, sh.m_damages, sh.m_damagesPerLevel);
+        var bleed = sh.m_attackStatusEffect as SE_WhipItUpBleed;
+        if (bleed != null && bleed.m_tickInterval > 0f)
+        {
+            s.BleedPerSecond = bleed.m_damagePerTick / bleed.m_tickInterval;
+            s.BleedSeconds = bleed.m_ticksTotal * bleed.m_tickInterval;
         }
-        catch (Exception ex)
-        {
-            ModLog.Warn("WeaponStatsReader: could not read " + name + " (" + ex.GetType().Name + ": " + ex.Message +
-                        ") - its Details tab shows no numbers");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WeaponStatsReader.Read:121", LogPace.Often,
-                    $"WeaponStatsReader.Read: returns null (line 121) - inputs (family={family}, rank={rank})");
-            }
 
-            return null;
+        if (sh.m_secondaryAttack != null && !string.IsNullOrEmpty(sh.m_secondaryAttack.m_attackAnimation))
+        {
+            s.Attack2 = Line(sh.m_secondaryAttack);
+        }
+
+        ReadRecipe(db, drop, s);
+        ModLog.Verbose("WeaponStatsReader: " + name + ": skill " + s.Skill + ", weight " + N(s.Weight) +
+                       " kg, max quality " + s.MaxQuality + ", damage [" + DamageText(s) + "], bleed "
+                       + (s.BleedPerSecond > 0f
+                           ? N(s.BleedPerSecond) + "/s for " + N(s.BleedSeconds) + " s"
+                           : "none") + ", force " + N(s.AttackForce) + ", attack 1 " + LineText(s.Attack1)
+                       + ", attack 2 " + (s.Attack2 != null ? LineText(s.Attack2) : "none") + ", block " +
+                       N(s.BlockPower) + " (+" + N(s.BlockPowerPerLevel) + "/level), parry x" + N(s.ParryBonus)
+                       + ", deflection " + N(s.DeflectionForce) + " (+" + N(s.DeflectionForcePerLevel) +
+                       "/level), durability " + N(s.Durability) + " (+" + N(s.DurabilityPerLevel) +
+                       "/level), station '"
+                       + s.Station + "' " + s.StationLevel + ", " + s.Ingredients.Count + " ingredient(s)");
+        return s;
+    }
+
+    /// The ten damage types with their per-level growth.
+    private static void AddDamages(WeaponStats s, HitData.DamageTypes d, HitData.DamageTypes p)
+    {
+        AddDamage(s, "blunt", d.m_blunt, p.m_blunt);
+        AddDamage(s, "slash", d.m_slash, p.m_slash);
+        AddDamage(s, "pierce", d.m_pierce, p.m_pierce);
+        AddDamage(s, "chop", d.m_chop, p.m_chop);
+        AddDamage(s, "pickaxe", d.m_pickaxe, p.m_pickaxe);
+        AddDamage(s, "fire", d.m_fire, p.m_fire);
+        AddDamage(s, "frost", d.m_frost, p.m_frost);
+        AddDamage(s, "lightning", d.m_lightning, p.m_lightning);
+        AddDamage(s, "poison", d.m_poison, p.m_poison);
+        AddDamage(s, "spirit", d.m_spirit, p.m_spirit);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponStatsReader.AddDamages", LogPace.Often, $"WeaponStatsReader.AddDamages(): {s}");
         }
     }
 

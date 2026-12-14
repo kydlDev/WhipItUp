@@ -25,55 +25,47 @@ internal static class GrabPullPatch
     [HarmonyPrefix]
     private static void Prefix(Character __instance, HitData hit)
     {
-        if (hit == null || __instance == null)
+        Humanoid attacker = WhipAttacker(__instance, hit);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("GrabPullPatch.Prefix:30", LogPace.Often,
-                    $"GrabPullPatch.Prefix: returns (line 30) - inputs (__instance={__instance}, hit={hit})");
-            }
-
-            return;
+            ModLog.Every("GrabPullPatch.Prefix", LogPace.Often,
+                $"GrabPullPatch.Prefix: whip attack 2 {attacker != null} - inputs (__instance={__instance}, hit={hit})");
         }
 
-        var attacker = hit.GetAttacker() as Humanoid;
-        if (attacker == null || attacker == __instance || !SecondaryRef(attacker))
+        if (attacker != null)
         {
-            if (RuleLog.IsOn())
+            Vector3 dir = attacker.transform.position - __instance.transform.position;
+            dir.y = 0f;
+            float dist = dir.magnitude;
+            hit.m_dir = (dir.normalized + Vector3.up * Number0p15).normalized;
+            hit.m_pushForce = ModSettings.WhipPullForce.Value;
+            int wraps = 0;
+            foreach (WhipMotion m in attacker.GetComponentsInChildren<WhipMotion>())
             {
-                ModLog.Every("GrabPullPatch.Prefix:42", LogPace.Often,
-                    $"GrabPullPatch.Prefix: returns (line 42) - inputs (__instance={__instance}, hit={hit})");
+                m.StartGrab(__instance);
+                wraps++;
             }
 
-            return;
+            ModLog.Verbose("Whip: attack 2 grabbed " + __instance.name + " at " + dist.ToString("0.0", CultureInfo.InvariantCulture) + " m, pull " +
+                           hit.m_pushForce + " toward " + attacker.name + " (" + wraps + " lash visual(s))");
         }
+    }
 
-        ItemDrop.ItemData weapon = attacker.GetCurrentWeapon();
+    /// The attacker when it hit another character with the whip's attack 2; otherwise null.
+    private static Humanoid WhipAttacker(Character target, HitData hit)
+    {
+        var attacker = hit != null && target != null ? hit.GetAttacker() as Humanoid : null;
+        bool secondary = attacker != null && attacker != target && SecondaryRef(attacker);
+        ItemDrop.ItemData weapon = secondary ? attacker.GetCurrentWeapon() : null;
         GameObject prefab = weapon != null ? weapon.m_dropPrefab : null;
-        if (prefab == null || !prefab.name.StartsWith(WhipItems.FamilyName + "_V", StringComparison.Ordinal))
+        bool whip = prefab != null && prefab.name.StartsWith(WhipItems.FamilyName + "_V", StringComparison.Ordinal);
+        Humanoid result = whip ? attacker : null;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("GrabPullPatch.Prefix:55", LogPace.Often,
-                    $"GrabPullPatch.Prefix: returns (line 55) - inputs (__instance={__instance}, hit={hit})");
-            }
-
-            return;
+            ModLog.Every("GrabPullPatch.WhipAttacker", LogPace.Often,
+                $"GrabPullPatch.WhipAttacker: returns {result} (secondary {secondary})");
         }
 
-        Vector3 dir = attacker.transform.position - __instance.transform.position;
-        dir.y = 0f;
-        float dist = dir.magnitude;
-        hit.m_dir = (dir.normalized + Vector3.up * Number0p15).normalized;
-        hit.m_pushForce = ModSettings.WhipPullForce.Value;
-        int wraps = 0;
-        foreach (WhipMotion m in attacker.GetComponentsInChildren<WhipMotion>())
-        {
-            m.StartGrab(__instance);
-            wraps++;
-        }
-
-        ModLog.Verbose("Whip: attack 2 grabbed " + __instance.name + " at " + dist.ToString("0.0", CultureInfo.InvariantCulture) + " m, pull " +
-                       hit.m_pushForce + " toward " + attacker.name + " (" + wraps + " lash visual(s))");
+        return result;
     }
 }
