@@ -107,35 +107,10 @@ internal static class WhipAnimations
     internal static bool Load(AssetBundle bundle)
     {
         WhipClipSlots.Clips.Clear();
-        if (bundle != null)
-        {
-            foreach (AnimationClip c in bundle.LoadAllAssets<AnimationClip>())
-            {
-                if (c != null && c.name.StartsWith("Body_", StringComparison.Ordinal))
-                {
-                    WhipClipSlots.Clips[c.name] = c;
-                }
-            }
-        }
-
+        LoadBodyClips(bundle);
         foreach (WhipClipSlots.Slot slot in WhipClipSlots.ClipMap)
         {
-            AnimationClip c;
-            if (WhipClipSlots.Clips.TryGetValue(slot.Ours, out c))
-            {
-                ModLog.Verbose("WhipAnimations: clip " + slot.Ours + " (replaces " + slot.Key + " s): " +
-                               c.length.ToString("0.000", CultureInfo.InvariantCulture) + " s, " + c.frameRate + " fps, humanMotion " + c.humanMotion
-                               + ", " + c.events.Length + " event(s) [" + string.Join(", ",
-                                   Array.ConvertAll(c.events, e => e.functionName + "@" + e.time.ToString("0.000", CultureInfo.InvariantCulture))) +
-                               "]");
-            }
-            else
-            {
-                ModLog.Warn("WhipAnimations: clip " + slot.Ours + " is not in the bundle (" +
-                            (bundle != null
-                                ? "rebuild it in Unity: Valheim > Set up WhipItUp animations, then Build AssetBundles"
-                                : "no bundle") + ") - " + slot.Key + " stays vanilla for the whip");
-            }
+            LogSlot(slot, bundle != null);
         }
 
         Lash = WhipLashFrames.Parse(WhipLashState.ReadResource(LashResource), s => ModLog.Verbose(s));
@@ -151,35 +126,64 @@ internal static class WhipAnimations
         return load;
     }
 
+    /// The Body_* clips of the bundle, by name (none without a bundle).
+    private static void LoadBodyClips(AssetBundle bundle)
+    {
+        int found = 0;
+        foreach (AnimationClip c in bundle != null ? bundle.LoadAllAssets<AnimationClip>() : new AnimationClip[0])
+        {
+            if (c != null && c.name.StartsWith("Body_", StringComparison.Ordinal))
+            {
+                WhipClipSlots.Clips[c.name] = c;
+                found++;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"WhipAnimations.LoadBodyClips: {found} Body_* clip(s) (bundle {bundle != null})");
+        }
+    }
+
+    /// One log line per clip slot: the clip's numbers, or a warning that the bundle lacks it.
+    private static void LogSlot(WhipClipSlots.Slot slot, bool hasBundle)
+    {
+        AnimationClip c;
+        if (WhipClipSlots.Clips.TryGetValue(slot.Ours, out c))
+        {
+            ModLog.Verbose("WhipAnimations: clip " + slot.Ours + " (replaces " + slot.Key + " s): " +
+                           c.length.ToString("0.000", CultureInfo.InvariantCulture) + " s, " + c.frameRate + " fps, humanMotion " + c.humanMotion
+                           + ", " + c.events.Length + " event(s) [" + string.Join(", ",
+                               Array.ConvertAll(c.events, e => e.functionName + "@" + e.time.ToString("0.000", CultureInfo.InvariantCulture))) +
+                           "]");
+        }
+        else
+        {
+            ModLog.Warn("WhipAnimations: clip " + slot.Ours + " is not in the bundle (" +
+                        (hasBundle
+                            ? "rebuild it in Unity: Valheim > Set up WhipItUp animations, then Build AssetBundles"
+                            : "no bundle") + ") - " + slot.Key + " stays vanilla for the whip");
+        }
+    }
+
     /// A whip visual appeared in this character's hand. Expected outcome: true when the whip clips are active on its
     /// animator.
     internal static bool Attach(Animator animator, string who)
     {
+        bool attached;
+        Holder h;
         if (animator == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("WhipAnimations: attach for " + who + " - no animator");
-            }
-
-            return false;
+            ModLog.Verbose("WhipAnimations: attach for " + who + " - no animator");
+            attached = false;
         }
-
-        if (!ModSettings.WhipCustomAnimations.Value || WhipClipSlots.Clips.Count == 0)
+        else if (!ModSettings.WhipCustomAnimations.Value || WhipClipSlots.Clips.Count == 0)
         {
             ModLog.Verbose("WhipAnimations: attach for " + who + " skipped (enabled " +
                            ModSettings.WhipCustomAnimations.Value + ", clips " + WhipClipSlots.Clips.Count + ")");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipAnimations.Attach:240", LogPace.Often,
-                    $"WhipAnimations.Attach: returns false (line 240) - inputs (animator={animator}, who={who})");
-            }
-
-            return false;
+            attached = false;
         }
-
-        Holder h;
-        if (Attached.TryGetValue(animator, out h))
+        else if (Attached.TryGetValue(animator, out h))
         {
             bool wasReleasing = h.ReleaseFrame >= 0;
             h.Count++;
@@ -188,49 +192,48 @@ internal static class WhipAnimations
                            (wasReleasing
                                ? " got a new whip visual before the old one's release ran - controller kept, no swap"
                                : " already uses the whip clips") + " (holders " + h.Count + ")");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipAnimations.Attach:253", LogPace.Often,
-                    $"WhipAnimations.Attach: returns true (line 253) - inputs (animator={animator}, who={who})");
-            }
-
-            return true;
+            attached = true;
         }
-
-        RuntimeAnimatorController original = animator.runtimeAnimatorController;
-        if (original == null)
+        else
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("WhipAnimations: " + who + " has no controller - not attached");
-            }
-
-            return false;
+            attached = AttachNew(animator, who);
         }
 
-        AnimatorOverrideController aoc = WhipClipSlots.OverrideFor(original);
-        if (aoc == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipAnimations.Attach:272", LogPace.Often,
-                    $"WhipAnimations.Attach: returns false (line 272) - inputs (animator={animator}, who={who})");
-            }
-
-            return false;
-        }
-
-        Swap(animator, aoc, who);
-        Attached[animator] = new Holder { Original = original, Count = 1 };
-        ModLog.Verbose("WhipAnimations: " + who + " now plays the whip clips (controller '" + original.name +
-                       "' -> override, " + Attached.Count + " character(s) attached)");
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipAnimations.Attach:279", LogPace.Often,
-                $"WhipAnimations.Attach: returns true (line 279) - inputs (animator={animator}, who={who})");
+            ModLog.Every("WhipAnimations.Attach", LogPace.Often,
+                $"WhipAnimations.Attach: returns {attached} - inputs (animator={animator}, who={who})");
         }
 
-        return true;
+        return attached;
+    }
+
+    /// First whip visual on this animator: the override controller replaces the original (state kept).
+    private static bool AttachNew(Animator animator, string who)
+    {
+        RuntimeAnimatorController original = animator.runtimeAnimatorController;
+        AnimatorOverrideController aoc = original != null ? WhipClipSlots.OverrideFor(original) : null;
+        if (original == null)
+        {
+            ModLog.Verbose("WhipAnimations: " + who + " has no controller - not attached");
+        }
+
+        bool attached = aoc != null;
+        if (attached)
+        {
+            Swap(animator, aoc, who);
+            Attached[animator] = new Holder { Original = original, Count = 1 };
+            ModLog.Verbose("WhipAnimations: " + who + " now plays the whip clips (controller '" + original.name +
+                           "' -> override, " + Attached.Count + " character(s) attached)");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipAnimations.AttachNew", LogPace.Often,
+                $"WhipAnimations.AttachNew: returns {attached} - inputs (animator={animator}, who={who})");
+        }
+
+        return attached;
     }
 
     /// The whip visual of this character went away. The original controller comes back on the NEXT frame (Tick) unless
@@ -280,57 +283,56 @@ internal static class WhipAnimations
     /// frame old. Expected outcome: the number of characters restored this frame.
     internal static int Tick()
     {
-        if (Attached.Count == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipAnimations.Tick:327", LogPace.Often,
-                    $"WhipAnimations.Tick: returns 0 (line 327): Attached.Count={Attached.Count}");
-            }
-
-            return 0;
-        }
-
-        List<Animator> done = null;
-        foreach (KeyValuePair<Animator, Holder> kv in Attached)
-        {
-            Holder h = kv.Value;
-            if (h.ReleaseFrame < 0 || Time.frameCount <= h.ReleaseFrame)
-            {
-                continue;
-            }
-
-            if (done == null)
-            {
-                done = new List<Animator>();
-            }
-
-            done.Add(kv.Key);
-        }
-
-        if (done == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipAnimations.Tick:355", LogPace.Often,
-                    $"WhipAnimations.Tick: returns 0 (line 355): done={done}");
-            }
-
-            return 0;
-        }
-
+        List<Animator> done = ReleasedAnimators();
         foreach (Animator a in done)
         {
-            Holder h = Attached[a];
-            Attached.Remove(a);
-            if (a == null)
-            {
-                ModLog.Verbose(
-                    $"WhipAnimations: released animator was destroyed - nothing to put back (still " +
-                    $"attached: {Attached.Count})");
-                continue;
-            }
+            Restore(a);
+        }
 
+        int tick = done.Count;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipAnimations.Tick", LogPace.Often,
+                $"WhipAnimations.Tick: returns {tick} (attached {Attached.Count})");
+        }
+
+        return tick;
+    }
+
+    /// The animators whose whip was released at least one frame ago.
+    private static List<Animator> ReleasedAnimators()
+    {
+        var done = new List<Animator>();
+        foreach (KeyValuePair<Animator, Holder> kv in Attached)
+        {
+            if (kv.Value.ReleaseFrame >= 0 && Time.frameCount > kv.Value.ReleaseFrame)
+            {
+                done.Add(kv.Key);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipAnimations.ReleasedAnimators", LogPace.Often,
+                $"WhipAnimations.ReleasedAnimators: returns {done.Count} of {Attached.Count} attached");
+        }
+
+        return done;
+    }
+
+    /// The original controller goes back on a released animator (nothing to do when it was destroyed).
+    private static void Restore(Animator a)
+    {
+        Holder h = Attached[a];
+        Attached.Remove(a);
+        if (a == null)
+        {
+            ModLog.Verbose(
+                $"WhipAnimations: released animator was destroyed - nothing to put back (still " +
+                $"attached: {Attached.Count})");
+        }
+        else
+        {
             string who = a.transform.root != null ? a.transform.root.name : a.name;
             if (a.runtimeAnimatorController is AnimatorOverrideController)
             {
@@ -340,15 +342,6 @@ internal static class WhipAnimations
             ModLog.Verbose("WhipAnimations: " + who + " back to '" + (h.Original != null ? h.Original.name : "null") +
                            "' (" + Attached.Count + " character(s) still attached)");
         }
-
-        int tick = done.Count;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WhipAnimations.Tick:387", LogPace.Often,
-                $"WhipAnimations.Tick: returns {tick} (line 387)");
-        }
-
-        return tick;
     }
 
     /// Sets another controller WITHOUT restarting the animator in its default state: the state of every layer (with its
@@ -356,54 +349,83 @@ internal static class WhipAnimations
     /// set.
     private static bool Swap(Animator a, RuntimeAnimatorController controller, string who)
     {
-        if (a == null || controller == null)
+        bool swapResult = false;
+        if (a != null && controller != null)
         {
-            if (RuleLog.IsOn())
+            int layers = a.isInitialized ? a.layerCount : 0;
+            int[] hashes = new int[layers];
+            float[] times = new float[layers];
+            for (int l = 0; l < layers; l++)
             {
-                ModLog.Every("WhipAnimations.Swap:404", LogPace.Often,
-                    $"WhipAnimations.Swap: returns false (line 404) - inputs (a={a}, controller={controller}, " +
-                    $"who={who})");
+                AnimatorStateInfo st = a.IsInTransition(l)
+                    ? a.GetNextAnimatorStateInfo(l)
+                    : a.GetCurrentAnimatorStateInfo(l);
+                hashes[l] = st.fullPathHash;
+                times[l] = st.normalizedTime;
             }
 
-            return false;
+            CollectParameters(a);
+            float speed = a.speed;
+            a.runtimeAnimatorController = controller;
+            PutParametersBack(a);
+            int restored = PlayLayersAgain(a, layers, hashes, times);
+            a.speed = speed;
+            a.Update(0f);
+            Swaps++;
+            if (restored < layers)
+            {
+                SwapsLosingState++;
+                LastSwapLoss = who + " -> '" + controller.name + "': " + restored + " of " + layers + " layer state(s)";
+            }
+
+            ModLog.Verbose("WhipAnimations: " + who + " controller -> '" + controller.name + "', " + restored + " of " +
+                           layers + " layer state(s) and "
+                           + (FloatParams.Count + IntParams.Count + BoolParams.Count) +
+                           " parameter(s) carried over (layer 0 state " + (layers > 0 ? hashes[0].ToString() : "-") + ")");
+            swapResult = a.runtimeAnimatorController == controller;
         }
 
-        int layers = a.isInitialized ? a.layerCount : 0;
-        int[] hashes = new int[layers];
-        float[] times = new float[layers];
-        for (int l = 0; l < layers; l++)
+        if (RuleLog.IsOn())
         {
-            AnimatorStateInfo st = a.IsInTransition(l)
-                ? a.GetNextAnimatorStateInfo(l)
-                : a.GetCurrentAnimatorStateInfo(l);
-            hashes[l] = st.fullPathHash;
-            times[l] = st.normalizedTime;
+            ModLog.Every("WhipAnimations.Swap", LogPace.Often,
+                $"WhipAnimations.Swap: returns {swapResult} - inputs (a={a}, controller={controller}, who={who})");
         }
 
+        return swapResult;
+    }
+
+    /// Remembers every float / int / bool parameter of the animator.
+    private static void CollectParameters(Animator a)
+    {
         FloatParams.Clear();
         IntParams.Clear();
         BoolParams.Clear();
-        if (a.isInitialized)
+        foreach (AnimatorControllerParameter p in a.isInitialized ? a.parameters : new AnimatorControllerParameter[0])
         {
-            foreach (AnimatorControllerParameter p in a.parameters)
+            if (p.type == AnimatorControllerParameterType.Float)
             {
-                if (p.type == AnimatorControllerParameterType.Float)
-                {
-                    FloatParams[p.nameHash] = a.GetFloat(p.nameHash);
-                }
-                else if (p.type == AnimatorControllerParameterType.Int)
-                {
-                    IntParams[p.nameHash] = a.GetInteger(p.nameHash);
-                }
-                else if (p.type == AnimatorControllerParameterType.Bool)
-                {
-                    BoolParams[p.nameHash] = a.GetBool(p.nameHash);
-                }
+                FloatParams[p.nameHash] = a.GetFloat(p.nameHash);
+            }
+            else if (p.type == AnimatorControllerParameterType.Int)
+            {
+                IntParams[p.nameHash] = a.GetInteger(p.nameHash);
+            }
+            else if (p.type == AnimatorControllerParameterType.Bool)
+            {
+                BoolParams[p.nameHash] = a.GetBool(p.nameHash);
             }
         }
 
-        float speed = a.speed;
-        a.runtimeAnimatorController = controller;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipAnimations.CollectParameters", LogPace.Often,
+                $"WhipAnimations.CollectParameters: {FloatParams.Count} float, {IntParams.Count} int, {BoolParams.Count} bool");
+        }
+    }
+
+    /// Sets the remembered parameters on the animator again (after the controller changed).
+    private static void PutParametersBack(Animator a)
+    {
         foreach (KeyValuePair<int, float> kv in FloatParams)
         {
             a.SetFloat(kv.Key, kv.Value);
@@ -419,6 +441,16 @@ internal static class WhipAnimations
             a.SetBool(kv.Key, kv.Value);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipAnimations.PutParametersBack", LogPace.Often,
+                $"WhipAnimations.PutParametersBack: {FloatParams.Count + IntParams.Count + BoolParams.Count} parameter(s)");
+        }
+    }
+
+    /// Plays every layer in the state it was in before the swap. Expected outcome: how many layers were restored.
+    private static int PlayLayersAgain(Animator a, int layers, int[] hashes, float[] times)
+    {
         int restored = 0;
         for (int l = 0; l < layers && l < a.layerCount; l++)
         {
@@ -429,26 +461,13 @@ internal static class WhipAnimations
             }
         }
 
-        a.speed = speed;
-        a.Update(0f);
-        Swaps++;
-        if (restored < layers)
-        {
-            SwapsLosingState++;
-            LastSwapLoss = who + " -> '" + controller.name + "': " + restored + " of " + layers + " layer state(s)";
-        }
-
-        ModLog.Verbose("WhipAnimations: " + who + " controller -> '" + controller.name + "', " + restored + " of " +
-                       layers + " layer state(s) and "
-                       + (FloatParams.Count + IntParams.Count + BoolParams.Count) +
-                       " parameter(s) carried over (layer 0 state " + (layers > 0 ? hashes[0].ToString() : "-") + ")");
-        bool swapResult = a.runtimeAnimatorController == controller;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipAnimations.Swap:488", LogPace.Often, $"WhipAnimations.Swap: returns {swapResult} (line 488)");
+            ModLog.Every("WhipAnimations.PlayLayersAgain", LogPace.Often,
+                $"WhipAnimations.PlayLayersAgain: returns {restored} of {layers} layer(s)");
         }
 
-        return swapResult;
+        return restored;
     }
 
     private static void CleanDead()
