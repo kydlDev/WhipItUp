@@ -100,32 +100,48 @@ internal sealed class WhipCoil
     /// one point per node.
     internal bool Build(FallChains chains, Transform visual)
     {
-        if (chains.ChainCount == 0 || chains.SegmentLength(0, 1) <= Epsilon5)
+        bool primed = chains.ChainCount > 0 && chains.SegmentLength(0, 1) > Epsilon5; // not primed yet: no coil
+        bool built = false;
+        if (primed)
         {
-            bool buildCoil = chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f;
-            if (RuleLog.IsOn())
+            int n = chains.NodeCount(0);
+            if (Points == null || Points.Length != n)
             {
-                ModLog.Every("WhipCoil.Build:591", LogPace.Often, $"WhipCoil.Build: returns {buildCoil} (line 591)");
+                Points = new Vector3[n];
             }
 
-            {
-                bool buildCoilValue = buildCoil;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("WhipCoil.Build:594", LogPace.Often,
-                        $"WhipCoil.Build: returns {buildCoilValue} (line 594)");
-                }
-
-                return buildCoilValue;
-            }
-        } // not primed yet
-
-        int n = chains.NodeCount(0);
-        if (Points == null || Points.Length != n)
-        {
-            Points = new Vector3[n];
+            LayCoil(chains, visual, n);
+            built = Points.Length == n;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipCoil.Build", LogPace.Often, $"WhipCoil.Build: returns {built} (primed {primed})");
+        }
+
+        return built;
+    }
+
+    /// The longest bone of the first chain (m).
+    private static float LongestBone(FallChains chains, int n)
+    {
+        float longest = 0f;
+        for (int i = 1; i < n; i++)
+        {
+            longest = Mathf.Max(longest, chains.SegmentLength(0, i));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipCoil.LongestBone", LogPace.Often, $"WhipCoil.LongestBone: returns {longest} ({n} nodes)");
+        }
+
+        return longest;
+    }
+
+    /// Fills Points with the loops of the coil.
+    private void LayCoil(FallChains chains, Transform visual, int n)
+    {
         Vector3 start = chains.RootPosition(0);
         // handle axis from the model origin (middle of the grip) to where the lash starts - no reliance on transform
         // axes or lossyScale (the item's attach chain carries scales that made the coil metres wide: TEST-007 log,
@@ -139,10 +155,24 @@ internal sealed class WhipCoil
         axis.Normalize();
         Vector3 down = CoilDown(axis, Normal, visual.right);
         Vector3 normal = Vector3.Cross(axis, down).normalized;
-        float r = Mathf.Max(0.03f, ModSettings.WhipCoilRadius.Value); // world metres
+        float longest = LongestBone(chains, n);
+        // a bone longer than the circle's diameter cannot be a chord of it: grow the radius instead of clamping the
+        // angle
+        float minR = longest * 0.5f * 1.05f;
+        float wanted = Mathf.Max(0.03f, ModSettings.WhipCoilRadius.Value); // world metres
+        float r = Mathf.Max(wanted, minR);
+        if (wanted < minR && !_radiusWarned)
+        {
+            ModLog.Warn("WhipCoil: CoilRadius " + wanted.ToString("0.000", CultureInfo.InvariantCulture) +
+                        " m is smaller than half the longest bone (" + longest.ToString("0.000", CultureInfo.InvariantCulture) + " m) - using " +
+                        minR.ToString("0.000", CultureInfo.InvariantCulture) + " m");
+        }
+
+        _radiusWarned = _radiusWarned || wanted < minR;
+        _radiusUsed = r;
+        _longest = longest;
         // centre straight below the lash start: the lash leaves the handle going forward (tangent = handle axis), loops
         // down, back and up - no sharp turn at the collar. CoilDrop slides the whole coil along the handle afterwards.
-        Vector3 shift = axis * ModSettings.WhipCoilDrop.Value;
         Vector3 centre = start + down * r;
         Vector3 d0 = start - centre;
         float r0 = d0.magnitude;
@@ -150,34 +180,7 @@ internal sealed class WhipCoil
         Points[0] = start;
         // points on the circle spaced by the CHORD of each bone (2 R sin(da/2) = bone length), so the targets keep the
         // bone lengths exactly; the first point sits on a circle of radius r0 through the lash start and the radius
-        // eases to r a bone longer than the circle's diameter cannot be a chord of it: grow the radius instead of
-        // clamping the angle
-        float longest = 0f;
-        for (int i = 1; i < n; i++)
-        {
-            longest = Mathf.Max(longest, chains.SegmentLength(0, i));
-        }
-
-        float minR = longest * 0.5f * 1.05f;
-        if (r < minR)
-        {
-            if (!_radiusWarned)
-            {
-                ModLog.Warn("WhipCoil: CoilRadius " + r.ToString("0.000", CultureInfo.InvariantCulture) +
-                            " m is smaller than half the longest bone (" + longest.ToString("0.000", CultureInfo.InvariantCulture) + " m) - using " +
-                            minR.ToString("0.000", CultureInfo.InvariantCulture) + " m");
-            }
-
-            _radiusWarned = true;
-            r = minR;
-            centre = start + down * r;
-            d0 = start - centre;
-            r0 = d0.magnitude;
-            a0 = Mathf.Atan2(Vector3.Dot(d0, down), Vector3.Dot(d0, axis));
-        }
-
-        _radiusUsed = r;
-        _longest = longest;
+        // eases to r
         float a = a0;
         float turned = 0f;
         for (int i = 1; i < n; i++)
@@ -194,19 +197,17 @@ internal sealed class WhipCoil
             Points[i] = d.sqrMagnitude > Epsilon10 ? Points[i - 1] + d.normalized * len : p;
         }
 
+        Vector3 shift = axis * ModSettings.WhipCoilDrop.Value;
         for (int i = 1; i < n; i++)
         {
             Points[i] += shift * Mathf.Clamp01(i / Number4); // ease the shift in so the first bones stay attached
         }
 
-        bool buildCoilResult = Points.Length == n;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipCoil.Build:683", LogPace.Often,
-                $"WhipCoil.Build: returns {buildCoilResult} (line 683)");
+            ModLog.Every("WhipCoil.LayCoil", LogPace.Often,
+                $"WhipCoil.LayCoil(): {n} points, radius {r} (wanted {wanted}), longest bone {longest}");
         }
-
-        return buildCoilResult;
     }
 
     /// Distance s (m) along the lash: first straight to the target's body, then a helix around it (radius r, slowly

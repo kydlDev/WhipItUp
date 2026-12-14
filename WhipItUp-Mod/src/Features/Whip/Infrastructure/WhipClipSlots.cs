@@ -72,19 +72,26 @@ internal static class WhipClipSlots
     internal static AnimatorOverrideController OverrideFor(RuntimeAnimatorController original)
     {
         AnimatorOverrideController aoc;
-        if (Overrides.TryGetValue(original, out aoc))
+        bool cached = Overrides.TryGetValue(original, out aoc);
+        if (!cached)
         {
-            AnimatorOverrideController overrideFor = aoc;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipClipSlots.OverrideFor:525", LogPace.Often,
-                    $"WhipClipSlots.OverrideFor: returns {overrideFor} (line 525)");
-            }
-
-            return overrideFor;
+            aoc = Build(original);
+            Overrides[original] = aoc;
         }
 
-        aoc = new AnimatorOverrideController(original) { name = original.name + "_WhipItUp" };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipClipSlots.OverrideFor", LogPace.Often,
+                $"WhipClipSlots.OverrideFor: returns {aoc} (cached {cached}) - inputs (original={original})");
+        }
+
+        return aoc;
+    }
+
+    /// The game's controller with our clips in the slots it has (a slot it lacks is warned about).
+    private static AnimatorOverrideController Build(RuntimeAnimatorController original)
+    {
+        var aoc = new AnimatorOverrideController(original) { name = original.name + "_WhipItUp" };
         var list = new List<KeyValuePair<AnimationClip, AnimationClip>>(aoc.overridesCount);
         aoc.GetOverrides(list);
         int replaced = 0;
@@ -94,33 +101,24 @@ internal static class WhipClipSlots
         {
             AnimationClip key = list[i].Key;
             Slot slot = SlotFor(key);
-            AnimationClip clip;
-            if (slot == null)
+            AnimationClip clip = null;
+            bool ours = slot != null && Clips.TryGetValue(slot.Ours, out clip);
+            if (ours)
             {
-                if (key != null)
-                {
-                    foreach (Slot s in ClipMap)
-                    {
-                        if (key.name == s.Name)
-                        {
-                            sameName.Add(key.name + " " + key.length.ToString("0.000", CultureInfo.InvariantCulture) + " s");
-                        }
-                    }
-                }
-
-                continue;
+                list[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
+                found.Add(slot.Key);
+                replaced++;
+                ModLog.Verbose("WhipClipSlots: slot " + key.name + " (" + key.length.ToString("0.000", CultureInfo.InvariantCulture) + " s) -> " +
+                               clip.name);
             }
-
-            if (!Clips.TryGetValue(slot.Ours, out clip))
+            else if (slot == null && key != null)
             {
-                continue;
+                NoteSameName(key, sameName);
             }
-
-            list[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
-            found.Add(slot.Key);
-            replaced++;
-            ModLog.Verbose("WhipClipSlots: slot " + key.name + " (" + key.length.ToString("0.000", CultureInfo.InvariantCulture) + " s) -> " +
-                           clip.name);
+            else
+            {
+                // a slot of ours whose clip is not in the bundle (warned about below), or no clip at all
+            }
         }
 
         aoc.ApplyOverrides(list);
@@ -142,15 +140,25 @@ internal static class WhipClipSlots
 
         ModLog.Verbose("WhipClipSlots: override of '" + original.name + "' made: " + replaced +
                        " clip slot(s) replaced of " + list.Count);
-        Overrides[original] = aoc;
-        AnimatorOverrideController overrideForResult = aoc;
-        if (RuleLog.IsOn())
+        return aoc;
+    }
+
+    /// A clip with a whip clip's name but another length stays as it is; it is listed in the log.
+    private static void NoteSameName(AnimationClip key, List<string> sameName)
+    {
+        foreach (Slot s in ClipMap)
         {
-            ModLog.Every("WhipClipSlots.OverrideFor:595", LogPace.Often,
-                $"WhipClipSlots.OverrideFor: returns {overrideForResult} (line 595)");
+            if (key.name == s.Name)
+            {
+                sameName.Add(key.name + " " + key.length.ToString("0.000", CultureInfo.InvariantCulture) + " s");
+            }
         }
 
-        return overrideForResult;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipClipSlots.NoteSameName", LogPace.Often,
+                $"WhipClipSlots.NoteSameName(): {key.name}, {sameName.Count} listed");
+        }
     }
 
     /// vanilla clip (runtime name + length in s) -> our clip name. The game has several clips with the same name

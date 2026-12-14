@@ -35,72 +35,61 @@ internal sealed class WhipCrack
         float prev = newSwing ? -1f : _lastKeyedT;
         _lastKeyedClip = clip;
         _lastKeyedT = t;
-        if (c == null || c.CrackTime < 0f || !(prev < c.CrackTime && t >= c.CrackTime))
+        bool crackFrame = c != null && c.CrackTime >= 0f && prev < c.CrackTime && t >= c.CrackTime;
+        bool played = crackFrame && TryCrack(lash, clip, c, prev, t, visual, holderName);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipCrack.Crack:285", LogPace.Often,
-                    $"WhipCrack.Crack: returns false (line 285) - inputs (lash={lash}, clip={clip}, t={t})");
-            }
-
-            return false;
+            ModLog.Every("WhipCrack.Play", LogPace.Often,
+                $"WhipCrack.Play: returns {played} (crack frame {crackFrame}) - inputs (lash={lash}, clip={clip}, t={t})");
         }
 
+        return played;
+    }
+
+    /// The crack at the tip of the lash: not when this swing's hit already played its slap (one sound per swing), not
+    /// without the whip slap sound. Expected outcome: true when the sound was made.
+    private bool TryCrack(WhipLashFrames lash, string clip, WhipLashFrames.Clip c, float prev, float t,
+        Transform visual, string holderName)
+    {
         // one crack per swing: a hit of THIS swing already played its slap (TEST-021: hit 2's slap + its crack 0.26 s
         // later = a double sound)
         float slap = SlapOncePerSwingPatch.LastSlapTime;
+        GameObject prefab = WeaponSounds.WhipSlapPrefab;
+        bool played = false;
         if (slap >= _swingStart)
         {
             ModLog.Verbose("WhipCrack: crack " + clip + " frame " + c.Crack +
                            " skipped - this swing's hit played its slap " + (Time.time - slap).ToString("0.00", CultureInfo.InvariantCulture) +
                            " s ago");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipCrack.Crack:296", LogPace.Often,
-                    $"WhipCrack.Crack: returns false (line 296) - inputs (lash={lash}, clip={clip}, t={t})");
-            }
-
-            return false;
         }
-
-        GameObject prefab = WeaponSounds.WhipSlapPrefab;
-        float x;
-        float y;
-        float z;
-        lash.Sample(clip, c.CrackTime, c.Nodes - 1, out x, out y, out z);
-        Vector3 tip = visual.TransformPoint(new Vector3(x, y, z));
-        if (prefab == null)
+        else if (prefab == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("WhipCrack: crack of " + clip + " at frame " + c.Crack + " - no whip slap sound loaded");
-            }
-
-            return false;
+            ModLog.Verbose("WhipCrack: crack of " + clip + " at frame " + c.Crack + " - no whip slap sound loaded");
         }
-
-        if (!SlapOncePerSwingPatch.TryClaim("whip crack " + clip + " frame " + c.Crack + " (t " +
-                                            prev.ToString("0.00", CultureInfo.InvariantCulture) + " -> " + t.ToString("0.00", CultureInfo.InvariantCulture) + ")"))
+        else if (SlapOncePerSwingPatch.TryClaim("whip crack " + clip + " frame " + c.Crack + " (t " +
+                                                prev.ToString("0.00", CultureInfo.InvariantCulture) + " -> " + t.ToString("0.00", CultureInfo.InvariantCulture) + ")"))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipCrack.Crack:312", LogPace.Often,
-                    $"WhipCrack.Crack: returns false (line 312) - inputs (lash={lash}, clip={clip}, t={t})");
-            }
-
-            return false;
+            float x;
+            float y;
+            float z;
+            lash.Sample(clip, c.CrackTime, c.Nodes - 1, out x, out y, out z);
+            Vector3 tip = visual.TransformPoint(new Vector3(x, y, z));
+            Object.Instantiate(prefab, tip, Quaternion.identity);
+            ModLog.Verbose("WhipCrack: crack " + clip + " at the tip " + tip.ToString("F2", CultureInfo.InvariantCulture) + " (" +
+                           holderName + ")");
+            played = true;
+        }
+        else
+        {
+            ModLog.Verbose("WhipCrack: crack of " + clip + " was claimed by another sound of this swing");
         }
 
-        Object.Instantiate(prefab, tip, Quaternion.identity);
-        ModLog.Verbose("WhipCrack: crack " + clip + " at the tip " + tip.ToString("F2", CultureInfo.InvariantCulture) + " (" +
-                       holderName + ")");
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipCrack.Crack:318", LogPace.Often,
-                $"WhipCrack.Crack: returns true (line 318) - inputs (lash={lash}, clip={clip}, t={t})");
+            ModLog.Every("WhipCrack.TryCrack", LogPace.Often, $"WhipCrack.TryCrack: returns {played} ({clip})");
         }
 
-        return true;
+        return played;
     }
 
     /// Forgets the clip of the last frame: the next keyed clip counts as a new swing.

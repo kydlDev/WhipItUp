@@ -64,64 +64,50 @@ internal static class WhipLashState
     /// the clips are not attached).
     internal static bool Find(Animator animator, WhipLashFrames lash, out string clip, out float t)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WhipLashState.Find", LogPace.Often, $"WhipLashState.Find(animator={animator})");
-        }
-
         clip = null;
         t = 0f;
-        if (animator == null || lash == null)
+        bool found = false;
+        for (int l = 0; animator != null && lash != null && l < animator.layerCount && !found; l++)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipLashState.CurrentLash:619", LogPace.Often,
-                    $"WhipLashState.CurrentLash: returns false (line 619) - inputs (animator={animator})");
-            }
-
-            return false;
+            found = TryLayer(animator, l, lash, out clip, out t);
         }
 
-        for (int l = 0; l < animator.layerCount; l++)
-        {
-            if (animator.IsInTransition(l))
-            {
-                AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(l);
-                if (StateToLash.TryGetValue(next.shortNameHash, out clip) && lash.Get(clip) != null)
-                {
-                    t = next.normalizedTime;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("WhipLashState.CurrentLash:637", LogPace.Often,
-                            $"WhipLashState.CurrentLash: returns true (line 637) - inputs " +
-                            $"(animator={animator})");
-                    }
-
-                    return true;
-                }
-            }
-
-            AnimatorStateInfo cur = animator.GetCurrentAnimatorStateInfo(l);
-            if (StateToLash.TryGetValue(cur.shortNameHash, out clip) && lash.Get(clip) != null)
-            {
-                t = cur.normalizedTime;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("WhipLashState.CurrentLash:653", LogPace.Often,
-                        $"WhipLashState.CurrentLash: returns true (line 653) - inputs (animator={animator})");
-                }
-
-                return true;
-            }
-        }
-
-        clip = null;
+        clip = found ? clip : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipLashState.CurrentLash:666", LogPace.Often,
-                $"WhipLashState.CurrentLash: returns false (line 666) - inputs (animator={animator})");
+            ModLog.Every("WhipLashState.Find", LogPace.Often,
+                $"WhipLashState.Find: returns {found} (clip {clip}, t {t}) - inputs (animator={animator})");
         }
 
-        return false;
+        return found;
+    }
+
+    /// The keyed lash of one layer: the next state while blending into it, else the current one.
+    private static bool TryLayer(Animator animator, int layer, WhipLashFrames lash, out string clip, out float t)
+    {
+        clip = null;
+        t = 0f;
+        bool found = false;
+        if (animator.IsInTransition(layer))
+        {
+            AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(layer);
+            found = StateToLash.TryGetValue(next.shortNameHash, out clip) && lash.Get(clip) != null;
+            t = found ? next.normalizedTime : t;
+        }
+
+        if (!found)
+        {
+            AnimatorStateInfo cur = animator.GetCurrentAnimatorStateInfo(layer);
+            found = StateToLash.TryGetValue(cur.shortNameHash, out clip) && lash.Get(clip) != null;
+            t = found ? cur.normalizedTime : t;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipLashState.TryLayer", LogPace.Often,
+                $"WhipLashState.TryLayer: returns {found} (layer {layer}, clip {clip}, t {t})");
+        }
+
+        return found;
     }
 }
