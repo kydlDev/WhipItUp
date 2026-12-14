@@ -64,15 +64,33 @@ internal sealed class WeaponArt
         {
             ModLog.Error("WeaponArt: no asset bundle - " + Family +
                          " cannot be added (rebuild the bundle in Unity: Valheim > Build AssetBundles)");
-            bool load = Mesh != null;
-            if (RuleLog.IsOn())
+        }
+        else
+        {
+            LoadMesh(bundle);
+            string prefix = Family.ToLowerInvariant();
+            for (int rank = 1; rank <= Ladder.Ranks; rank++)
             {
-                ModLog.Verbose($"WeaponArt.Load: returns {load} (line 172)");
+                LoadRank(bundle, prefix, rank);
             }
 
-            return load;
+            LoadMaps(bundle, prefix);
+            ModLog.Verbose("WeaponArt: " + Family + " loaded, " + _albedo.Count + " of " + Ladder.Ranks +
+                           " albedo(s), normal " + (_normal != null) + ", metal/gloss " + (_metalGloss != null));
         }
 
+        bool loadResult = Mesh != null && _albedo.Count == Ladder.Ranks;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"WeaponArt.Load: returns {loadResult} (bundle {bundle != null})");
+        }
+
+        return loadResult;
+    }
+
+    /// The model of the family: its mesh (a plain or a skinned one) and whether it has bones.
+    private void LoadMesh(AssetBundle bundle)
+    {
         GameObject model = bundle.LoadAsset<GameObject>(Family);
         _model = model;
         MeshFilter filter = model != null ? model.GetComponentInChildren<MeshFilter>(true) : null;
@@ -89,20 +107,21 @@ internal sealed class WeaponArt
             ModLog.Verbose("WeaponArt: mesh '" + Mesh.name + "' " + Mesh.vertexCount + " verts, bounds " +
                            Mesh.bounds.size.ToString("F3", CultureInfo.InvariantCulture));
         }
+    }
 
-        string prefix = Family.ToLowerInvariant();
-        for (int rank = 1; rank <= Ladder.Ranks; rank++)
+    /// The albedo and the icon of one rank; a rank without an albedo is skipped.
+    private void LoadRank(AssetBundle bundle, string prefix, int rank)
+    {
+        Texture2D tex = bundle.LoadAsset<Texture2D>(prefix + "_Albedo_V" + rank);
+        Sprite icon = tex != null ? bundle.LoadAsset<Sprite>(Family + "_Icon_V" + rank) : null;
+        if (tex == null)
         {
-            Texture2D tex = bundle.LoadAsset<Texture2D>(prefix + "_Albedo_V" + rank);
-            if (tex == null)
-            {
-                ModLog.Error("WeaponArt: texture '" + prefix + "_Albedo_V" + rank + "' is not in the bundle - " +
-                             Ladder.PrefabName(Family, rank) + " will be skipped");
-                continue;
-            }
-
+            ModLog.Error("WeaponArt: texture '" + prefix + "_Albedo_V" + rank + "' is not in the bundle - " +
+                         Ladder.PrefabName(Family, rank) + " will be skipped");
+        }
+        else
+        {
             _albedo[rank] = tex;
-            Sprite icon = bundle.LoadAsset<Sprite>(Family + "_Icon_V" + rank);
             if (icon != null)
             {
                 _icons[rank] = icon;
@@ -115,7 +134,11 @@ internal sealed class WeaponArt
                              Ladder.PrefabName(Family, rank) + " will keep the " + Family + "'s vanilla icon");
             }
         }
+    }
 
+    /// The normal map and the metal / gloss map shared by the ranks.
+    private void LoadMaps(AssetBundle bundle, string prefix)
+    {
         _normal = bundle.LoadAsset<Texture2D>(prefix + "_Normal");
         _metalGloss = bundle.LoadAsset<Texture2D>(prefix + "_MetalGloss");
         if (_normal == null)
@@ -127,16 +150,6 @@ internal sealed class WeaponArt
         {
             ModLog.Warn("WeaponArt: '" + prefix + "_MetalGloss' missing - " + Family + " will have no metal shine");
         }
-
-        ModLog.Verbose("WeaponArt: " + Family + " loaded, " + _albedo.Count + " of " + Ladder.Ranks +
-                       " albedo(s), normal " + (_normal != null) + ", metal/gloss " + (_metalGloss != null));
-        bool loadResult = Mesh != null && _albedo.Count == Ladder.Ranks;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"WeaponArt.Load: returns {loadResult} (line 231)");
-        }
-
-        return loadResult;
     }
 
     internal bool HasRank(int rank)
@@ -174,23 +187,15 @@ internal sealed class WeaponArt
         MeshRenderer[] renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
         if (filters.Length == 0 || renderers.Length == 0)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Error("WeaponArt: '" + prefab.name + "' has no MeshFilter/MeshRenderer to replace");
-            }
-
-            return filters.Length > 0 && renderers.Length > 0;
+            ModLog.Error("WeaponArt: '" + prefab.name + "' has no MeshFilter/MeshRenderer to replace");
+            return false;
         }
 
         Texture2D albedo;
         if (!_albedo.TryGetValue(rank, out albedo))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Error("WeaponArt: no albedo for rank " + rank + " of " + Family);
-            }
-
-            return albedo != null;
+            ModLog.Error("WeaponArt: no albedo for rank " + rank + " of " + Family);
+            return false;
         }
 
         var material = new Material(renderers[0].sharedMaterial) { name = Ladder.PrefabName(Family, rank) + "_mat" };
@@ -318,43 +323,47 @@ internal sealed class WeaponArt
                 $"WeaponArt.CreateIconSource(itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})");
         }
 
-        Material mat = null;
-        foreach (Renderer r in itemPrefab.GetComponentsInChildren<Renderer>(true))
+        Material mat = VisualMaterial(itemPrefab);
+        GameObject createIconSource = null;
+        if (mat != null && Mesh != null)
         {
-            if (r.transform.name != VisualName &&
-                (r.transform.parent == null || r.transform.parent.name != VisualName) && !(r is SkinnedMeshRenderer))
-            {
-                continue;
-            }
-
-            mat = r.sharedMaterial;
-            break;
+            Mesh mesh = iconPose && Skinned && PoseForIcon != null ? _baker.BakedFor(_model, PoseForIcon, name) : Mesh;
+            var go = new GameObject(name + "_IconSource");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh != null ? mesh : Mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            createIconSource = go;
         }
 
-        if (mat == null || Mesh == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WeaponArt.CreateIconSource:405", LogPace.Often,
-                    $"WeaponArt.CreateIconSource: returns null (line 405) - inputs (itemPrefab={itemPrefab}, " +
-                    $"name={name}, iconPose={iconPose})");
-            }
-
-            return null;
-        }
-
-        Mesh mesh = iconPose && Skinned && PoseForIcon != null ? _baker.BakedFor(_model, PoseForIcon, name) : Mesh;
-        var go = new GameObject(name + "_IconSource");
-        go.AddComponent<MeshFilter>().sharedMesh = mesh != null ? mesh : Mesh;
-        go.AddComponent<MeshRenderer>().sharedMaterial = mat;
-        GameObject createIconSource = go;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WeaponArt.CreateIconSource:420", LogPace.Often,
-                $"WeaponArt.CreateIconSource: returns {createIconSource} (line 420)");
+            ModLog.Every("WeaponArt.CreateIconSource", LogPace.Often,
+                $"WeaponArt.CreateIconSource: returns {createIconSource} - inputs (itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})");
         }
 
         return createIconSource;
+    }
+
+    /// The material of the first renderer that belongs to our visual (the mesh child or a skinned mesh), or null.
+    private static Material VisualMaterial(GameObject itemPrefab)
+    {
+        Material mat = null;
+        foreach (Renderer r in itemPrefab.GetComponentsInChildren<Renderer>(true))
+        {
+            bool ours = r.transform.name == VisualName ||
+                        (r.transform.parent != null && r.transform.parent.name == VisualName) ||
+                        r is SkinnedMeshRenderer;
+            if (mat == null && ours)
+            {
+                mat = r.sharedMaterial;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponArt.VisualMaterial", LogPace.Often, $"WeaponArt.VisualMaterial: returns {mat}");
+        }
+
+        return mat;
     }
 
     /// Re-applies the hand alignment to every visual made so far (called when a Tunable changes in KydlTools). Expected
