@@ -62,63 +62,65 @@ internal sealed class BackhandRoll : MonoBehaviour
             return;
         }
 
-        VisEquipment vis = VisRef(_player);
+        string phase = Evaluate(out VisEquipment vis, out float t, out float w);
+        if (phase != null)
+        {
+            SetPhase(phase, t, w);
+        }
+        else
+        {
+            Roll(vis, t, w);
+        }
+    }
+
+    /// Where the backhand roll is. Expected outcome: "idle" (no roll item or no roll state), "wind-up" or "done" (weight
+    /// 0), or null while the hand is being rolled (t and w then say how far).
+    private string Evaluate(out VisEquipment vis, out float t, out float w)
+    {
+        vis = VisRef(_player);
+        t = 0f;
+        w = 0f;
+        string phase = null;
         if (vis == null || !RollItems.Contains(RightItemRef(vis)))
         {
-            SetPhase("idle", 0f, 0f);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BackhandRoll.LateUpdate:71", LogPace.Often,
-                    $"BackhandRoll.LateUpdate: returns (line 71): _player={_player}");
-            }
-
-            return;
+            phase = "idle";
         }
-
-        Animator animator = AnimatorRef(_player);
-        float t = 0f;
-        if (animator == null || !TryStateTime(animator, out t))
+        else if (!TryStateTime(AnimatorRef(_player), out t))
         {
-            SetPhase("idle", 0f, 0f);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BackhandRoll.LateUpdate:88", LogPace.Often,
-                    $"BackhandRoll.LateUpdate: returns (line 88): _player={_player}");
-            }
-
-            return;
+            t = 0f;
+            phase = "idle";
         }
-
-        float w = Weight(t);
-        if (w <= 0f)
+        else
         {
-            SetPhase(t < ModSettings.BackhandInFull.Value ? "wind-up" : "done", t, w);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BackhandRoll.LateUpdate:103", LogPace.Often,
-                    $"BackhandRoll.LateUpdate: returns (line 103): _player={_player}");
-            }
-
-            return;
+            w = Weight(t);
+            phase = w > 0f ? null : t < ModSettings.BackhandInFull.Value ? "wind-up" : "done";
         }
 
-        Transform
-            hand = vis.m_rightHand != null
-                ? vis.m_rightHand.parent
-                : null; // m_rightHand = the attach point; its parent = the hand bone
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BackhandRoll.Evaluate", LogPace.Often,
+                $"BackhandRoll.Evaluate: returns {phase ?? "rolling"} (t {t}, weight {w}, player {_player})");
+        }
+
+        return phase;
+    }
+
+    /// Turns the right hand bone by the roll's weight.
+    private void Roll(VisEquipment vis, float t, float w)
+    {
+        Transform hand = vis.m_rightHand != null
+            ? vis.m_rightHand.parent
+            : null; // m_rightHand = the attach point; its parent = the hand bone
         if (hand == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Warn("BackhandRoll: no right hand bone on " + _player.GetPlayerName());
-            }
-
-            return;
+            ModLog.Warn("BackhandRoll: no right hand bone on " + _player.GetPlayerName());
         }
-
-        hand.localRotation = hand.localRotation *
-                             Quaternion.AngleAxis(ModSettings.BackhandAngle.Value * w, ModSettings.BackhandAxis);
-        SetPhase(w >= 1f ? "rolled" : "rolling", t, w);
+        else
+        {
+            hand.localRotation = hand.localRotation *
+                                 Quaternion.AngleAxis(ModSettings.BackhandAngle.Value * w, ModSettings.BackhandAxis);
+            SetPhase(w >= 1f ? "rolled" : "rolling", t, w);
+        }
     }
 
     internal static bool RegisterItem(string prefabName)
@@ -136,54 +138,29 @@ internal sealed class BackhandRoll : MonoBehaviour
     /// Normalised time (0..1) of mace_secondary on any layer (current state, or the next one while blending into it).
     private static bool TryStateTime(Animator a, out float t)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("BackhandRoll.TryStateTime", LogPace.Often, $"BackhandRoll.TryStateTime(a={a})");
-        }
-
-        for (int layer = 0; layer < a.layerCount; layer++)
+        t = -1f;
+        bool found = false;
+        for (int layer = 0; a != null && layer < a.layerCount && !found; layer++)
         {
             AnimatorStateInfo cur = a.GetCurrentAnimatorStateInfo(layer);
-            if (cur.shortNameHash == StateHash)
+            AnimatorStateInfo shown = cur.shortNameHash != StateHash && a.IsInTransition(layer)
+                ? a.GetNextAnimatorStateInfo(layer)
+                : cur;
+            found = shown.shortNameHash == StateHash;
+            if (found)
             {
-                t = cur.normalizedTime;
-                bool tryStateTime = t >= 0f;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BackhandRoll.TryStateTime:150", LogPace.Often,
-                        $"BackhandRoll.TryStateTime: returns {tryStateTime} (line 150)");
-                }
-
-                return tryStateTime;
-            }
-
-            if (a.IsInTransition(layer))
-            {
-                AnimatorStateInfo next = a.GetNextAnimatorStateInfo(layer);
-                if (next.shortNameHash == StateHash)
-                {
-                    t = next.normalizedTime;
-                    bool tryStateTimeResult = t >= 0f;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("BackhandRoll.TryStateTime:168", LogPace.Often,
-                            $"BackhandRoll.TryStateTime: returns {tryStateTimeResult} (line 168)");
-                    }
-
-                    return tryStateTimeResult;
-                }
+                t = shown.normalizedTime;
             }
         }
 
-        t = -1f;
-        bool tryStateTimeValue = t >= 0f;
+        bool tryStateTime = found && t >= 0f;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackhandRoll.TryStateTime:183", LogPace.Often,
-                $"BackhandRoll.TryStateTime: returns {tryStateTimeValue} (line 183)");
+            ModLog.Every("BackhandRoll.TryStateTime", LogPace.Often,
+                $"BackhandRoll.TryStateTime: returns {tryStateTime} (t {t}, animator {a})");
         }
 
-        return tryStateTimeValue;
+        return tryStateTime;
     }
 
     /// 0 before InStart, smooth ramp to 1 at InFull, 1 until OutStart, smooth ramp to 0 at OutEnd.

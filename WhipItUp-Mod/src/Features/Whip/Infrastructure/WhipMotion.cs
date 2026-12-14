@@ -277,38 +277,31 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     {
         string clip;
         float t;
-        if (!WhipAnimations.CurrentLash(_attached, out clip, out t))
+        bool drives = WhipAnimations.CurrentLash(_attached, out clip, out t);
+        if (drives)
+        {
+            ApplyKeyed(chains, WhipAnimations.Lash, clip, t);
+        }
+        else
         {
             _keyedClip = null;
             _crack.Forget();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipMotion.DriveKeyed:339", LogPace.Often,
-                    $"WhipMotion.DriveKeyed: returns false (line 339) - inputs (chains={chains})");
-            }
-
-            return false;
         }
 
-        WhipLashFrames lash = WhipAnimations.Lash;
-        Transform self = transform;
-        chains.Override = (c, i) =>
+        if (RuleLog.IsOn())
         {
-            float x;
-            float y;
-            float z;
-            Vector3 driveKeyed = lash.Sample(clip, t, i, out x, out y, out z)
-                ? self.TransformPoint(new Vector3(x, y, z))
-                : chains.NodePosition(c, i);
-            Vector3 driveKeyedResult = driveKeyed;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipMotion.DriveKeyed:358", LogPace.Often,
-                    $"WhipMotion.DriveKeyed: returns {driveKeyedResult} (line 358)");
-            }
+            ModLog.Every("WhipMotion.DriveKeyed", LogPace.Often,
+                $"WhipMotion.DriveKeyed: returns {drives} - inputs (chains={chains})");
+        }
 
-            return driveKeyedResult;
-        };
+        return drives;
+    }
+
+    /// Puts every node on its keyed position of this frame and plays the crack of the lash.
+    private void ApplyKeyed(FallChains chains, WhipLashFrames lash, string clip, float t)
+    {
+        Transform self = transform;
+        chains.Override = (c, i) => KeyedPoint(lash, clip, t, self, chains, c, i);
         chains.Pull = Number60;
         chains.GravityScale = 0f;
         chains.Snap = 1f; // exactly on the keys: the lash shape is the animation, not physics
@@ -316,33 +309,50 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         SetMode("keyed lash " + clip);
         if (clip != _keyedClip || Time.time >= _nextKeyedLog)
         {
-            float x;
-            float y;
-            float z;
-            lash.Sample(clip, t, 0, out x, out y, out z);
-            Vector3 start = self.TransformPoint(new Vector3(x, y, z));
-            if (clip != _keyedClip && chains.ChainCount > 0)
-            {
-                ModLog.Check("WhipMotion: keyed lash start vs the real lash start (" + clip + ")",
-                    (start - chains.RootPosition(0)).magnitude, 0.0, Number0p03, "m");
-            }
-
-            lash.Sample(clip, t, chains.ChainCount > 0 ? chains.NodeCount(0) - 1 : 0, out x, out y, out z);
-            ModLog.Verbose("WhipMotion: keyed lash " + clip + " t " + t.ToString("0.00", CultureInfo.InvariantCulture) + ", tip " +
-                           self.TransformPoint(new Vector3(x, y, z)).ToString("F2", CultureInfo.InvariantCulture) + ", lash start " +
-                           start.ToString("F2", CultureInfo.InvariantCulture)
-                           + ", visual scale " + self.lossyScale.x.ToString("0.00", CultureInfo.InvariantCulture));
+            LogKeyed(chains, lash, clip, t);
             _nextKeyedLog = Time.time + Number0p25;
             _keyedClip = clip;
         }
+    }
 
+    /// One node's keyed world position (its own position when the clip has no key for it).
+    private static Vector3 KeyedPoint(WhipLashFrames lash, string clip, float t, Transform self, FallChains chains,
+        int c, int i)
+    {
+        float x;
+        float y;
+        float z;
+        Vector3 point = lash.Sample(clip, t, i, out x, out y, out z)
+            ? self.TransformPoint(new Vector3(x, y, z))
+            : chains.NodePosition(c, i);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipMotion.DriveKeyed:393", LogPace.Often,
-                $"WhipMotion.DriveKeyed: returns true (line 393) - inputs (chains={chains})");
+            ModLog.Every("WhipMotion.KeyedPoint", LogPace.Often, $"WhipMotion.KeyedPoint: returns {point} (node {i})");
         }
 
-        return true;
+        return point;
+    }
+
+    /// The keyed lash's start (checked against the real lash start when the clip changed) and tip, for the log.
+    private void LogKeyed(FallChains chains, WhipLashFrames lash, string clip, float t)
+    {
+        float x;
+        float y;
+        float z;
+        Transform self = transform;
+        lash.Sample(clip, t, 0, out x, out y, out z);
+        Vector3 start = self.TransformPoint(new Vector3(x, y, z));
+        if (clip != _keyedClip && chains.ChainCount > 0)
+        {
+            ModLog.Check("WhipMotion: keyed lash start vs the real lash start (" + clip + ")",
+                (start - chains.RootPosition(0)).magnitude, 0.0, Number0p03, "m");
+        }
+
+        lash.Sample(clip, t, chains.ChainCount > 0 ? chains.NodeCount(0) - 1 : 0, out x, out y, out z);
+        ModLog.Verbose("WhipMotion: keyed lash " + clip + " t " + t.ToString("0.00", CultureInfo.InvariantCulture) + ", tip " +
+                       self.TransformPoint(new Vector3(x, y, z)).ToString("F2", CultureInfo.InvariantCulture) + ", lash start " +
+                       start.ToString("F2", CultureInfo.InvariantCulture)
+                       + ", visual scale " + self.lossyScale.x.ToString("0.00", CultureInfo.InvariantCulture));
     }
 
     /// Attack 2 hit on the attacker's client: wrap the target's body (visual).
@@ -359,18 +369,25 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// Logged when it changes.
     private string StandName()
     {
-        if (_standChecked == 1 && (_stand != null || Time.time < _standNextCheck))
+        bool known = _standChecked == 1 && (_stand != null || Time.time < _standNextCheck);
+        if (!known)
         {
-            string standName = _stand;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WhipMotion.StandName:468", LogPace.Often,
-                    $"WhipMotion.StandName: returns {standName} (line 468)");
-            }
-
-            return standName;
+            LookUpStand();
         }
 
+        string standName = _stand;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipMotion.StandName", LogPace.Often,
+                $"WhipMotion.StandName: returns {standName} (looked up now {!known})");
+        }
+
+        return standName;
+    }
+
+    /// Looks for the stand this visual sits on and logs when the answer changed.
+    private void LookUpStand()
+    {
         string was = _standChecked == 1 ? _stand ?? "none" : "unknown";
         _standChecked = 1;
         _standNextCheck = Time.time + Number0p5;
@@ -382,46 +399,44 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
                            (_stand != null ? "on an " + _stand + ": coiled" : "not on a stand (dropped): free") + " (" +
                            transform.root.name + ")");
         }
-
-        string standNameValue = _stand;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WhipMotion.StandName:483", LogPace.Often,
-                $"WhipMotion.StandName: returns {standNameValue} (line 483)");
-        }
-
-        return standNameValue;
     }
 
     /// The idle coil. back = 0..1 blend from the lash into the coil (1 = settled, kinematic). standMode = the mode name
     /// for a stand, null in a hand.
     private void DriveCoil(FallChains chains, float back, string standMode)
     {
-        if (!_coil.Build(chains, transform))
+        bool built = _coil.Build(chains, transform);
+        if (built)
         {
-            SetMode("free (no chain)");
-            if (RuleLog.IsOn())
+            chains.Override = (c, i) => _coil.Points[Mathf.Clamp(i, 0, _coil.Points.Length - 1)];
+            chains.Pull = Mathf.Lerp(ModSettings.WhipLashStiffness.Value, ModSettings.WhipCoilPull.Value, back);
+            chains.GravityScale = 1f - back;
+            chains.Snap = back * back; // ends fully kinematic: the settled coil does not wobble or spin
+            // first health check 1 s after the coil settled: the very first coiled frame still has the un-primed chain
+            // (false CHECK OFF, TEST-020)
+            if (back >= 1f && Mode != "coiled" && Mode != standMode)
             {
-                ModLog.Every("WhipMotion.DriveCoil:501", LogPace.Often,
-                    $"WhipMotion.DriveCoil: returns (line 501) - inputs (chains={chains}, back={back}, " +
-                    $"standMode={standMode})");
+                _nextDiag = Time.time + 1f;
             }
 
-            return;
+            SetMode(standMode ?? (back < 1f ? "coiling" : "coiled"));
+            CoilBookkeeping(chains, back);
         }
-
-        chains.Override = (c, i) => _coil.Points[Mathf.Clamp(i, 0, _coil.Points.Length - 1)];
-        chains.Pull = Mathf.Lerp(ModSettings.WhipLashStiffness.Value, ModSettings.WhipCoilPull.Value, back);
-        chains.GravityScale = 1f - back;
-        chains.Snap = back * back; // ends fully kinematic: the settled coil does not wobble or spin
-        // first health check 1 s after the coil settled: the very first coiled frame still has the un-primed chain
-        // (false CHECK OFF, TEST-020)
-        if (back >= 1f && Mode != "coiled" && Mode != standMode)
+        else
         {
-            _nextDiag = Time.time + 1f;
+            SetMode("free (no chain)");
         }
 
-        SetMode(standMode ?? (back < 1f ? "coiling" : "coiled"));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipMotion.DriveCoil", LogPace.Often,
+                $"WhipMotion.DriveCoil: built {built} - inputs (chains={chains}, back={back}, standMode={standMode})");
+        }
+    }
+
+    /// Once the coil has settled: its points are logged once and its health every 3 s.
+    private void CoilBookkeeping(FallChains chains, float back)
+    {
         if (back >= 1f && _coil.Points != null && !_coil.Logged)
         {
             _coil.Logged = true;
@@ -434,11 +449,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             ModLog.Verbose(sb.ToString());
         }
 
-        if (back < 1f)
-        {
-            _coil.Logged = false;
-        }
-
+        _coil.Logged = _coil.Logged && back >= 1f;
         if (back >= 1f && Time.time >= _nextDiag)
         {
             _nextDiag = Time.time + Number3; // coil health every 3 s while coiled
