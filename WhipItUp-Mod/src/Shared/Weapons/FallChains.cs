@@ -151,6 +151,32 @@ internal sealed class FallChains : MonoBehaviour
             return;
         }
 
+        float dt = BeginFrame();
+        if (_driver != null)
+        {
+            _driver.Drive(this, dt);
+        }
+
+        StepParams sp = StepFor(dt);
+        float mismatch = 0f;
+        float maxTurn = 0f;
+        for (int ci = 0; ci < _chains.Count; ci++)
+        {
+            StepChain(ci, _chains[ci], sp, ref mismatch, ref maxTurn);
+        }
+
+        LastMismatch = mismatch;
+        LastMaxTurn = maxTurn;
+        if (!_primed)
+        {
+            _primed = true;
+            ModLog.Verbose("FallChains: " + name + " primed (" + _chains.Count + " chains)");
+        }
+    }
+
+    /// Resets what a driver may set for this frame. Expected outcome: the clamped frame time.
+    private float BeginFrame()
+    {
         float dt = Mathf.Clamp(Time.deltaTime, 0.0001f, 1f / 30f);
         Override = null;
         Pull = -1f;
@@ -162,131 +188,230 @@ internal sealed class FallChains : MonoBehaviour
         }
 
         Grounded = !_held;
-        if (_driver != null)
+        if (RuleLog.IsOn())
         {
-            _driver.Drive(this, dt);
+            ModLog.Every("FallChains.BeginFrame", LogPace.Often,
+                $"FallChains.BeginFrame: returns {dt} (held {_held}, grounded {Grounded})");
         }
 
-        Vector3 g = Vector3.down * ModSettings.FallGravity.Value * GravityScale * dt * dt;
+        return dt;
+    }
+
+    /// The per-frame numbers of the simulation, after the driver has set Pull / GravityScale.
+    private StepParams StepFor(float dt)
+    {
         // shape keeping: a weak pull toward the rest shape per second (linear; at the user's 0.03 gravity wins and the
         // falls hang limp);
         // a driver may replace it (the whip's coil / lash / grab)
-        float pull = Mathf.Clamp01((Pull >= 0f ? Pull : ModSettings.FallStiffness.Value) * dt);
+        var sp = new StepParams
+        {
+            Gravity = Vector3.down * ModSettings.FallGravity.Value * GravityScale * dt * dt,
+            Pull = Mathf.Clamp01((Pull >= 0f ? Pull : ModSettings.FallStiffness.Value) * dt),
+            Ground = GroundHeight(),
+            Keep = Mathf.Clamp01(1f - ModSettings.FallDamping.Value),
+            Inertia = Mathf.Clamp01(ModSettings.FallInertia.Value)
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FallChains.StepFor", LogPace.Often,
+                $"FallChains.StepFor: returns pull {sp.Pull}, ground {sp.Ground}, keep {sp.Keep}, inertia {sp.Inertia}");
+        }
+
+        return sp;
+    }
+
+    /// The y of the ground below a dropped item (a bone never goes under it); minus infinity when held or in the air.
+    private float GroundHeight()
+    {
         float ground = float.NegativeInfinity;
         RaycastHit hit;
-        if (Grounded && Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out hit, Number3, GroundMask))
+        if (Grounded && Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out hit, Number3,
+                GroundMask))
         {
             ground = hit.point.y + Number0p01;
         }
 
-        float keep = Mathf.Clamp01(1f - ModSettings.FallDamping.Value);
-        float inertia = Mathf.Clamp01(ModSettings.FallInertia.Value);
-        float mismatch = 0f;
-        float maxTurn = 0f;
-        for (int ci = 0; ci < _chains.Count; ci++)
+        if (RuleLog.IsOn())
         {
-            Chain c = _chains[ci];
-            // rest pose -> spring targets
-            for (int i = 0; i < c.Bones.Length; i++)
-            {
-                c.Bones[i].localRotation = c.RestLocal[i];
-            }
+            ModLog.Every("FallChains.GroundHeight", LogPace.Often,
+                $"FallChains.GroundHeight: returns {ground} (grounded {Grounded})");
+        }
 
-            int n = c.Bones.Length;
-            var target = new Vector3[n + 1];
-            for (int i = 0; i < n; i++)
-            {
-                target[i] = c.Bones[i].position;
-            }
+        return ground;
+    }
 
-            target[n] = c.Bones[n - 1].TransformPoint(c.TailLocal);
-            // prime / teleport: start from the REST pose and measure the bone lengths there (before any driver
-            // override: the whip's coil is built from these lengths, so measuring the override made them 0 - lash
-            // stayed straight, TEST-007 log)
-            bool teleport = _primed && (target[0] - c.Pos[0]).sqrMagnitude > TeleportDistance * TeleportDistance;
-            if (!_primed || teleport)
-            {
-                float jump = _primed ? (target[0] - c.Pos[0]).magnitude : 0f;
-                for (int i = 0; i <= n; i++)
-                {
-                    c.Pos[i] = target[i];
-                    c.Prev[i] = target[i];
-                }
+    /// One chain per frame: rest pose, targets, prime or simulate, then the bones follow the simulated nodes.
+    private void StepChain(int ci, Chain c, StepParams sp, ref float mismatch, ref float maxTurn)
+    {
+        // rest pose -> spring targets
+        for (int i = 0; i < c.Bones.Length; i++)
+        {
+            c.Bones[i].localRotation = c.RestLocal[i];
+        }
 
-                for (int i = 1; i <= n; i++)
-                {
-                    c.Length[i - 1] = (target[i] - target[i - 1]).magnitude;
-                }
+        Vector3[] target = TargetsOf(c);
+        bool primedNow = PrimeIfNeeded(ci, c, target);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FallChains.StepChain", LogPace.Often,
+                $"FallChains.StepChain(): chain {ci}, primed now {primedNow}, nodes {c.Bones.Length + 1}");
+        }
 
-                LogPrime(ci, c, target,
-                    teleport ? "re-prime (handle jumped " + jump.ToString("0.00", CultureInfo.InvariantCulture) + " m)" : "first prime");
-                continue;
-            }
-
+        if (!primedNow)
+        {
             if (Override != null)
             {
-                for (int i = 1; i <= n; i++)
+                for (int i = 1; i <= c.Bones.Length; i++)
                 {
                     target[i] = Override(ci, i);
                 }
             }
 
-            // root follows the handle; inertia < 1 lets the falls partly move with it
-            Vector3 rootMove = target[0] - c.Pos[0];
-            c.Pos[0] = target[0];
-            c.Prev[0] = target[0];
+            Simulate(c, target, sp);
+            SnapToTargets(c, target);
+            PointBones(c, ref mismatch, ref maxTurn);
+        }
+    }
+
+    /// World positions of the bone heads and of the tip.
+    private static Vector3[] TargetsOf(Chain c)
+    {
+        int n = c.Bones.Length;
+        var target = new Vector3[n + 1];
+        for (int i = 0; i < n; i++)
+        {
+            target[i] = c.Bones[i].position;
+        }
+
+        target[n] = c.Bones[n - 1].TransformPoint(c.TailLocal);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FallChains.TargetsOf", LogPace.Often, $"FallChains.TargetsOf: returns {target.Length} targets");
+        }
+
+        return target;
+    }
+
+    /// Prime / teleport: start from the REST pose and measure the bone lengths there (before any driver override: the
+    /// whip's coil is built from these lengths, so measuring the override made them 0 - lash stayed straight, TEST-007
+    /// log). Expected outcome: true when the chain was primed this frame (nothing else is simulated then).
+    private bool PrimeIfNeeded(int ci, Chain c, Vector3[] target)
+    {
+        int n = c.Bones.Length;
+        bool teleport = _primed && (target[0] - c.Pos[0]).sqrMagnitude > TeleportDistance * TeleportDistance;
+        bool prime = !_primed || teleport;
+        if (prime)
+        {
+            float jump = _primed ? (target[0] - c.Pos[0]).magnitude : 0f;
+            for (int i = 0; i <= n; i++)
+            {
+                c.Pos[i] = target[i];
+                c.Prev[i] = target[i];
+            }
+
             for (int i = 1; i <= n; i++)
             {
-                Vector3 v = (c.Pos[i] - c.Prev[i]) * keep; // verlet velocity of the last frame
-                Vector3 p = c.Pos[i] + rootMove * (1f - inertia); // part of the hand's motion is carried along
-                c.Prev[i] = p;
-                p += v + g;
-                p += (target[i] - p) * pull;
-                Vector3 d = p - c.Pos[i - 1];
-                float len = d.magnitude;
-                c.Pos[i] = len > Epsilon6 ? c.Pos[i - 1] + d * (c.Length[i - 1] / len) : target[i];
-                if (c.Pos[i].y < ground)
-                {
-                    c.Pos[i].y = ground;
-                }
+                c.Length[i - 1] = (target[i] - target[i - 1]).magnitude;
             }
 
-            if (Override != null && Snap > 0f)
-            {
-                for (int i = 1; i <= n; i++)
-                {
-                    c.Pos[i] = Vector3.Lerp(c.Pos[i], target[i], Snap);
-                    if (Snap >= Number0p999)
-                    {
-                        c.Prev[i] = c.Pos[i]; // settled: no velocity left to carry over
-                    }
-                }
-            }
-
-            // bones point at their simulated child
-            for (int i = 0; i < n; i++)
-            {
-                Transform b = c.Bones[i];
-                Vector3 restChild = i + 1 < n ? c.Bones[i + 1].position : b.TransformPoint(c.TailLocal);
-                Vector3 from = restChild - b.position;
-                Vector3 to = c.Pos[i + 1] - c.Pos[i];
-                if (from.sqrMagnitude > Epsilon10 && to.sqrMagnitude > 1e-10f)
-                {
-                    maxTurn = Mathf.Max(maxTurn, Vector3.Angle(from, to));
-                    b.rotation = Turn(c, i, from, to) * b.rotation;
-                }
-
-                mismatch = Mathf.Max(mismatch, (b.position - c.Pos[i]).magnitude);
-            }
+            string why = teleport
+                ? "re-prime (handle jumped " + jump.ToString("0.00", CultureInfo.InvariantCulture) + " m)"
+                : "first prime";
+            LogPrime(ci, c, target, why);
         }
 
-        LastMismatch = mismatch;
-        LastMaxTurn = maxTurn;
-        if (!_primed)
+        if (RuleLog.IsOn())
         {
-            _primed = true;
-            ModLog.Verbose("FallChains: " + name + " primed (" + _chains.Count + " chains)");
+            ModLog.Every("FallChains.PrimeIfNeeded", LogPace.Often,
+                $"FallChains.PrimeIfNeeded: returns {prime} (teleport {teleport}, primed {_primed})");
         }
+
+        return prime;
+    }
+
+    /// Verlet step: the root follows the handle, inertia < 1 lets the falls partly move with it.
+    private void Simulate(Chain c, Vector3[] target, StepParams sp)
+    {
+        int n = c.Bones.Length;
+        Vector3 rootMove = target[0] - c.Pos[0];
+        c.Pos[0] = target[0];
+        c.Prev[0] = target[0];
+        for (int i = 1; i <= n; i++)
+        {
+            Vector3 v = (c.Pos[i] - c.Prev[i]) * sp.Keep; // verlet velocity of the last frame
+            Vector3 p = c.Pos[i] + rootMove * (1f - sp.Inertia); // part of the hand's motion is carried along
+            c.Prev[i] = p;
+            p += v + sp.Gravity;
+            p += (target[i] - p) * sp.Pull;
+            Vector3 d = p - c.Pos[i - 1];
+            float len = d.magnitude;
+            c.Pos[i] = len > Epsilon6 ? c.Pos[i - 1] + d * (c.Length[i - 1] / len) : target[i];
+            if (c.Pos[i].y < sp.Ground)
+            {
+                c.Pos[i].y = sp.Ground;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FallChains.Simulate", LogPace.Often,
+                $"FallChains.Simulate(): {n} nodes, root moved {rootMove.magnitude} m");
+        }
+    }
+
+    /// A driver that wants the exact shape (Snap > 0) pulls the nodes onto its targets.
+    private void SnapToTargets(Chain c, Vector3[] target)
+    {
+        bool snapping = Override != null && Snap > 0f;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FallChains.SnapToTargets", LogPace.Often,
+                $"FallChains.SnapToTargets(): snapping {snapping}, snap {Snap}");
+        }
+
+        for (int i = 1; snapping && i <= c.Bones.Length; i++)
+        {
+            c.Pos[i] = Vector3.Lerp(c.Pos[i], target[i], Snap);
+            if (Snap >= Number0p999)
+            {
+                c.Prev[i] = c.Pos[i]; // settled: no velocity left to carry over
+            }
+        }
+    }
+
+    /// Bones point at their simulated child; keeps the largest mismatch and bone turn of the frame.
+    private void PointBones(Chain c, ref float mismatch, ref float maxTurn)
+    {
+        int n = c.Bones.Length;
+        for (int i = 0; i < n; i++)
+        {
+            Transform b = c.Bones[i];
+            Vector3 restChild = i + 1 < n ? c.Bones[i + 1].position : b.TransformPoint(c.TailLocal);
+            Vector3 from = restChild - b.position;
+            Vector3 to = c.Pos[i + 1] - c.Pos[i];
+            if (from.sqrMagnitude > Epsilon10 && to.sqrMagnitude > 1e-10f)
+            {
+                maxTurn = Mathf.Max(maxTurn, Vector3.Angle(from, to));
+                b.rotation = Turn(c, i, from, to) * b.rotation;
+            }
+
+            mismatch = Mathf.Max(mismatch, (b.position - c.Pos[i]).magnitude);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FallChains.PointBones", LogPace.Often,
+                $"FallChains.PointBones(): {n} bones, mismatch {mismatch}, max turn {maxTurn}");
+        }
+    }
+
+    private struct StepParams
+    {
+        internal Vector3 Gravity;
+        internal float Pull;
+        internal float Ground;
+        internal float Keep;
+        internal float Inertia;
     }
 
     private void OnEnable()
