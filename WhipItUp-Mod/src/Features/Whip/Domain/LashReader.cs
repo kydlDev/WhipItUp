@@ -191,6 +191,10 @@ internal sealed class LashReader
         {
             problem = "has a value that is not a number";
         }
+        else
+        {
+            // the row is usable: no problem
+        }
 
         if (RuleLog.IsOn())
         {

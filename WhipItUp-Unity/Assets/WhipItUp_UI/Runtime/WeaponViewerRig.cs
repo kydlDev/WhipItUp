@@ -25,6 +25,8 @@ internal sealed class WeaponViewerRig : IWeaponScene
 
     private const float Number2 = 2f;
     private const float Number0p01 = 0.01f;
+    private const float Number0p45 = 0.45f;
+    private const float Number0p5 = 0.5f;
     private const int Number4 = 4;
     private const float QuarterTurnDegrees = 90f;
     private const float Number10 = 10f;
@@ -96,7 +98,7 @@ internal sealed class WeaponViewerRig : IWeaponScene
             RenderingPath.Forward; // light culling masks + MSAA only work in forward (the game may run deferred)
 
         AddLight(camGo.transform, "KeyLight", new Vector3(25f, 30f, 0f), Number1p1); // from up-left behind the camera
-        AddLight(camGo.transform, "FillLight", new Vector3(-Number10, -Number45, 0f), 0.45f); // softer from the right
+        AddLight(camGo.transform, "FillLight", new Vector3(-Number10, -Number45, 0f), Number0p45); // softer from the right
         Log("WeaponViewerRig: made at " + V(Park) + ", layer " + _layer + ", fov " + FieldOfView + " deg, background " +
             background + ", " + _settings);
     }
@@ -294,7 +296,7 @@ internal sealed class WeaponViewerRig : IWeaponScene
         _camera.transform.position = target + new Vector3(x, y, z);
         _camera.transform.LookAt(target, Vector3.up);
         // the nearest weapon point is at least this far from the camera; the near plane stays just in front of it
-        _camera.nearClipPlane = Mathf.Clamp(distance - pan.magnitude - _radius * Number1p2, Number0p01, 0.5f);
+        _camera.nearClipPlane = Mathf.Clamp(distance - pan.magnitude - _radius * Number1p2, Number0p01, Number0p5);
         RenderLit();
         _renders++;
         float now = Time.realtimeSinceStartup;

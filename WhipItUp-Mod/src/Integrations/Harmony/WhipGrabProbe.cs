@@ -50,11 +50,7 @@ internal static class WhipGrabProbe
         Humanoid who = null;
         if (ModSettings.On && ModSettings.DebugLog.Value && attack != null)
         {
-            Humanoid h = CharacterRef(attack);
-            ItemDrop.ItemData w = h != null && h == Player.m_localPlayer && SecondaryRef(h) ? h.GetCurrentWeapon() : null;
-            bool isWhip = w != null && w.m_dropPrefab != null &&
-                          w.m_dropPrefab.name.StartsWith(WhipItems.FamilyName + "_V", StringComparison.Ordinal);
-            who = isWhip ? h : null;
+            who = WhipWielder(CharacterRef(attack));
         }
 
         if (RuleLog.IsOn())
@@ -66,22 +62,40 @@ internal static class WhipGrabProbe
         return who;
     }
 
+    /// The humanoid when it is the local player swinging a whip's attack 2, else null.
+    private static Humanoid WhipWielder(Humanoid h)
+    {
+        ItemDrop.ItemData w = h != null && h == Player.m_localPlayer && SecondaryRef(h) ? h.GetCurrentWeapon() : null;
+        bool isWhip = w != null && w.m_dropPrefab != null &&
+                      w.m_dropPrefab.name.StartsWith(WhipItems.FamilyName + "_V", StringComparison.Ordinal);
+        Humanoid wielder = isWhip ? h : null;
+        ModLog.Verbose($"WhipGrabProbe.WhipWielder: {(wielder != null ? wielder.name : "none")} (whip {isWhip})");
+        return wielder;
+    }
+
+    /// Whether the character is a living non-player creature within range + 3 m and 60 degrees in front of the player;
+    /// dist and angle say how far and how far off to the side.
+    private static bool InFront(Character c, Humanoid who, Attack attack, out float dist, out float angle)
+    {
+        bool candidate = c != null && c != who && !c.IsDead() && !c.IsPlayer();
+        Vector3 d = candidate ? c.transform.position - who.transform.position : Vector3.zero;
+        d.y = 0f;
+        dist = d.magnitude;
+        angle = Vector3.Angle(who.transform.forward, d);
+        bool inFront = candidate && dist <= attack.m_attackRange + Number3 && angle <= Number60;
+        ModLog.Verbose($"WhipGrabProbe.InFront: {(c != null ? c.name : "null")} -> {inFront} ({dist} m, {angle} deg)");
+        return inFront;
+    }
+
     /// The living non-player creature closest in front of the player (within range + 3 m and 60 degrees), or null.
     private static Character NearestInFront(Attack attack, Humanoid who, out float bestDist, out float bestAngle)
     {
         Character best = null;
         bestDist = float.MaxValue;
         bestAngle = 0f;
-        Vector3 me = who.transform.position;
-        Vector3 fwd = who.transform.forward;
         foreach (Character c in Character.GetAllCharacters())
         {
-            bool candidate = c != null && c != who && !c.IsDead() && !c.IsPlayer();
-            Vector3 d = candidate ? c.transform.position - me : Vector3.zero;
-            d.y = 0f;
-            float dist = d.magnitude;
-            float angle = Vector3.Angle(fwd, d);
-            if (candidate && dist <= attack.m_attackRange + Number3 && angle <= Number60 && dist < bestDist)
+            if (InFront(c, who, attack, out float dist, out float angle) && dist < bestDist)
             {
                 best = c;
                 bestDist = dist;

@@ -80,31 +80,34 @@ internal sealed class FallChains : MonoBehaviour
 
     internal float LastMaxTurn { get; private set; }
 
-    private void Awake()
+    /// The bones named fall_<chain>_<index>, grouped by chain and ordered by index. Expected outcome: no entry for a
+    /// malformed name.
+    private SortedDictionary<string, SortedDictionary<int, Transform>> GroupBones()
     {
         var byChain = new SortedDictionary<string, SortedDictionary<int, Transform>>();
         foreach (Transform t in GetComponentsInChildren<Transform>(true))
         {
-            string n = t.name;
-            if (!n.StartsWith("fall_", StringComparison.Ordinal) || n.Length < 9)
+            string[] parts = t.name.Split('_');
+            bool named = t.name.StartsWith("fall_", StringComparison.Ordinal) && t.name.Length >= 9 &&
+                         parts.Length == 3;
+            if (named && int.TryParse(parts[Number2], out int b))
             {
-                continue;
-            }
+                if (!byChain.ContainsKey(parts[1]))
+                {
+                    byChain[parts[1]] = new SortedDictionary<int, Transform>();
+                }
 
-            string[] parts = n.Split('_');
-            int b;
-            if (parts.Length != 3 || !int.TryParse(parts[Number2], out b))
-            {
-                continue;
+                byChain[parts[1]][b] = t;
             }
-
-            if (!byChain.ContainsKey(parts[1]))
-            {
-                byChain[parts[1]] = new SortedDictionary<int, Transform>();
-            }
-
-            byChain[parts[1]][b] = t;
         }
+
+        ModLog.Verbose($"FallChains.GroupBones: {byChain.Count} chain(s) on {name}");
+        return byChain;
+    }
+
+    private void Awake()
+    {
+        SortedDictionary<string, SortedDictionary<int, Transform>> byChain = GroupBones();
 
         foreach (KeyValuePair<string, SortedDictionary<int, Transform>> kv in byChain)
         {

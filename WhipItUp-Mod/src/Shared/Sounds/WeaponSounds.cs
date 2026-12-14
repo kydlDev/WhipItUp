@@ -136,8 +136,7 @@ internal static class WeaponSounds
     internal static bool Apply(ItemDrop.ItemData.SharedData shared, string itemName, HitSound hit)
     {
         Prepare(shared);
-        GameObject whipOrSlap = hit == HitSound.WhipSlap && WhipSlapPrefab != null ? WhipSlapPrefab : SlapPrefab;
-        GameObject hitPrefab = hit == HitSound.FloggerSlap && FloggerSlapPrefab != null ? FloggerSlapPrefab : whipOrSlap;
+        GameObject hitPrefab = HitPrefabFor(hit);
         SwapWhoosh(shared);
         if (hitPrefab != null)
         {
@@ -145,10 +144,7 @@ internal static class WeaponSounds
             shared.m_hitTerrainEffect = EffectLists.With(EffectLists.WithoutSounds(shared.m_hitTerrainEffect), hitPrefab);
         }
 
-        bool whooshOk = WhooshPrefab == null || EffectLists.Contains(shared.m_startEffect, WhooshPrefab) ||
-                        EffectLists.Contains(shared.m_triggerEffect, WhooshPrefab);
-        bool hitOk = hitPrefab == null || EffectLists.Contains(shared.m_hitEffect, hitPrefab);
-        bool ok = whooshOk && hitOk;
+        bool ok = SoundsInPlace(shared, hitPrefab);
         ModLog.Verbose("WeaponSounds: " + itemName + " sounds set (whoosh " + (WhooshPrefab != null) + ", hit " +
                        (hitPrefab != null ? hitPrefab.name : "vanilla") + ", ok " + ok + ")");
         bool applyResult = ok;
@@ -158,6 +154,25 @@ internal static class WeaponSounds
         }
 
         return applyResult;
+    }
+
+    /// The hit sound prefab of a hit sound kind (the plain slap when the special one is missing).
+    private static GameObject HitPrefabFor(HitSound hit)
+    {
+        GameObject whipOrSlap = hit == HitSound.WhipSlap && WhipSlapPrefab != null ? WhipSlapPrefab : SlapPrefab;
+        GameObject prefab = hit == HitSound.FloggerSlap && FloggerSlapPrefab != null ? FloggerSlapPrefab : whipOrSlap;
+        ModLog.Verbose($"WeaponSounds.HitPrefabFor: {hit} -> {(prefab != null ? prefab.name : "vanilla")}");
+        return prefab;
+    }
+
+    /// Whether our whoosh and hit prefabs are in the weapon's effect lists (a prefab that does not exist is fine).
+    private static bool SoundsInPlace(ItemDrop.ItemData.SharedData shared, GameObject hitPrefab)
+    {
+        bool whooshOk = WhooshPrefab == null || EffectLists.Contains(shared.m_startEffect, WhooshPrefab) ||
+                        EffectLists.Contains(shared.m_triggerEffect, WhooshPrefab);
+        bool hitOk = hitPrefab == null || EffectLists.Contains(shared.m_hitEffect, hitPrefab);
+        ModLog.Verbose($"WeaponSounds.SoundsInPlace: whoosh {whooshOk}, hit {hitOk}");
+        return whooshOk && hitOk;
     }
 
     /// The swing sound: the weapon's own sounds go, our whoosh comes in (the start effect when it had a sound, else the
@@ -455,13 +470,9 @@ internal static class WeaponSounds
         }
     }
 
-    private static GameObject FindTemplate(ItemDrop.ItemData.SharedData shared)
+    /// The sound prefabs in the weapon's four effect lists.
+    private static List<GameObject> SoundsOf(ItemDrop.ItemData.SharedData shared)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WeaponSounds.FindTemplate", LogPace.Often, $"WeaponSounds.FindTemplate(shared={shared})");
-        }
-
         var found = new List<GameObject>();
         foreach (EffectList list in new[]
                      { shared.m_triggerEffect, shared.m_startEffect, shared.m_hitEffect, shared.m_hitTerrainEffect })
@@ -472,6 +483,19 @@ internal static class WeaponSounds
                     list.m_effectPrefabs.Where(e => e != null && EffectLists.IsSound(e.m_prefab)).Select(e => e.m_prefab));
             }
         }
+
+        ModLog.Verbose($"WeaponSounds.SoundsOf: {found.Count} sound prefab(s)");
+        return found;
+    }
+
+    private static GameObject FindTemplate(ItemDrop.ItemData.SharedData shared)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponSounds.FindTemplate", LogPace.Often, $"WeaponSounds.FindTemplate(shared={shared})");
+        }
+
+        List<GameObject> found = SoundsOf(shared);
 
         GameObject best = found.FirstOrDefault(p => p.name.StartsWith("sfx_", StringComparison.OrdinalIgnoreCase));
         if (best != null)

@@ -3,6 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System;
 using WhipItUp.Core;
 
@@ -115,6 +116,18 @@ internal static class Ladder
         return metalResult;
     }
 
+    /// The first candidate id the game has, or null (also for no candidates).
+    private static string FirstExisting(IEnumerable<string> candidates, Func<string, bool> exists)
+    {
+        string found = candidates?.FirstOrDefault(exists);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"Ladder.FirstExisting: returns {found ?? "null"} (candidates {candidates})");
+        }
+
+        return found;
+    }
+
     /// The item id to put into the recipe: the first of the ingredient's candidates that the game has (exists), else
     /// the ingredient's own id. Expected outcome: a non-empty id.
     internal static string Resolve(Ingredient ingredient, Func<string, bool> exists)
@@ -124,25 +137,7 @@ internal static class Ladder
             RuleLog.Every("Ingredient.Resolve", LogPace.Often, $"Ingredient.Resolve(ingredient={ingredient}, exists={exists})");
         }
 
-        if (ingredient.Candidates != null)
-        {
-            foreach (string id in ingredient.Candidates)
-            {
-                if (exists(id))
-                {
-                    string resolve = id;
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("Ladder.Resolve:130", LogPace.Often,
-                            $"Ladder.Resolve: returns {resolve} (line 130)");
-                    }
-
-                    return resolve;
-                }
-            }
-        }
-
-        string resolveResult = ingredient.Item;
+        string resolveResult = FirstExisting(ingredient.Candidates, exists) ?? ingredient.Item;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("Ladder.Resolve:142", LogPace.Often, $"Ladder.Resolve: returns {resolveResult} (line 142)");

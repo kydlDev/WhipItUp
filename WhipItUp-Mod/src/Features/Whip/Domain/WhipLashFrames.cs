@@ -114,7 +114,7 @@ internal sealed class WhipLashFrames
         int k = node * 3;
         x = ra[k] + (rb[k] - ra[k]) * w;
         y = ra[k + 1] + (rb[k + 1] - ra[k + 1]) * w;
-        z = ra[k + Number2] + (rb[k + Number22] - ra[k + 2]) * w;
+        z = ra[k + Number2] + (rb[k + Number2] - ra[k + Number2]) * w;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("WhipLashFrames.Sample:258", LogPace.Often,

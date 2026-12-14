@@ -34,18 +34,7 @@ internal static class WeaponCatalog
         // using-imported one in this namespace
         foreach (string family in WeaponSelection.Families)
         {
-            bool listed = familyOn == null || familyOn(family); // [Paddle] / [Flogger] / [Whip] Enable
-            if (!listed && log != null)
-            {
-                log("WeaponCatalog: " + family + " is off, its weapons are not listed");
-            }
-
-            for (int rank = 1; listed && rank <= WeaponLadder.Ranks; rank++)
-            {
-                WeaponInfo info = BuildOne(family, rank, text, log, stats);
-                withDetails += info.Groups.Count > 0 ? 1 : 0;
-                list.Add(info);
-            }
+            withDetails += AddFamily(list, family, text, log, stats, familyOn);
         }
 
         if (log != null)
@@ -62,6 +51,33 @@ internal static class WeaponCatalog
         }
 
         return build;
+    }
+
+    /// Adds the weapons of one family to the list (none when the family is off in the config). Expected outcome: how
+    /// many of them have detail blocks.
+    private static int AddFamily(List<WeaponInfo> list, string family, Func<string, string> text, Action<string> log,
+        Func<string, int, WeaponStats> stats, Func<string, bool> familyOn)
+    {
+        int withDetails = 0;
+        bool listed = familyOn == null || familyOn(family); // [Paddle] / [Flogger] / [Whip] Enable
+        if (!listed && log != null)
+        {
+            log("WeaponCatalog: " + family + " is off, its weapons are not listed");
+        }
+
+        for (int rank = 1; listed && rank <= WeaponLadder.Ranks; rank++)
+        {
+            WeaponInfo info = BuildOne(family, rank, text, log, stats);
+            withDetails += info.Groups.Count > 0 ? 1 : 0;
+            list.Add(info);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WeaponCatalog.AddFamily: returns {withDetails} with details ({family}, listed {listed})");
+        }
+
+        return withDetails;
     }
 
     /// One weapon: its shown name and description (a missing text is logged) and, with stats, its detail blocks.

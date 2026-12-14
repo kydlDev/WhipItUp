@@ -462,6 +462,20 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         }
     }
 
+    /// Whether any layer of the animator is in (or moving into) an attack state.
+    private static bool AnimatorInAttack(Animator a)
+    {
+        bool found = false;
+        for (int l = 0; a != null && l < a.layerCount && !found; l++)
+        {
+            found = AttackStates.ContainsKey(a.GetCurrentAnimatorStateInfo(l).shortNameHash)
+                    || (a.IsInTransition(l) && AttackStates.ContainsKey(a.GetNextAnimatorStateInfo(l).shortNameHash));
+        }
+
+        ModLog.Verbose($"WhipMotion.AnimatorInAttack: {found} ({(a != null ? a.name : "no animator")})");
+        return found;
+    }
+
     private bool IsAttacking()
     {
         if (RuleLog.IsOn())
@@ -483,14 +497,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             return local;
         }
 
-        Animator a = AnimatorRef(Holder);
-        bool found = false;
-        for (int l = 0; a != null && l < a.layerCount && !found; l++)
-        {
-            found = AttackStates.ContainsKey(a.GetCurrentAnimatorStateInfo(l).shortNameHash)
-                    || (a.IsInTransition(l) && AttackStates.ContainsKey(a.GetNextAnimatorStateInfo(l).shortNameHash));
-        }
-
+        bool found = AnimatorInAttack(AnimatorRef(Holder));
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipMotion.IsAttacking:animator", LogPace.Often,

@@ -73,6 +73,14 @@ internal sealed class BackhandRoll : MonoBehaviour
         }
     }
 
+    /// The phase when the roll weight is 0: "wind-up" before the roll is fully in, else "done".
+    private static string IdlePhase(float t)
+    {
+        string phase = t < ModSettings.BackhandInFull.Value ? "wind-up" : "done";
+        ModLog.Verbose($"BackhandRoll.IdlePhase: t {t} -> {phase}");
+        return phase;
+    }
+
     /// Where the backhand roll is. Expected outcome: "idle" (no roll item or no roll state), "wind-up" or "done" (weight
     /// 0), or null while the hand is being rolled (t and w then say how far).
     private string Evaluate(out VisEquipment vis, out float t, out float w)
@@ -93,7 +101,7 @@ internal sealed class BackhandRoll : MonoBehaviour
         else
         {
             w = Weight(t);
-            phase = w > 0f ? null : t < ModSettings.BackhandInFull.Value ? "wind-up" : "done";
+            phase = w > 0f ? null : IdlePhase(t);
         }
 
         if (RuleLog.IsOn())

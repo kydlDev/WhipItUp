@@ -297,13 +297,9 @@ public class LoggingRulesTests
             List<LogStatement> logs = LogStatements(lines);
             foreach (Method m in Methods(f, lines))
             {
-                for (int k = m.Open + 1; k < m.Close; k++)
-                {
-                    if (IsReturn(lines[k]) && !ReturnIsLogged(lines, logs, m, k))
-                    {
-                        silent.Add(Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name);
-                    }
-                }
+                silent.AddRange(Enumerable.Range(m.Open + 1, Math.Max(0, m.Close - m.Open - 1))
+                    .Where(k => IsReturn(lines[k]) && !ReturnIsLogged(lines, logs, m, k))
+                    .Select(k => Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name));
             }
         }
 

@@ -138,6 +138,15 @@ internal static class InGameTests
         return r;
     }
 
+    /// The item's shared data from the object database, or null when the prefab or its ItemDrop is missing.
+    private static ItemDrop.ItemData.SharedData SharedOf(string prefabName)
+    {
+        GameObject go = ObjectDB.instance.GetItemPrefab(prefabName);
+        ItemDrop drop = go != null ? go.GetComponent<ItemDrop>() : null;
+        ModLog.Verbose($"InGameTests.SharedOf: {prefabName} -> {(drop != null ? "found" : "missing")}");
+        return drop != null ? drop.m_itemData.m_shared : null;
+    }
+
     /// T-017 (D-061): every whip's attack 2 does Whip.GrabDamage (default 2) x the damage of attack 1 (attack 1
     /// multiplier 1).
     internal static string World_WhipAttack2Damage()
@@ -158,10 +167,7 @@ internal static class InGameTests
         for (int rank = 1; rank <= Number7; rank++)
         {
             string name = WhipItems.FamilyName + "_V" + rank;
-            GameObject go = ObjectDB.instance.GetItemPrefab(name);
-            ItemDrop.ItemData.SharedData sh = go != null && go.GetComponent<ItemDrop>() != null
-                ? go.GetComponent<ItemDrop>().m_itemData.m_shared
-                : null;
+            ItemDrop.ItemData.SharedData sh = SharedOf(name);
             if (sh == null || sh.m_attack == null || sh.m_secondaryAttack == null)
             {
                 bad.Add(name + " missing");

@@ -179,10 +179,10 @@ internal static class WeaponViewportView
             _orbit.Reset();
             bool hasSwitch = ViewerPose.HasSwitch(family);
             _poseButton.style.display = hasSwitch ? DisplayStyle.Flex : DisplayStyle.None;
+            string switchText = hasSwitch ? "shown, set to " + _pose : "hidden: " + family + " has none";
+            string modelText = shown ? "shown" : "NOT shown (see the WeaponViewerRig lines above)";
             UiLog.Verbose("WeaponViewportView: selected " + (w != null ? w.ToString() : "no weapon") + ", pose " +
-                          (coiled ? "coiled" : "rest") + " (switch " +
-                          (hasSwitch ? "shown, set to " + _pose : "hidden: " + family + " has none") + "), model "
-                          + (shown ? "shown" : "NOT shown (see the WeaponViewerRig lines above)"));
+                          (coiled ? "coiled" : "rest") + " (switch " + switchText + "), model " + modelText);
             Draw("weapon changed");
         }
 
@@ -308,7 +308,7 @@ internal static class WeaponViewportView
             Rect r = frame.contentRect;
             float scale = PixelsPerPoint();
             int w = Mathf.RoundToInt(r.width * scale), h = Mathf.RoundToInt(r.height * scale);
-            if (w < Number16 || h < 16)
+            if (w < Number16 || h < Number16)
             {
                 UiLog.Verbose("WeaponViewportView: frame " + r.width + "x" + r.height +
                               " UI px is too small (hidden tab?), no texture");
@@ -337,7 +337,7 @@ internal static class WeaponViewportView
             }
 
             float height = s.targetTexture != null ? s.targetTexture.height : Screen.height;
-            return Mathf.Clamp(height / s.referenceResolution.y, Number0p25, 8f);
+            return Mathf.Clamp(height / s.referenceResolution.y, Number0p25, Number8);
         }
 
         private void Changed(bool changed, string why)
