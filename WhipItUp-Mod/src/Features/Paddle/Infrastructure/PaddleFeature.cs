@@ -1,17 +1,34 @@
+// PaddleFeature.cs - The seven Paddle weapons (Clubs skill)
+
 using KydlCore.Common;
 using KydlCore.Core;
+using WhipItUp.Core;
 using WhipItUp.Weapons;
 
 namespace WhipItUp.Features.Paddle.Infrastructure;
 
-/// <summary>The seven Paddle weapons (Clubs skill). Gate: ModSettings.PaddleOn. The items are added to the game once, at startup (a game restart is needed to change a family), so Stop leaves them in place.</summary>
+/// <summary>
+///     The seven Paddle weapons (Clubs skill). Gate: ModSettings.PaddleOn. The items are added to the game once, at
+///     startup (a game restart is needed to change a family), so Stop leaves them in place.
+/// </summary>
 internal sealed class PaddleFeature : IFeature
 {
     internal const string FeatureId = "paddle";
-    static bool _registered;
+    private static bool _registered;
     internal static bool Running { get; private set; }
-    public string Id { get { return FeatureId; } }
-    public bool IsEnabled() { return ModSettings.PaddleOn; }
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        bool isEnabled = ModSettings.PaddleOn;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PaddleFeature.IsEnabled: returns {isEnabled} (line 22)");
+        }
+
+        return isEnabled;
+    }
+
     public bool Start()
     {
         if (!_registered)
@@ -20,9 +37,24 @@ internal sealed class PaddleFeature : IFeature
 
             _registered = true;
         }
+
         Running = true;
-        ModLog.Verbose($"PaddleFeature: started (running {Running})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PaddleFeature: started (running {Running})");
+        }
+
         return Running;
     }
-    public bool Stop() { Running = false; ModLog.Verbose($"PaddleFeature: stopped (running {Running}; items stay until the next game start)"); return !Running; }
+
+    public bool Stop()
+    {
+        Running = false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PaddleFeature: stopped (running {Running}; items stay until the next game start)");
+        }
+
+        return !Running;
+    }
 }

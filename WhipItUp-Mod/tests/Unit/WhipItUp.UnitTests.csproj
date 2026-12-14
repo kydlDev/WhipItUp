@@ -9,9 +9,11 @@
   <ItemGroup>
     <Compile Include="..\..\src\Core\Functions.cs" Link="Mod\Functions.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\RuleLog.cs" Condition="'$(KydlQuality)' != 'true'" />
+    <Compile Include="..\..\src\Core\LogPace.cs" Link="Mod\LogPace.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Core\Ladder.cs" Link="Mod\Ladder.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Core\WeaponNames.cs" Link="Mod\WeaponNames.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Whip\Domain\WhipLashFrames.cs" Link="Mod\WhipLashFrames.cs" Condition="'$(KydlQuality)' != 'true'" />
+    <Compile Include="..\..\src\Features\Whip\Domain\LashReader.cs" Link="Mod\LashReader.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Whip\Domain\HitStopMath.cs" Link="Mod\HitStopMath.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Testing\WhipAnimChecks.cs" Link="Mod\WhipAnimChecks.cs" Condition="'$(KydlQuality)' != 'true'" />
     <!-- the menu's pure logic: no Unity / Valheim types (the Runtime folder of the Unity project is also compiled into the mod) -->

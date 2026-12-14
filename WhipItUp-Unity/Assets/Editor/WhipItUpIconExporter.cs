@@ -1,7 +1,8 @@
-// Renders the 21 inventory icons (Whip, Flogger, Paddle x 7 ranks) from the FBX models and the per-rank albedo textures into
-// Assets/WhipItUpIcons/<family>_Icon_V<rank>.png (transparent, 256x256, Sprite) and puts them in the "whipitup" AssetBundle. The mod loads them;
-// it does not render icons at runtime (user, 2026-11-30: "there should not be any runtime rendering").
-// Poses match the mod's former runtime icons: Whip = lash coiled, Flogger = falls hanging from the collar, Paddle = tilted 45 degrees.
+// Renders the 21 inventory icons (Whip, Flogger, Paddle x 7 ranks) from the FBX models and the per-rank albedo textures
+// into Assets/WhipItUpIcons/<family>_Icon_V<rank>.png (transparent, 256x256, Sprite) and puts them in the "whipitup"
+// AssetBundle. The mod loads them;
+// it does not render icons at runtime (user, 2026-11-30: "there should not be any runtime rendering"). Poses match the
+// mod's former runtime icons: Whip = lash coiled, Flogger = falls hanging from the collar, Paddle = tilted 45 degrees.
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -48,7 +49,8 @@ namespace WhipItUp.EditorTools
                 }
             }
             AssetDatabase.SaveAssets();
-            Debug.Log("[WhipItUpIconExporter] " + done + " of 21 icons written to " + OutDir + " (bundle '" + BundleName + "')");
+            Debug.Log("[WhipItUpIconExporter] " + done + " of 21 icons written to " + OutDir + " (bundle " +
+                "'" + BundleName + "')");
         }
 
         public static string Path(string family, int rank) { return OutDir + "/" + family + "_Icon_V" + rank + ".png"; }
@@ -56,9 +58,12 @@ namespace WhipItUp.EditorTools
         static bool RenderOne(string family, int rank)
         {
             var fbx = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/WhipItUp/" + family + "/" + family + ".fbx");
-            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/WhipItUp/" + family + "/" + family.ToLowerInvariant() + "_Albedo_V" + rank + ".png");
-            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/WhipItUp/" + family + "/" + family.ToLowerInvariant() + "_Normal.png");
-            if (fbx == null || albedo == null) { Debug.LogError("[WhipItUpIconExporter] missing model or albedo for " + family + " V" + rank); return false; }
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/WhipItUp" +
+                "/" + family + "/" + family.ToLowerInvariant() + "_Albedo_V" + rank + ".png");
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/WhipItUp" +
+                "/" + family + "/" + family.ToLowerInvariant() + "_Normal.png");
+            if (fbx == null || albedo == null) { Debug.LogError("[WhipItUpIconExporter] missing model or albedo " +
+                "for " + family + " V" + rank); return false; }
 
             Mesh mesh = null;
             Quaternion rotation;
@@ -71,7 +76,8 @@ namespace WhipItUp.EditorTools
                     var anim = inst.GetComponent<Animator>();
                     if (anim != null) Object.DestroyImmediate(anim);
                     var bones = new List<Transform>();
-                    foreach (var t in inst.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fall_")) bones.Add(t);
+                    foreach (var t in inst.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fall" +
+                        "_")) bones.Add(t);
                     bones.Sort((a, b) => BoneKey(a.name).CompareTo(BoneKey(b.name)));
                     if (family == "Whip") Coil(inst.transform, bones.ToArray());
                     else Hang(inst.transform, bones.ToArray());
@@ -120,10 +126,14 @@ namespace WhipItUp.EditorTools
                 var lg = new GameObject("Light", typeof(Light));
                 lg.transform.SetParent(root.transform, false);
                 lg.transform.rotation = Quaternion.Euler(35f, 150f, 0f);
-                var light = lg.GetComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.1f; light.shadows = LightShadows.None;
+                var light = lg.GetComponent<Light>();
+                light.type = LightType.Directional;
+                light.intensity = 1.1f;
+                light.shadows = LightShadows.None;
 
                 var oldMode = RenderSettings.ambientMode; var oldAmb = RenderSettings.ambientLight;
-                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.55f);
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.55f);
                 var rt = RenderTexture.GetTemporary(Size, Size, 24, RenderTextureFormat.ARGB32);
                 cam.targetTexture = rt; cam.Render();
                 var prev = RenderTexture.active; RenderTexture.active = rt;
@@ -143,10 +153,13 @@ namespace WhipItUp.EditorTools
         {
             var p = n.Split('_');
             int c, b;
-            return p.Length == 3 && int.TryParse(p[1], out c) && int.TryParse(p[2], out b) ? c * 1000L + b : long.MaxValue;
+            return p.Length == 3 && int.TryParse(p[1], out c) && int.TryParse(p[2], out b)
+                ? c * 1000L + b
+                : long.MaxValue;
         }
 
-        // Same as WhipItems.CoilForIcon: bends every lash bone around the model's Z axis so the lash winds into an outward spiral (~2 loops).
+        // Same as WhipItems.CoilForIcon: bends every lash bone around the model's Z axis so the lash winds into an
+        // outward spiral (~2 loops).
         static void Coil(Transform root, Transform[] bones)
         {
             int n = bones.Length;
@@ -157,7 +170,8 @@ namespace WhipItUp.EditorTools
             }
         }
 
-        // Same as FloggerItems.HangForIcon: the first bone of every fall chain points straight down in the icon, the rest follow.
+        // Same as FloggerItems.HangForIcon: the first bone of every fall chain points straight down in the icon, the
+        // rest follow.
         static void Hang(Transform root, Transform[] bones)
         {
             var down = Quaternion.Inverse(Quaternion.Euler(0f, 0f, FloggerHandleAngle)) * Vector3.down;

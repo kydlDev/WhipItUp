@@ -1,139 +1,196 @@
-using System;
+// WeaponArt.cs - One weapon family's art from the mod's AssetBundle (built by WhipItUp-Unity, assets under ...
+
 using System.Collections.Generic;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using UnityEngine;
 using WhipItUp.Core;
+using Object = UnityEngine.Object;
 
 namespace WhipItUp.Weapons;
 
 /// <summary>
-/// One weapon family's art from the mod's AssetBundle (built by WhipItUp-Unity, assets under Assets/WhipItUp/&lt;Family&gt;/):
-/// the mesh (the FBX model named &lt;Family&gt;), one albedo per rank (&lt;family&gt;_Albedo_V#), a shared normal map and metal/gloss map.
-/// Builds each rank's material from the vanilla item's own material so it keeps Valheim's item shader (a plain Standard shader
-/// can render wrong in Valheim), and puts the mesh on a child of every vanilla mesh holder of the cloned prefab.
+///     One weapon family's art from the mod's AssetBundle (built by WhipItUp-Unity, assets under Assets/WhipItUp/&lt;
+///     Family&gt;/): the mesh (the FBX model named &lt;Family&gt;), one albedo per rank (&lt;family&gt;_Albedo_V#), a
+///     shared normal map and metal/gloss map. Builds each rank's material from the vanilla item's own material so it
+///     keeps Valheim's item shader (a plain Standard shader can render wrong in Valheim), and puts the mesh on a child
+///     of every vanilla mesh holder of the cloned prefab.
 /// </summary>
 internal sealed class WeaponArt
 {
-    public readonly string Family;
-    public Mesh Mesh { get; private set; }
-    /// True when the model is a skinned mesh with bones (flogger, whip): the whole model is instanced and FallChains drives its bones.
-    public bool Skinned { get; private set; }
-    GameObject _model;
-    readonly Dictionary<int, Texture2D> _albedo = new Dictionary<int, Texture2D>();
-    readonly Dictionary<int, Sprite> _icons = new Dictionary<int, Sprite>();   // inventory icons made in Unity (WhipItUpIconExporter), never rendered at runtime
-    Texture2D _normal, _metalGloss;
-    /// The visual children made so far (all ranks): ApplyAlignment re-positions them when a Tunable changes.
-    readonly List<Transform> _visuals = new List<Transform>();
     public const string VisualName = "WhipItUpVisual";
+    public readonly string Family;
+    private readonly Dictionary<int, Texture2D> _albedo = new();
+    private readonly IconPoseBaker _baker = new();
+
+    private readonly Dictionary<int, Sprite>
+        _icons = new(); // inventory icons made in Unity (WhipItUpIconExporter), never rendered at runtime
+
+    /// The visual children made so far (all ranks): ApplyAlignment re-positions them when a Tunable changes.
+    private readonly List<Transform> _visuals = new();
 
     /// Extra components for each skinned visual (the whip adds WhipMotion). Set by the family before Apply.
     public Action<GameObject> DecorateVisual;
 
-    /// Poses the bones of a fresh model instance for the inventory icon (flogger: falls hanging; whip: lash coiled). Skinned models only.
+    /// Poses the bones of a fresh model instance for the inventory icon (flogger: falls hanging; whip: lash coiled).
+    /// Skinned models only.
     public Action<Transform, Transform[]> PoseForIcon;
 
-    public WeaponArt(string family) { Family = family; }
+    private GameObject _model;
+    private Texture2D _normal;
+    private Texture2D _metalGloss;
 
-    static long BoneKey(string n)
+    public WeaponArt(string family)
     {
-        if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BoneKey", 2d, $"WeaponArt.BoneKey(n={n})");
-        var p = n.Split('_');
-        int c, b;
-        { var boneKey = p.Length == 3 && int.TryParse(p[1], out c) && int.TryParse(p[2], out b) ? c * 1000L + b : long.MaxValue; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BoneKey:41", 2d, $"WeaponArt.BoneKey: returns {boneKey} (line 41)"); return boneKey; }
-    }
-
-    // Baked icon-pose meshes by item name: the F6 viewer asks for the coiled whip at every switch click, and a baked mesh is not freed with the
-    // GameObject that shows it, so each is baked once and shared (7 per family at most) instead of leaking a new one per click.
-    readonly Dictionary<string, Mesh> _baked = new Dictionary<string, Mesh>();
-
-    /// The icon-pose mesh of that item, baked on the first ask. Expected outcome: a mesh, or null when the bake failed (the caller then uses the rest pose).
-    Mesh BakedFor(string name)
-    {
-        Mesh mesh;
-        if (_baked.TryGetValue(name, out mesh) && mesh != null)
+        if (RuleLog.IsOn())
         {
-            ModLog.Verbose("WeaponArt: " + name + " icon-pose mesh reused (" + mesh.vertexCount + " verts, " + _baked.Count + " cached)");
-            return mesh;
+            ModLog.Verbose($"WeaponArt.WeaponArt(family={family})");
         }
-        mesh = BakePosed(name);
-        if (mesh != null) _baked[name] = mesh;
-        { var bakedFor = mesh; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BakedFor:59", 2d, $"WeaponArt.BakedFor: returns {bakedFor} (line 59)"); return bakedFor; }
+
+        Family = family;
     }
 
-    /// A static copy of the skinned mesh in the PoseForIcon pose (BakeMesh). Null on failure (the icon then uses the rest pose).
-    Mesh BakePosed(string name)
-    {
-        GameObject inst = null;
-        try
-        {
-            inst = UnityEngine.Object.Instantiate(_model);
-            var anim = inst.GetComponent<Animator>();
-            if (anim != null) UnityEngine.Object.DestroyImmediate(anim);
-            var smr = inst.GetComponentInChildren<SkinnedMeshRenderer>(true);
-            if (smr == null) { if (RuleLog.IsOn()) ModLog.Every("WeaponArt.BakePosed:72", 2d, $"WeaponArt.BakePosed: returns null (line 72) - inputs (name={name})"); return null; }
-            var bones = new List<Transform>();
-            foreach (var t in inst.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("fall_")) bones.Add(t);
-            bones.Sort((a, b) => BoneKey(a.name).CompareTo(BoneKey(b.name)));   // chain, then bone number (fall_00_10 after fall_00_9)
-            PoseForIcon(inst.transform, bones.ToArray());
-            var baked = new Mesh { name = name + "_IconMesh" };
-            smr.BakeMesh(baked);
-            ModLog.Verbose("WeaponArt: " + name + " icon mesh baked in its icon pose (" + bones.Count + " bones posed, " + baked.vertexCount + " verts)");
-            return baked;
-        }
-        catch (Exception ex) { ModLog.Warn("WeaponArt: icon pose for " + name + " failed (" + ex.Message + ") - rest pose used"); return null; }
-        finally { if (inst != null) UnityEngine.Object.DestroyImmediate(inst); }
-    }
+    public Mesh Mesh { get; private set; }
+
+    /// True when the model is a skinned mesh with bones (flogger, whip): the whole model is instanced and FallChains
+    /// drives its bones.
+    public bool Skinned { get; private set; }
 
     /// Loads everything; logs what is missing. Expected outcome: a mesh and all 7 albedos (returns that check).
     public bool Load(AssetBundle bundle)
     {
-        if (bundle == null) { ModLog.Error("WeaponArt: no asset bundle - " + Family + " cannot be added (rebuild the bundle in Unity: Valheim > Build AssetBundles)"); return Mesh != null; }
-        var model = bundle.LoadAsset<GameObject>(Family);
+        if (bundle == null)
+        {
+            ModLog.Error("WeaponArt: no asset bundle - " + Family +
+                         " cannot be added (rebuild the bundle in Unity: Valheim > Build AssetBundles)");
+            bool load = Mesh != null;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"WeaponArt.Load: returns {load} (line 172)");
+            }
+
+            return load;
+        }
+
+        GameObject model = bundle.LoadAsset<GameObject>(Family);
         _model = model;
-        var filter = model != null ? model.GetComponentInChildren<MeshFilter>(true) : null;
-        var skin = model != null ? model.GetComponentInChildren<SkinnedMeshRenderer>(true) : null;
+        MeshFilter filter = model != null ? model.GetComponentInChildren<MeshFilter>(true) : null;
+        SkinnedMeshRenderer skin = model != null ? model.GetComponentInChildren<SkinnedMeshRenderer>(true) : null;
         Skinned = skin != null;
         Mesh = filter != null ? filter.sharedMesh : skin != null ? skin.sharedMesh : null;
-        if (Mesh == null) ModLog.Error("WeaponArt: mesh '" + Family + "' is not in the bundle");
-        else ModLog.Verbose("WeaponArt: mesh '" + Mesh.name + "' " + Mesh.vertexCount + " verts, bounds " + Mesh.bounds.size.ToString("F3"));
+        if (Mesh == null)
+        {
+            ModLog.Error("WeaponArt: mesh '" + Family + "' is not in the bundle");
+        }
+        else
+        {
+            ModLog.Verbose("WeaponArt: mesh '" + Mesh.name + "' " + Mesh.vertexCount + " verts, bounds " +
+                           Mesh.bounds.size.ToString("F3", CultureInfo.InvariantCulture));
+        }
+
         string prefix = Family.ToLowerInvariant();
         for (int rank = 1; rank <= Ladder.Ranks; rank++)
         {
-            var tex = bundle.LoadAsset<Texture2D>(prefix + "_Albedo_V" + rank);
-            if (tex == null) { ModLog.Error("WeaponArt: texture '" + prefix + "_Albedo_V" + rank + "' is not in the bundle - " + Ladder.PrefabName(Family, rank) + " will be skipped"); continue; }
+            Texture2D tex = bundle.LoadAsset<Texture2D>(prefix + "_Albedo_V" + rank);
+            if (tex == null)
+            {
+                ModLog.Error("WeaponArt: texture '" + prefix + "_Albedo_V" + rank + "' is not in the bundle - " +
+                             Ladder.PrefabName(Family, rank) + " will be skipped");
+                continue;
+            }
+
             _albedo[rank] = tex;
-            var icon = bundle.LoadAsset<Sprite>(Family + "_Icon_V" + rank);
-            if (icon != null) _icons[rank] = icon;
-            else ModLog.Error("WeaponArt: icon '" + Family + "_Icon_V" + rank + "' is not in the bundle (Unity: Valheim > Export WhipItUp icons, then Build AssetBundles) - " + Ladder.PrefabName(Family, rank) + " will keep the " + Family + "'s vanilla icon");
+            Sprite icon = bundle.LoadAsset<Sprite>(Family + "_Icon_V" + rank);
+            if (icon != null)
+            {
+                _icons[rank] = icon;
+            }
+            else
+            {
+                ModLog.Error("WeaponArt: icon '" + Family + "_Icon_V" + rank +
+                             "' is not in the bundle (Unity: Valheim > Export WhipItUp icons, then Build " +
+                             "AssetBundles) - " +
+                             Ladder.PrefabName(Family, rank) + " will keep the " + Family + "'s vanilla icon");
+            }
         }
+
         _normal = bundle.LoadAsset<Texture2D>(prefix + "_Normal");
         _metalGloss = bundle.LoadAsset<Texture2D>(prefix + "_MetalGloss");
-        if (_normal == null) ModLog.Warn("WeaponArt: '" + prefix + "_Normal' missing - " + Family + " will look flat");
-        if (_metalGloss == null) ModLog.Warn("WeaponArt: '" + prefix + "_MetalGloss' missing - " + Family + " will have no metal shine");
-        ModLog.Verbose("WeaponArt: " + Family + " loaded, " + _albedo.Count + " of " + Ladder.Ranks + " albedo(s), normal " + (_normal != null) + ", metal/gloss " + (_metalGloss != null));
-        return Mesh != null && _albedo.Count == Ladder.Ranks;
+        if (_normal == null)
+        {
+            ModLog.Warn("WeaponArt: '" + prefix + "_Normal' missing - " + Family + " will look flat");
+        }
+
+        if (_metalGloss == null)
+        {
+            ModLog.Warn("WeaponArt: '" + prefix + "_MetalGloss' missing - " + Family + " will have no metal shine");
+        }
+
+        ModLog.Verbose("WeaponArt: " + Family + " loaded, " + _albedo.Count + " of " + Ladder.Ranks +
+                       " albedo(s), normal " + (_normal != null) + ", metal/gloss " + (_metalGloss != null));
+        bool loadResult = Mesh != null && _albedo.Count == Ladder.Ranks;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"WeaponArt.Load: returns {loadResult} (line 231)");
+        }
+
+        return loadResult;
     }
 
-    public bool HasRank(int rank) { return _albedo.ContainsKey(rank); }
+    public bool HasRank(int rank)
+    {
+        bool hasRank = _albedo.ContainsKey(rank);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponArt.HasRank:237", LogPace.Often, $"WeaponArt.HasRank: returns {hasRank} (line 237)");
+        }
+
+        return hasRank;
+    }
 
     /// The inventory icon of that rank from the bundle. Expected outcome: the sprite, null when the bundle has none.
     public Sprite IconFor(int rank)
     {
         Sprite icon;
         _icons.TryGetValue(rank, out icon);
-        ModLog.Verbose("WeaponArt.IconFor: " + Family + " rank " + rank + " -> " + (icon != null ? icon.name + " " + icon.rect.width + "x" + icon.rect.height : "none"));
-        return icon;
+        ModLog.Verbose("WeaponArt.IconFor: " + Family + " rank " + rank + " -> " +
+                       (icon != null ? icon.name + " " + icon.rect.width + "x" + icon.rect.height : "none"));
+        Sprite iconFor = icon;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponArt.IconFor:247", LogPace.Often, $"WeaponArt.IconFor: returns {iconFor} (line 247)");
+        }
+
+        return iconFor;
     }
 
-    /// Replaces every mesh of the cloned prefab with this family's mesh + the rank's material.
-    /// Expected outcome: at least one visual made (returns that check).
+    /// Replaces every mesh of the cloned prefab with this family's mesh + the rank's material. Expected outcome: at
+    /// least one visual made (returns that check).
     public bool Apply(GameObject prefab, int rank, Func<Vector3> rotation, Func<float> grip, Func<float> scale)
     {
-        var filters = prefab.GetComponentsInChildren<MeshFilter>(true);
-        var renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
-        if (filters.Length == 0 || renderers.Length == 0) { ModLog.Error("WeaponArt: '" + prefab.name + "' has no MeshFilter/MeshRenderer to replace"); return filters.Length > 0 && renderers.Length > 0; }
+        MeshFilter[] filters = prefab.GetComponentsInChildren<MeshFilter>(true);
+        MeshRenderer[] renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
+        if (filters.Length == 0 || renderers.Length == 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Error("WeaponArt: '" + prefab.name + "' has no MeshFilter/MeshRenderer to replace");
+            }
+
+            return filters.Length > 0 && renderers.Length > 0;
+        }
+
         Texture2D albedo;
-        if (!_albedo.TryGetValue(rank, out albedo)) { ModLog.Error("WeaponArt: no albedo for rank " + rank + " of " + Family); return albedo != null; }
+        if (!_albedo.TryGetValue(rank, out albedo))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Error("WeaponArt: no albedo for rank " + rank + " of " + Family);
+            }
+
+            return albedo != null;
+        }
 
         var material = new Material(renderers[0].sharedMaterial) { name = Ladder.PrefabName(Family, rank) + "_mat" };
         material.mainTexture = albedo;
@@ -142,97 +199,202 @@ internal sealed class WeaponArt
         SetTexture(material, "_MetallicGlossMap", _metalGloss, "_METALLICGLOSSMAP");
 
         int made = 0;
-        if (Skinned) { var applySkinned = ApplySkinned(prefab, filters, material, rotation, grip, scale); if (RuleLog.IsOn()) ModLog.Every("WeaponArt.Apply:132", 2d, $"WeaponArt.Apply: returns {applySkinned} (line 132)"); return applySkinned; }
-        foreach (var f in filters)
+        if (Skinned)
         {
-            var old = f.GetComponent<MeshRenderer>();
-            // A CHILD carries the mesh: Valheim resets the rotation of the "attach" node on equip, so rotating our child is reliable.
+            bool applySkinned = ApplySkinned(prefab, filters, material, rotation, grip, scale);
+            bool apply = applySkinned;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("WeaponArt.Apply:284", LogPace.Often, $"WeaponArt.Apply: returns {apply} (line 284)");
+            }
+
+            return apply;
+        }
+
+        foreach (MeshFilter f in filters)
+        {
+            MeshRenderer old = f.GetComponent<MeshRenderer>();
+            // A CHILD carries the mesh: Valheim resets the rotation of the "attach" node on equip, so rotating our
+            // child is reliable.
             var visual = new GameObject(VisualName);
             visual.layer = f.gameObject.layer;
             visual.transform.SetParent(f.transform, false);
             visual.AddComponent<MeshFilter>().sharedMesh = Mesh;
-            var r = visual.AddComponent<MeshRenderer>();
+            MeshRenderer r = visual.AddComponent<MeshRenderer>();
             r.sharedMaterials = new[] { material };
-            if (old != null) { r.shadowCastingMode = old.shadowCastingMode; r.receiveShadows = old.receiveShadows; UnityEngine.Object.DestroyImmediate(old); }
-            UnityEngine.Object.DestroyImmediate(f);
+            if (old != null)
+            {
+                r.shadowCastingMode = old.shadowCastingMode;
+                r.receiveShadows = old.receiveShadows;
+                Object.DestroyImmediate(old);
+            }
+
+            Object.DestroyImmediate(f);
             _visuals.Add(visual.transform);
             Align(visual.transform, rotation(), grip(), scale());
             made++;
         }
-        ModLog.Verbose("WeaponArt: " + prefab.name + ": " + made + " mesh(es) replaced, albedo " + albedo.name + ", shader " + material.shader.name);
-        return made > 0;
+
+        ModLog.Verbose("WeaponArt: " + prefab.name + ": " + made + " mesh(es) replaced, albedo " + albedo.name +
+                       ", shader " + material.shader.name);
+        bool applyResult = made > 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponArt.Apply:313", LogPace.Often, $"WeaponArt.Apply: returns {applyResult} (line 313)");
+        }
+
+        return applyResult;
     }
 
-    /// Skinned model (flogger / whip): an instance of the whole bundle model (mesh + bones) under each vanilla mesh holder, with
-    /// FallChains on it. Expected outcome: at least one visual made (returns that check).
-    bool ApplySkinned(GameObject prefab, MeshFilter[] filters, Material material, Func<Vector3> rotation, Func<float> grip, Func<float> scale)
+    /// Skinned model (flogger / whip): an instance of the whole bundle model (mesh + bones) under each vanilla mesh
+    /// holder, with FallChains on it. Expected outcome: at least one visual made (returns that check).
+    private bool ApplySkinned(GameObject prefab, MeshFilter[] filters, Material material, Func<Vector3> rotation,
+        Func<float> grip, Func<float> scale)
     {
         int made = 0;
-        foreach (var f in filters)
+        foreach (MeshFilter f in filters)
         {
-            var old = f.GetComponent<MeshRenderer>();
-            var visual = UnityEngine.Object.Instantiate(_model, f.transform, false);
+            MeshRenderer old = f.GetComponent<MeshRenderer>();
+            GameObject visual = Object.Instantiate(_model, f.transform, false);
             visual.name = VisualName;
-            foreach (var t in visual.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = f.gameObject.layer;
-            foreach (var smr in visual.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            foreach (Transform t in visual.GetComponentsInChildren<Transform>(true))
+            {
+                t.gameObject.layer = f.gameObject.layer;
+            }
+
+            foreach (SkinnedMeshRenderer smr in visual.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 smr.sharedMaterials = new[] { material };
-                smr.updateWhenOffscreen = true;           // falls swing outside the rest bounds
-                if (old != null) { smr.shadowCastingMode = old.shadowCastingMode; smr.receiveShadows = old.receiveShadows; }
+                smr.updateWhenOffscreen = true; // falls swing outside the rest bounds
+                if (old != null)
+                {
+                    smr.shadowCastingMode = old.shadowCastingMode;
+                    smr.receiveShadows = old.receiveShadows;
+                }
             }
-            var anim = visual.GetComponent<Animator>();
-            if (anim != null) UnityEngine.Object.DestroyImmediate(anim);   // no animation: FallChains moves the bones
-            if (DecorateVisual != null) DecorateVisual(visual);   // before FallChains so it finds its driver
+
+            Animator anim = visual.GetComponent<Animator>();
+            if (anim != null)
+            {
+                Object.DestroyImmediate(anim); // no animation: FallChains moves the bones
+            }
+
+            if (DecorateVisual != null)
+            {
+                DecorateVisual(visual); // before FallChains so it finds its driver
+            }
+
             visual.AddComponent<FallChains>();
-            if (old != null) UnityEngine.Object.DestroyImmediate(old);
-            UnityEngine.Object.DestroyImmediate(f);
+            if (old != null)
+            {
+                Object.DestroyImmediate(old);
+            }
+
+            Object.DestroyImmediate(f);
             _visuals.Add(visual.transform);
             Align(visual.transform, rotation(), grip(), scale());
             made++;
         }
-        ModLog.Verbose("WeaponArt: " + prefab.name + ": " + made + " skinned visual(s) with FallChains, material " + material.name + ", shader " + material.shader.name);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose("WeaponArt: " + prefab.name + ": " + made + " skinned visual(s) with FallChains, material " +
+                           material.name + ", shader " + material.shader.name);
+        }
+
         return made > 0;
     }
 
-    /// A bare object with the family mesh + the item's material for the icon render (iconPose: the PoseForIcon pose when the family has one;
+    /// A bare object with the family mesh + the item's material for the icon render (iconPose: the PoseForIcon pose
+    /// when the
+    /// family has one;
     /// false = the rest pose, which the F6 viewer shows, D-048 Q3). Null if the item has no visual.
     public GameObject CreateIconSource(GameObject itemPrefab, string name, bool iconPose = true)
     {
-        if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource", 2d, $"WeaponArt.CreateIconSource(itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})");
-        Material mat = null;
-        foreach (var r in itemPrefab.GetComponentsInChildren<Renderer>(true))
+        if (RuleLog.IsOn())
         {
-            if (r.transform.name != VisualName && (r.transform.parent == null || r.transform.parent.name != VisualName) && !(r is SkinnedMeshRenderer)) continue;
+            ModLog.Every("WeaponArt.CreateIconSource", LogPace.Often,
+                $"WeaponArt.CreateIconSource(itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})");
+        }
+
+        Material mat = null;
+        foreach (Renderer r in itemPrefab.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r.transform.name != VisualName &&
+                (r.transform.parent == null || r.transform.parent.name != VisualName) && !(r is SkinnedMeshRenderer))
+            {
+                continue;
+            }
+
             mat = r.sharedMaterial;
             break;
         }
-        if (mat == null || Mesh == null) { if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource:196", 2d, $"WeaponArt.CreateIconSource: returns null (line 196) - inputs (itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})"); return null; }
-        var mesh = iconPose && Skinned && PoseForIcon != null ? BakedFor(name) : Mesh;
+
+        if (mat == null || Mesh == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("WeaponArt.CreateIconSource:405", LogPace.Often,
+                    $"WeaponArt.CreateIconSource: returns null (line 405) - inputs (itemPrefab={itemPrefab}, " +
+                    $"name={name}, iconPose={iconPose})");
+            }
+
+            return null;
+        }
+
+        Mesh mesh = iconPose && Skinned && PoseForIcon != null ? _baker.BakedFor(_model, PoseForIcon, name) : Mesh;
         var go = new GameObject(name + "_IconSource");
         go.AddComponent<MeshFilter>().sharedMesh = mesh != null ? mesh : Mesh;
         go.AddComponent<MeshRenderer>().sharedMaterial = mat;
-        { var createIconSource = go; if (RuleLog.IsOn()) ModLog.Every("WeaponArt.CreateIconSource:201", 2d, $"WeaponArt.CreateIconSource: returns {createIconSource} (line 201)"); return createIconSource; }
+        GameObject createIconSource = go;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponArt.CreateIconSource:420", LogPace.Often,
+                $"WeaponArt.CreateIconSource: returns {createIconSource} (line 420)");
+        }
+
+        return createIconSource;
     }
 
-    /// Re-applies the hand alignment to every visual made so far (called when a Tunable changes in KydlTools).
-    /// Expected outcome: every live visual aligned (returns that check).
+    /// Re-applies the hand alignment to every visual made so far (called when a Tunable changes in KydlTools). Expected
+    /// outcome: every live visual aligned (returns that check).
     public bool ApplyAlignment(Vector3 rotation, float grip, float scale)
     {
-        int done = 0, gone = 0;
-        foreach (var t in _visuals)
+        int done = 0;
+        int gone = 0;
+        foreach (Transform t in _visuals)
         {
-            if (t == null) { gone++; continue; }
+            if (t == null)
+            {
+                gone++;
+                continue;
+            }
+
             Align(t, rotation, grip, scale);
             done++;
         }
+
         _visuals.RemoveAll(t => t == null);
-        ModLog.Verbose("WeaponArt: " + Family + " alignment rot " + rotation + " grip " + grip.ToString("0.###") + " scale " + scale.ToString("0.###") + " -> " + done + " visual(s), " + gone + " destroyed one(s) dropped");
-        return _visuals.Count == done;
+        ModLog.Verbose("WeaponArt: " + Family + " alignment rot " + rotation + " grip " + grip.ToString("0.###", CultureInfo.InvariantCulture) +
+                       " scale " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " -> " + done + " visual(s), " + gone +
+                       " destroyed one(s) dropped");
+        bool applyAlignment = _visuals.Count == done;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"WeaponArt.ApplyAlignment: returns {applyAlignment} (line 445)");
+        }
+
+        return applyAlignment;
     }
 
-    static void Align(Transform t, Vector3 rotation, float grip, float scale)
+    private static void Align(Transform t, Vector3 rotation, float grip, float scale)
     {
-        if (RuleLog.IsOn()) ModLog.Every("WeaponArt.Align", 2d, $"WeaponArt.Align(t={t}, rotation={rotation}, grip={grip}, scale={scale})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponArt.Align", LogPace.Often,
+                $"WeaponArt.Align(t={t}, rotation={rotation}, grip={grip}, scale={scale})");
+        }
+
         var q = Quaternion.Euler(rotation);
         t.localRotation = q;
         t.localScale = Vector3.one * scale;
@@ -241,10 +403,26 @@ internal sealed class WeaponArt
     }
 
     /// Assigns a map and switches its shader keyword (Standard-style shaders only sample a map when its keyword is on).
-    static void SetTexture(Material m, string property, Texture2D tex, string keyword)
+    private static void SetTexture(Material m, string property, Texture2D tex, string keyword)
     {
-        if (!m.HasProperty(property)) { ModLog.Verbose("WeaponArt: shader '" + m.shader.name + "' has no " + property + " slot"); return; }
+        if (!m.HasProperty(property))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose("WeaponArt: shader '" + m.shader.name + "' has no " + property + " slot");
+            }
+
+            return;
+        }
+
         m.SetTexture(property, tex);
-        if (tex != null) m.EnableKeyword(keyword); else m.DisableKeyword(keyword);
+        if (tex != null)
+        {
+            m.EnableKeyword(keyword);
+        }
+        else
+        {
+            m.DisableKeyword(keyword);
+        }
     }
 }

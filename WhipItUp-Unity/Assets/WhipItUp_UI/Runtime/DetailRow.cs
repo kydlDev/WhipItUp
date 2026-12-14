@@ -1,16 +1,17 @@
+// DetailRow.cs - One line of the Details tab
+
 namespace WhipItUp.Ui;
 
 /// <summary>
-/// One line of the Details tab: a label and its value at quality 1; MaxValue is the value at the weapon's max quality and is empty when the
-/// value does not change with quality (D-048 Q4). Plain data, no Unity / Valheim types.
+///     One line of the Details tab: a label and its value at quality 1; MaxValue is the value at the weapon's max
+///     quality and is empty when the value does not change with quality (D-048 Q4). Plain data, no Unity / Valheim
+///     types.
 /// </summary>
 internal sealed class DetailRow
 {
     internal readonly string Label;
-    internal readonly string Value;
     internal readonly string MaxValue;
-
-    internal bool HasMax { get { return MaxValue.Length > 0; } }
+    internal readonly string Value;
 
     internal DetailRow(string label, string value, string maxValue = "")
     {
@@ -19,5 +20,10 @@ internal sealed class DetailRow
         MaxValue = maxValue ?? "";
     }
 
-    public override string ToString() { return Label + " = " + Value + (HasMax ? " -> " + MaxValue : ""); }
+    internal bool HasMax => MaxValue.Length > 0;
+
+    public override string ToString()
+    {
+        return Label + " = " + Value + (HasMax ? " -> " + MaxValue : "");
+    }
 }

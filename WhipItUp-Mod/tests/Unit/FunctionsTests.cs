@@ -1,4 +1,4 @@
-using WhipItUp;
+// FunctionsTests.cs - Which functionalities are on (PROJECT_RULES 11)
 
 namespace WhipItUp.Tests.Unit;
 

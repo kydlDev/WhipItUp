@@ -53,6 +53,10 @@ The F6 menu shows the exact numbers of every weapon at every quality level.
 
 Edits to the file are picked up while the game runs.
 
+## Translation
+
+WhipItUp writes `config/WhipItUp/translation/English.json` the first time the game starts (KydlCore 1.2.4). To play it in your language, copy that file to `German.json`, `French.json` or the name of your language, and translate the right-hand side of each line. A line you leave out stays English. KydlCore's page has the list of language names.
+
 ## Multiplayer
 Every player (and the server) needs WhipItUp and KydlCore, and the versions must match exactly (the mod checks this on connect). Weapons and the Whips skill are shared world state, so a player without the mod cannot join.
 

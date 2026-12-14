@@ -1,11 +1,12 @@
 // Editor-only. Keeps the mod project's Assets folder in sync with the AssetBundles built in Unity.
 //
-//  * Every bundle goes to THREE places (user, 2026-10-21): ../WhipItUp-Mod/Assets (embedded into the DLL on the next mod
-//    build), ../WhipItUp-Mod/build (the real, current files) and the Gale TEST profile's BepInEx/plugins/WhipItUp/
-//    (the mod's own folder; skipped when that profile does not exist on this PC).
+//  * Every bundle goes to THREE places (user, 2026-10-21): ../WhipItUp-Mod/Assets (embedded into the DLL on the next
+//  mod
+//    build), ../WhipItUp-Mod/build (the real, current files) and the Gale TEST profile's BepInEx/plugins/WhipItUp/ (the
+//    mod's own folder; skipped when that profile does not exist on this PC).
 //  * Watches <UnityProject>/AssetBundles. Whenever bundles appear/change there (from ANY builder:
-//    this script's menu item, AssetBundle Browser, a custom build script...) they are copied to
-//    ../WhipItUp-Mod/Assets after a short debounce.
+//    this script's menu item, AssetBundle Browser, a custom build script...) they are copied to ../WhipItUp-Mod/Assets
+//    after a short debounce.
 //  * Menu "Valheim/Build AssetBundles (and copy to Mod)" builds every bundle assigned in the
 //    Inspector and copies the result.
 //  * Menu "Valheim/Copy AssetBundles to Mod" copies without building.
@@ -30,12 +31,14 @@ namespace WhipItUp.EditorTools
         private const string ModAssetsRelativePath = "../WhipItUp-Mod/Assets";
         private const string ModBuildRelativePath = "../WhipItUp-Mod/build";
 
-        // Gale test profile, the mod's own plugin folder (same place the mod build deploys the DLL to: Claude/shared/Kydl.Mod.targets).
-        private static readonly string GalePluginsPath = System.Environment.ExpandEnvironmentVariables(@"%APPDATA%\com.kesomannen.gale\valheim\profiles\test\BepInEx\plugins");
+        // Gale test profile, the mod's own plugin folder (same place the mod build deploys the DLL to:
+        // Claude/shared/Kydl.Mod.targets).
+        private static readonly string GalePluginsPath = System.Environment.ExpandEnvironmentVariables(@"%APPDATA%\co" +
+            @"m.kesomannen.gale\valheim\profiles\test\BepInEx\plugins");
         private const string GaleModFolder = "WhipItUp";
 
-        // Options for the menu/batch build below. Match whatever your existing builder uses
-        // (e.g. BuildAssetBundleOptions.UncompressedAssetBundle) so both produce the same bundle.
+        // Options for the menu/batch build below. Match whatever your existing builder uses (e.g.
+        // BuildAssetBundleOptions.UncompressedAssetBundle) so both produce the same bundle.
         private const BuildAssetBundleOptions BundleBuildOptions = BuildAssetBundleOptions.None;
 
         // The per-bundle .manifest files are only useful for debugging; the mod does not need them.
@@ -86,7 +89,8 @@ namespace WhipItUp.EditorTools
 
             if (manifest == null)
             {
-                Debug.LogError("[ModBundleExporter] AssetBundle build failed - see the Console above. Nothing was copied.");
+                Debug.LogError("[ModBundleExporter] AssetBundle build failed - see the Console above. Nothing was " +
+                    "copied.");
                 if (Application.isBatchMode)
                 {
                     EditorApplication.Exit(1);
@@ -184,7 +188,8 @@ namespace WhipItUp.EditorTools
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[ModBundleExporter] Could not watch {BundleOutputFolderName}: {ex.Message}. Use the Valheim menu instead.");
+                Debug.LogWarning($"[ModBundleExporter] Could not watch {BundleOutputFolderName}: {ex.Message}. Use " +
+                    $"the Valheim menu instead.");
             }
         }
 

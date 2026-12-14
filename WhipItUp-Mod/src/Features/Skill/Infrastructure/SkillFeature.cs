@@ -1,23 +1,59 @@
+// SkillFeature.cs - The Whips skill, shared by the flogger and the whip
+
 using KydlCore.Common;
 using KydlCore.Core;
+using WhipItUp.Core;
 using WhipItUp.Weapons;
 
 namespace WhipItUp.Features.Skill.Infrastructure;
 
-/// <summary>The Whips skill, shared by the flogger and the whip. Gate: ModSettings.SkillOn (flogger or whip on). Registered once, before the game creates the player's Skills.</summary>
+/// <summary>
+///     The Whips skill, shared by the flogger and the whip. Gate: ModSettings.SkillOn (flogger or whip on). Registered
+///     once, before the game creates the player's Skills.
+/// </summary>
 internal sealed class SkillFeature : IFeature
 {
     internal const string FeatureId = "skill";
-    static bool _registered;
+    private static bool _registered;
     internal static bool Running { get; private set; }
-    public string Id { get { return FeatureId; } }
-    public bool IsEnabled() { return ModSettings.SkillOn; }
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        bool isEnabled = ModSettings.SkillOn;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"SkillFeature.IsEnabled: returns {isEnabled} (line 22)");
+        }
+
+        return isEnabled;
+    }
+
     public bool Start()
     {
-        if (!_registered) { WhipSkill.Register(); _registered = true; }
+        if (!_registered)
+        {
+            WhipSkill.Register();
+            _registered = true;
+        }
+
         Running = true;
-        ModLog.Verbose($"SkillFeature: started (running {Running})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"SkillFeature: started (running {Running})");
+        }
+
         return Running;
     }
-    public bool Stop() { Running = false; ModLog.Verbose($"SkillFeature: stopped (running {Running}; the skill stays until the next game start)"); return !Running; }
+
+    public bool Stop()
+    {
+        Running = false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"SkillFeature: stopped (running {Running}; the skill stays until the next game start)");
+        }
+
+        return !Running;
+    }
 }

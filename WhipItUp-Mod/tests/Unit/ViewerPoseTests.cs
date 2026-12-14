@@ -1,10 +1,14 @@
+// ViewerPoseTests.cs - The Viewer tab's weapon pose
+
 using System.Collections.Generic;
-using NUnit.Framework;
 using WhipItUp.Ui;
 
 namespace WhipItUp.Tests.Unit;
 
-/// <summary>The Viewer tab's weapon pose: the whip coiled by default with a Straight / Coiled switch, no switch for the other families (T-015 S6b, D-057).</summary>
+/// <summary>
+///     The Viewer tab's weapon pose: the whip coiled by default with a Straight / Coiled switch, no switch for the
+///     other families (T-015 S6b, D-057).
+/// </summary>
 [TestFixture]
 public class ViewerPoseTests
 {
@@ -41,7 +45,8 @@ public class ViewerPoseTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(pose.ShowsCoiled("Whip"), Is.True);
-            Assert.That(pose.ShowsCoiled("Flogger"), Is.False, "the flogger keeps its rest pose although the switch is on 'coiled'");
+            Assert.That(pose.ShowsCoiled("Flogger"), Is.False,
+                "the flogger keeps its rest pose although the switch is on 'coiled'");
             Assert.That(pose.ShowsCoiled("Paddle"), Is.False);
             Assert.That(pose.ShowsCoiled(null), Is.False);
         }
@@ -70,7 +75,7 @@ public class ViewerPoseTests
     public void The_chosen_pose_stays_for_the_whip_when_other_families_are_looked_at()
     {
         var pose = new ViewerPose();
-        pose.Toggle();                                   // whip set to straight
+        pose.Toggle(); // whip set to straight
         using (Assert.EnterMultipleScope())
         {
             Assert.That(pose.ShowsCoiled("Paddle"), Is.False);

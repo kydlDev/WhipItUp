@@ -1,16 +1,20 @@
-using System;
+// WhipLashFramesParseTests.cs - The keyed lash text parser, pinned down line by line
+
 using System.Collections.Generic;
 using WhipItUp.Weapons;
 
 namespace WhipItUp.Tests.Unit;
 
-/// <summary>The keyed lash text parser, pinned down line by line: which lines are skipped, what is logged (exact text and line numbers), and that a null log stays silent.</summary>
+/// <summary>
+///     The keyed lash text parser, pinned down line by line: which lines are skipped, what is logged (exact text and
+///     line numbers), and that a null log stays silent.
+/// </summary>
 [TestFixture]
 public class WhipLashFramesParseTests
 {
-    const string Row = "0 0 0 0 0 0\n";
+    private const string Row = "0 0 0 0 0 0\n";
 
-    static List<string> Run(string text, out WhipLashFrames f)
+    private static List<string> Run(string text, out WhipLashFrames f)
     {
         var log = new List<string>();
         f = WhipLashFrames.Parse(text, log.Add);
@@ -22,7 +26,7 @@ public class WhipLashFramesParseTests
     public void Parse_NoText_LogsOnce_AndReadsNothing(string text)
     {
         WhipLashFrames f;
-        var log = Run(text, out f);
+        List<string> log = Run(text, out f);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(f.Count, Is.EqualTo(0));
@@ -34,7 +38,8 @@ public class WhipLashFramesParseTests
     public void Parse_BadClipHeaders_AreSkipped_WithTheirLineNumber()
     {
         WhipLashFrames f;
-        var log = Run("# c\n\nclip A 0 2\nclip B 2 1\nclip C x 2\nclip D 2 y\nclip E 2 2 9\nclip F 1 2\n" + Row, out f);
+        List<string> log =
+            Run("# c\n\nclip A 0 2\nclip B 2 1\nclip C x 2\nclip D 2 y\nclip E 2 2 9\nclip F 1 2\n" + Row, out f);
         const string tail = " is not 'clip <name> <frames> <nodes>': ";
         using (Assert.EnterMultipleScope())
         {
@@ -48,7 +53,7 @@ public class WhipLashFramesParseTests
                 "WhipLashFrames: line 6" + tail + "clip D 2 y",
                 "WhipLashFrames: line 7" + tail + "clip E 2 2 9",
                 "WhipLashFrames: clip F: 1 frames x 2 nodes, crack frame -1",
-                "WhipLashFrames: 1 clip(s) read, 5 line(s) skipped",
+                "WhipLashFrames: 1 clip(s) read, 5 line(s) skipped"
             }));
         }
     }
@@ -57,7 +62,7 @@ public class WhipLashFramesParseTests
     public void Parse_CrackLines_AcceptZeroAndTheLastFrame_RejectEverythingElse()
     {
         WhipLashFrames f;
-        var log = Run("clip A 3 2\ncrack 0\ncrack 3\ncrack -1\ncrack x\ncrack 2\n" + Row + Row + Row, out f);
+        List<string> log = Run("clip A 3 2\ncrack 0\ncrack 3\ncrack -1\ncrack x\ncrack 2\n" + Row + Row + Row, out f);
         const string tail = " of A is not 'crack <frame 0..2>': ";
         using (Assert.EnterMultipleScope())
         {
@@ -68,7 +73,7 @@ public class WhipLashFramesParseTests
                 "WhipLashFrames: line 4" + tail + "crack -1",
                 "WhipLashFrames: line 5" + tail + "crack x",
                 "WhipLashFrames: clip A: 3 frames x 2 nodes, crack frame 2",
-                "WhipLashFrames: 1 clip(s) read, 3 line(s) skipped",
+                "WhipLashFrames: 1 clip(s) read, 3 line(s) skipped"
             }));
         }
     }
@@ -85,7 +90,7 @@ public class WhipLashFramesParseTests
     public void Parse_CrackBeforeAnyClip_IsAStrayLine()
     {
         WhipLashFrames f;
-        var log = Run("crack 1\nclip A 1 2\n" + Row, out f);
+        List<string> log = Run("crack 1\nclip A 1 2\n" + Row, out f);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(f.Get("A").Crack, Is.EqualTo(-1));
@@ -97,8 +102,11 @@ public class WhipLashFramesParseTests
     public void Parse_BadDataLines_AreSkipped_CommentsAndBlanksAreIgnored()
     {
         WhipLashFrames f;
-        var log = Run("0 0 0 0 0 0\nclip A 2 2\n0 0 0\n0 0 0 0 0 z\n# note\n\n1 2 3 4 5 6\n7 8 9 10 11 12\n", out f);
-        float x, y, z;
+        List<string> log = Run("0 0 0 0 0 0\nclip A 2 2\n0 0 0\n0 0 0 0 0 z\n# note\n\n1 2 3 4 5 6\n7 8 9 10 11 12\n",
+            out f);
+        float x;
+        float y;
+        float z;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(log, Is.EqualTo(new[]
@@ -106,7 +114,7 @@ public class WhipLashFramesParseTests
                 "WhipLashFrames: line 3 of A has 3 values, expected 6",
                 "WhipLashFrames: line 4 of A has a value that is not a number",
                 "WhipLashFrames: clip A: 2 frames x 2 nodes, crack frame -1",
-                "WhipLashFrames: 1 clip(s) read, 3 line(s) skipped",
+                "WhipLashFrames: 1 clip(s) read, 3 line(s) skipped"
             }));
             Assert.That(f.Sample("A", 0f, 1, out x, out y, out z), Is.True);
             Assert.That(new[] { x, y, z }, Is.EqualTo(new[] { 4f, 5f, 6f }));
@@ -119,7 +127,7 @@ public class WhipLashFramesParseTests
     public void Parse_ClipWithTooFewFrames_IsDropped_WithTheCounts()
     {
         WhipLashFrames f;
-        var log = Run("clip A 3 2\n" + Row, out f);
+        List<string> log = Run("clip A 3 2\n" + Row, out f);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(f.Count, Is.EqualTo(0));
@@ -127,7 +135,7 @@ public class WhipLashFramesParseTests
             Assert.That(log, Is.EqualTo(new[]
             {
                 "WhipLashFrames: clip A has 1 frame line(s), expected 3 - dropped",
-                "WhipLashFrames: 0 clip(s) read, 0 line(s) skipped",
+                "WhipLashFrames: 0 clip(s) read, 0 line(s) skipped"
             }));
         }
     }

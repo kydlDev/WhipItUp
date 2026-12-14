@@ -1,14 +1,17 @@
+// UiText.cs - Player-facing text of the mod, English only (user rule
+
 using System.Collections.Generic;
 
 namespace WhipItUp.Ui;
 
 /// <summary>
-/// Player-facing text of the mod, English only (user rule: no other languages). Shared by the game (registered in Plugin.Awake through KydlCore.Common.Loc)
-/// and the Unity preview (English). Every key starts with "whipitup_" so it never clashes with another mod.
+///     Player-facing text of the mod, English only (user rule: no other languages). Shared by the game (registered in
+///     Plugin.Awake through KydlCore.Common.Loc) and the Unity preview (English). Every key starts with "whipitup_" so
+///     it never clashes with another mod.
 /// </summary>
 internal static class UiText
 {
-    internal static readonly Dictionary<string, string> En = new Dictionary<string, string>
+    internal static readonly Dictionary<string, string> En = new()
     {
         { "whipitup_menu_title", "WhipItUp" },
         { "whipitup_menu_footer", "Esc to close" },
@@ -72,6 +75,8 @@ internal static class UiText
         { "whipitup_recipe_missing", "No recipe found" },
         { "whipitup_attack2_backhand", "Back-handed swing" },
         { "whipitup_attack2_grab", "Lash grab: pulls the target toward you" },
+        { "whipitup_status_bleeding", "Bleeding" },
+        { "whipitup_status_bleeding_tooltip", "Bleeding: {0} damage per second for {1} seconds." }
     };
 
 

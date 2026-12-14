@@ -1,15 +1,17 @@
+// WeaponNames.cs - Item names (English only, PROJECT_RULES 15), keys "whipitup_&lt;family&gt;_v&lt;rank&gt;"
+
 using System.Collections.Generic;
 using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
 /// <summary>
-/// Item names (English only, PROJECT_RULES 15), keys "whipitup_&lt;family&gt;_v&lt;rank&gt;". Paddle + Flogger names approved by the user
-/// (2026-10-22, T-012); Whip names chosen by the user (2026-10-22).
+///     Item names (English only, PROJECT_RULES 15), keys "whipitup_&lt;family&gt;_v&lt;rank&gt;". Paddle + Flogger
+///     names approved by the user (2026-10-22, T-012); Whip names chosen by the user (2026-10-22).
 /// </summary>
 internal static class WeaponNames
 {
-    public static readonly Dictionary<string, string> En = new Dictionary<string, string>
+    public static readonly Dictionary<string, string> En = new()
     {
         { "whipitup_paddle_v1", "Boar'd Game" },
         { "whipitup_paddle_v2", "Deerly Beloved" },
@@ -31,16 +33,25 @@ internal static class WeaponNames
         { "whipitup_whip_v4", "Moder of Discipline" },
         { "whipitup_whip_v5", "Barley Legal" },
         { "whipitup_whip_v6", "Charred and Dangerous" },
-        { "whipitup_whip_v7", "Jötun Tamer" },
+        { "whipitup_whip_v7", "Jötun Tamer" }
     };
 
-    /// Item descriptions written by the user (2026-10-22, D-045), keys "whipitup_&lt;family&gt;_v&lt;rank&gt;_desc". Straight apostrophes only: the
-    /// game's fonts are not known to draw the curly one.
-    public static readonly Dictionary<string, string> Desc = new Dictionary<string, string>
+    /// Item descriptions written by the user (2026-10-22, D-045), keys "whipitup_&lt;family&gt;_v&lt;rank&gt;_desc".
+    /// Straight apostrophes only: the game's fonts are not known to draw the curly one.
+    public static readonly Dictionary<string, string> Desc = new()
     {
-        { "whipitup_paddle_v1_desc", "A beginner's favourite. Easy to handle, difficult to explain to the village healer." },
-        { "whipitup_paddle_v2_desc", "A heartfelt tribute to the deer. Its hide lives on, and someone's backside will remember it" },
-        { "whipitup_paddle_v3_desc", "Some Vikings are born to raid. Others are Bjorn to make you regret talking back." },
+        {
+            "whipitup_paddle_v1_desc",
+            "A beginner's favourite. Easy to handle, difficult to explain to the village healer."
+        },
+        {
+            "whipitup_paddle_v2_desc",
+            "A heartfelt tribute to the deer. Its hide lives on, and someone's backside will remember it"
+        },
+        {
+            "whipitup_paddle_v3_desc",
+            "Some Vikings are born to raid. Others are Bjorn to make you regret talking back."
+        },
         { "whipitup_paddle_v4_desc", "Keeps the pack in line, one loud clap at a time." },
         { "whipitup_paddle_v5_desc", "When life gives you lox, make the Plains regret it." },
         { "whipitup_paddle_v6_desc", "Manners maketh the Viking. Repeated requests maketh the mark." },
@@ -57,22 +68,63 @@ internal static class WeaponNames
         { "whipitup_whip_v3_desc", "For making an impression that even the bears will remember." },
         { "whipitup_whip_v4_desc", "The mother of all discipline, with dragon-grade patience." },
         { "whipitup_whip_v5_desc", "Drink responsibly. Swing irresponsibly." },
-        { "whipitup_whip_v6_desc", "Warning: prolonged exposure may cause singed eyebrows, colourful language, and sudden respect." },
-        { "whipitup_whip_v7_desc", "Size doesn't matter. Technique does." },
+        {
+            "whipitup_whip_v6_desc",
+            "Warning: prolonged exposure may cause singed eyebrows, colourful language, and sudden respect."
+        },
+        { "whipitup_whip_v7_desc", "Size doesn't matter. Technique does." }
     };
 
-    public static string Key(string family, int rank) { return "whipitup_" + family.ToLowerInvariant() + "_v" + rank; }
+    public static string Key(string family, int rank)
+    {
+        string keyResult = "whipitup_" + family.ToLowerInvariant() + "_v" + rank;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("WeaponNames.Key:79", LogPace.Often, $"WeaponNames.Key: returns {keyResult} (line 79)");
+        }
+
+        return keyResult;
+    }
 
     /// The localization key of a rank's description.
-    public static string DescKey(string family, int rank) { return Key(family, rank) + "_desc"; }
+    public static string DescKey(string family, int rank)
+    {
+        string descKey = Key(family, rank) + "_desc";
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("WeaponNames.DescKey:86", LogPace.Often, $"WeaponNames.DescKey: returns {descKey} (line 86)");
+        }
 
-    /// The UI text table + the item names + the item descriptions, for Loc.Register. Expected outcome: every name and description key is in the result.
+        return descKey;
+    }
+
+    /// The UI text table + the item names + the item descriptions, for Loc.Register. Expected outcome: every name and
+    /// description key is in the result.
     public static Dictionary<string, string> MergeInto(Dictionary<string, string> ui)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponNames.MergeInto(ui={ui})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WeaponNames.MergeInto(ui={ui})");
+        }
+
         var all = new Dictionary<string, string>(ui ?? new Dictionary<string, string>());
-        foreach (var kv in En) all[kv.Key] = kv.Value;
-        foreach (var kv in Desc) all[kv.Key] = kv.Value;
-        { var mergeInto = all; if (RuleLog.IsOn()) RuleLog.Verbose($"WeaponNames.MergeInto: returns {mergeInto} (line 76)"); return mergeInto; }
+        foreach (KeyValuePair<string, string> kv in En)
+        {
+            all[kv.Key] = kv.Value;
+        }
+
+        foreach (KeyValuePair<string, string> kv in Desc)
+        {
+            all[kv.Key] = kv.Value;
+        }
+
+        Dictionary<string, string> mergeInto = all;
+        Dictionary<string, string> mergeIntoResult = mergeInto;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WeaponNames.MergeInto: returns {mergeIntoResult} (line 116)");
+        }
+
+        return mergeIntoResult;
     }
 }

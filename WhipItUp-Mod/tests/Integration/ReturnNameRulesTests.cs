@@ -1,9 +1,10 @@
+// ReturnNameRulesTests.cs - A variable that holds a returned value is named after what it holds (user 2026-12-11
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using NUnit.Framework;
 
 namespace WhipItUp.Tests.Integration;
 
@@ -30,7 +31,7 @@ public class ReturnNameRulesTests
         }
 
         return dir ?? throw new DirectoryNotFoundException("no folder with src and tests above " +
-                                                          AppDomain.CurrentDomain.BaseDirectory);
+                                                           AppDomain.CurrentDomain.BaseDirectory);
     }
 
     private static bool HasSrcAndTests(string dir)
@@ -45,7 +46,7 @@ public class ReturnNameRulesTests
             .Where(Directory.Exists)
             .SelectMany(d => Directory.GetFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !Regex.IsMatch(f.Replace('\\', '/'), "/(bin|obj|_quality|\\.nuget|TestResults)/"))
-            .Where(f => !f.EndsWith("ReturnNameRulesTests.cs"));
+            .Where(f => !f.EndsWith("ReturnNameRulesTests.cs", StringComparison.Ordinal));
     }
 
     private static string CodeOnly(string text)

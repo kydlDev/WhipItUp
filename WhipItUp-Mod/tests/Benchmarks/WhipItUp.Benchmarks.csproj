@@ -11,8 +11,10 @@
   <ItemGroup>
     <!-- KydlCore.Core (shared pure contracts) -->
     <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\**\*.cs" Link="Kydl\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Ui\ShownText.cs" Link="Kydl\Ui\ShownText.cs" />
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\Domain\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\Core\RuleLog.cs" />
+    <Compile Include="..\..\src\Core\LogPace.cs" Link="Mod\Core\LogPace.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- the shipped lash data, so Parse / Sample are measured on the real file -->

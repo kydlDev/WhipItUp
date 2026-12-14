@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.4
+
+### Changed
+- Needs KydlCore 1.2.4 or newer. KydlCore 1.2.4 writes `config/WhipItUp/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side. A line you leave out stays English.
+- The name and the tooltip of the Bleeding effect are in the translation table now (they were fixed English text).
+
 ## 2.0.3
 
 ### Changed

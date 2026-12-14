@@ -1,14 +1,18 @@
+// WhipLashFramesTests.cs - The keyed whip lash data of the custom whip clips (T-013)
+
 using System.Collections.Generic;
 using System.IO;
 using WhipItUp.Weapons;
 
 namespace WhipItUp.Tests.Unit;
 
-/// <summary>The keyed whip lash data of the custom whip clips (T-013): parsing, sampling, and the real embedded file.</summary>
+/// <summary>
+///     The keyed whip lash data of the custom whip clips (T-013): parsing, sampling, and the real embedded file.
+/// </summary>
 [TestFixture]
 public class WhipLashFramesTests
 {
-    const string Small = "# comment\nclip A 2 2\n0 0 0 1 0 0\n0 0 0 3 0 0\nclip B 1 2\n0 0 0 0 1 0\n";
+    private const string Small = "# comment\nclip A 2 2\n0 0 0 1 0 0\n0 0 0 3 0 0\nclip B 1 2\n0 0 0 0 1 0\n";
 
     [Test]
     public void Parse_ReadsClipsFramesAndNodes()
@@ -34,13 +38,14 @@ public class WhipLashFramesTests
             Assert.That(f.Sample("A", 0.5f, 1, out x, out _, out _), Is.True);
             Assert.That(x, Is.EqualTo(2f).Within(1e-5));
         }
+
         f.Sample("A", 7f, 1, out x, out _, out _);
         Assert.That(x, Is.EqualTo(3f).Within(1e-5));
         f.Sample("A", -1f, 1, out x, out _, out _);
         Assert.That(x, Is.EqualTo(1f).Within(1e-5));
     }
 
-    const string Three = "clip C 3 2\n0 0 0 1 2 3\n0 0 0 5 6 7\n0 0 0 9 10 11\n";
+    private const string Three = "clip C 3 2\n0 0 0 1 2 3\n0 0 0 5 6 7\n0 0 0 9 10 11\n";
 
     [TestCase(0f, 1f, 2f, 3f)]
     [TestCase(0.25f, 3f, 4f, 5f)]
@@ -50,7 +55,9 @@ public class WhipLashFramesTests
     public void Sample_AllThreeAxes_InterpolateOverSeveralFrames(float t, float ex, float ey, float ez)
     {
         var f = WhipLashFrames.Parse(Three, null);
-        float x, y, z;
+        float x;
+        float y;
+        float z;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(f.Sample("C", t, 1, out x, out y, out z), Is.True);
@@ -128,7 +135,8 @@ public class WhipLashFramesTests
     [Test]
     public void Parse_ReadsTheCrackFrame_AndItsNormalizedTime()
     {
-        var f = WhipLashFrames.Parse("clip A 3 2\ncrack 2\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 0 0 0 0 0\nclip B 2 2\n0 0 0 0 0 0\n0 0 0 0 0 0\n", null);
+        var f = WhipLashFrames.Parse(
+            "clip A 3 2\ncrack 2\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 0 0 0 0 0\nclip B 2 2\n0 0 0 0 0 0\n0 0 0 0 0 0\n", null);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(f.Get("A").Crack, Is.EqualTo(2));
@@ -141,12 +149,14 @@ public class WhipLashFramesTests
     [Test]
     public void EmbeddedFile_HasTheFourWhipClips_With39Nodes()
     {
-        var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "src", "Features", "Whip", "Infrastructure", "whip_lash_frames.txt");
+        string path = Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "src",
+            "Features", "Whip", "Infrastructure", "whip_lash_frames.txt");
         Assert.That(File.Exists(path), Is.True, "missing " + path);
         var f = WhipLashFrames.Parse(File.ReadAllText(path), null);
-        foreach (var (name, frames) in new[] { ("W1_SideFlick", 34), ("W2_Backhand", 25), ("W3_Overhand", 25), ("G_LashGrab", 34) })
+        foreach ((string name, int frames) in new[]
+                     { ("W1_SideFlick", 34), ("W2_Backhand", 25), ("W3_Overhand", 25), ("G_LashGrab", 34) })
         {
-            var c = f.Get(name);
+            WhipLashFrames.Clip c = f.Get(name);
             Assert.That(c, Is.Not.Null, name);
             using (Assert.EnterMultipleScope())
             {

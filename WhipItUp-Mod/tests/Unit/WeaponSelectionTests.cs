@@ -1,17 +1,27 @@
+// WeaponSelectionTests.cs - The weapon the menu shows (T-015)
+
 using System.Collections.Generic;
 using WhipItUp.Ui;
 
 namespace WhipItUp.Tests.Unit;
 
-/// <summary>The weapon the menu shows (T-015): one shared selection for both tabs; Changed fires once per real change.</summary>
+/// <summary>
+///     The weapon the menu shows (T-015): one shared selection for both tabs; Changed fires once per real change.
+/// </summary>
 [TestFixture]
 public class WeaponSelectionTests
 {
-    static List<WeaponInfo> Full()
+    private static List<WeaponInfo> Full()
     {
         var list = new List<WeaponInfo>();
-        foreach (var family in WeaponSelection.Families)
-            for (int rank = 1; rank <= 7; rank++) list.Add(new WeaponInfo(family, rank, family + " " + rank, "desc"));
+        foreach (string family in WeaponSelection.Families)
+        {
+            for (int rank = 1; rank <= 7; rank++)
+            {
+                list.Add(new WeaponInfo(family, rank, family + " " + rank, "desc"));
+            }
+        }
+
         return list;
     }
 
@@ -87,7 +97,7 @@ public class WeaponSelectionTests
     [Test]
     public void SetFamily_WhenTheFamilyLacksThatRank_TakesItsWeakest()
     {
-        var list = Full();
+        List<WeaponInfo> list = Full();
         list.RemoveAll(w => w.Family == "Whip" && w.Rank > 2);
         var s = new WeaponSelection(list);
         s.SetRank(6);
@@ -114,16 +124,16 @@ public class WeaponSelectionTests
     [Test]
     public void InFamily_ListsWeakestFirst()
     {
-        var list = Full();
+        List<WeaponInfo> list = Full();
         list.Reverse();
-        var ranks = new WeaponSelection(list).InFamily("Flogger").ConvertAll(w => w.Rank);
+        List<int> ranks = new WeaponSelection(list).InFamily("Flogger").ConvertAll(w => w.Rank);
         Assert.That(ranks, Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7 }));
     }
 
     [Test]
     public void AnEmptyOrNullList_HasNoCurrentWeapon_AndDoesNotThrow()
     {
-        foreach (var s in new[] { new WeaponSelection(null), new WeaponSelection(new List<WeaponInfo>()) })
+        foreach (WeaponSelection s in new[] { new WeaponSelection(null), new WeaponSelection(new List<WeaponInfo>()) })
         {
             using (Assert.EnterMultipleScope())
             {

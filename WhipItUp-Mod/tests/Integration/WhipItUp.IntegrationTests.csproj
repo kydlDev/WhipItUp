@@ -18,5 +18,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\RuleLog.cs" Condition="'$(KydlQuality)' != 'true'" />
+    <Compile Include="..\..\src\Core\LogPace.cs" Link="Mod\LogPace.cs" Condition="'$(KydlQuality)' != 'true'" />
   </ItemGroup>
 </Project>

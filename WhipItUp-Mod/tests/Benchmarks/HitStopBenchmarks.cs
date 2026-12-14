@@ -3,11 +3,16 @@ using WhipItUp.Weapons;
 
 namespace WhipItUp.Benchmarks;
 
-/// <summary>The hit stop duration is computed for every whip hit (comparison axis: the three branches of the clamp).</summary>
+/// <summary>
+///     The hit stop duration is computed for every whip hit (comparison axis: the three branches of the clamp).
+/// </summary>
 [MemoryDiagnoser]
 public class HitStopBenchmarks
 {
-    float _vanilla, _below, _inside, _above;
+    private float _vanilla;
+    private float _below;
+    private float _inside;
+    private float _above;
 
     [GlobalSetup]
     public void Setup()
@@ -19,11 +24,20 @@ public class HitStopBenchmarks
     }
 
     [Benchmark(Baseline = true)]
-    public float SettingInside() => HitStopMath.Duration(_vanilla, _inside);
+    public float SettingInside()
+    {
+        return HitStopMath.Duration(_vanilla, _inside);
+    }
 
     [Benchmark]
-    public float SettingBelowZero() => HitStopMath.Duration(_vanilla, _below);
+    public float SettingBelowZero()
+    {
+        return HitStopMath.Duration(_vanilla, _below);
+    }
 
     [Benchmark]
-    public float SettingAboveVanilla() => HitStopMath.Duration(_vanilla, _above);
+    public float SettingAboveVanilla()
+    {
+        return HitStopMath.Duration(_vanilla, _above);
+    }
 }
