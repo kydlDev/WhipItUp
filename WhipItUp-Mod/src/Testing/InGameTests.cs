@@ -275,37 +275,9 @@ internal static class InGameTests
         var bad = new List<string>();
         foreach (Recipe r in ObjectDB.instance.m_recipes)
         {
-            if (r == null || r.m_item == null || !Expected().Contains(r.m_item.name))
-            {
-                continue;
-            }
-
-            int rank;
-            if (!int.TryParse(r.m_item.name.Substring(r.m_item.name.LastIndexOf('V') + 1), out rank))
-            {
-                continue;
-            }
-
-            string[]
-                metals = Weapons.Ladder.MetalIds[
-                    Weapons.Ladder.Index(rank)]; // the rank's OWN metal (V2 also uses 2 Bronze as a normal ingredient)
-            foreach (Piece.Requirement req in r.m_resources)
-            {
-                if (req == null || req.m_resItem == null || !metals.Contains(req.m_resItem.name))
-                {
-                    continue;
-                }
-
-                checkedN++;
-                string got = req.GetAmount(1) + "/" + req.GetAmount(2) + "/" + req.GetAmount(3) + "/" +
-                             req.GetAmount(4);
-                string want = Weapons.Ladder.MetalBaseAmount + "/" + Weapons.Ladder.MetalAmountPerLevel + "/" +
-                              Weapons.Ladder.MetalAmountPerLevel + "/" + Weapons.Ladder.MetalAmountPerLevel;
-                if (got != want)
-                {
-                    bad.Add(r.m_item.name + " " + req.m_resItem.name + " " + got);
-                }
-            }
+            checkedN += r != null && r.m_item != null && Expected().Contains(r.m_item.name)
+                ? CheckMetals(r, bad)
+                : 0;
         }
 
         string pass = "PASS: " + checkedN + " recipe(s), metal q1..q4 = " + Weapons.Ladder.MetalBaseAmount + "/" +
@@ -321,6 +293,35 @@ internal static class InGameTests
 
         ModLog.Verbose("InGameTests: World_MetalCostFlat -> " + r2);
         return r2;
+    }
+
+    /// The rank's own metal requirements of one recipe cost Ladder.MetalBaseAmount / MetalAmountPerLevel x3 at quality
+    /// 1..4; a wrong one is added to `bad`. Expected outcome: how many requirements were checked.
+    private static int CheckMetals(Recipe r, List<string> bad)
+    {
+        int rank;
+        int checkedHere = 0;
+        if (int.TryParse(r.m_item.name.Substring(r.m_item.name.LastIndexOf('V') + 1), out rank))
+        {
+            // the rank's OWN metal (V2 also uses 2 Bronze as a normal ingredient)
+            string[] metals = Weapons.Ladder.MetalIds[Weapons.Ladder.Index(rank)];
+            string want = Weapons.Ladder.MetalBaseAmount + "/" + Weapons.Ladder.MetalAmountPerLevel + "/" +
+                          Weapons.Ladder.MetalAmountPerLevel + "/" + Weapons.Ladder.MetalAmountPerLevel;
+            foreach (Piece.Requirement req in r.m_resources.Where(q => q != null && q.m_resItem != null &&
+                                                                       metals.Contains(q.m_resItem.name)))
+            {
+                checkedHere++;
+                string got = req.GetAmount(1) + "/" + req.GetAmount(2) + "/" + req.GetAmount(3) + "/" +
+                             req.GetAmount(4);
+                if (got != want)
+                {
+                    bad.Add(r.m_item.name + " " + req.m_resItem.name + " " + got);
+                }
+            }
+        }
+
+        ModLog.Verbose($"InGameTests.CheckMetals: {r.m_item.name}: {checkedHere} metal requirement(s) checked, {bad.Count} wrong so far");
+        return checkedHere;
     }
 
     /// The prefab names of the families that are on ([Paddle] / [Flogger] / [Whip] Enable): a family that is off is not
