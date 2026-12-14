@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using BepInEx;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -25,7 +26,11 @@ namespace WhipItUp;
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")] // hub, windows, translations; same as the manifest
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin
+[SuppressMessage("Major Code Smell", "S3881:\"IDisposable\" should be implemented correctly",
+    Justification = "Dispose() carries one log line because every method of the mod logs (project rule)")]
+[SuppressMessage("Major Code Smell", "S2339:Public constant members should not be used",
+    Justification = "BepInEx reads ModGuid, ModName and ModVersion from attributes, which need compile-time constants")]
+public class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -34,10 +39,10 @@ public class Plugin : BaseUnityPlugin
     public const string ModVersion = "2.0.4";
     public const string BundleName = "whipitup";
 
-    internal static Plugin Instance;
+    internal static Plugin Instance { get; private set; }
 
     /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
-    internal static AssetBundle Bundle;
+    internal static AssetBundle Bundle { get; private set; }
 
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
@@ -47,7 +52,7 @@ public class Plugin : BaseUnityPlugin
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
                     ")");
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
@@ -62,7 +67,7 @@ public class Plugin : BaseUnityPlugin
         Bundle = LoadBundle();
         WeaponSounds.Load(Bundle);
         // Harmony patches live in src/Integrations/Harmony; each one asks ModSettings whether the mod is on
-        PatchInstaller.Apply(ModGuid, Assembly.GetExecutingAssembly());
+        PatchInstaller.Apply(ModGuid, typeof(Plugin).Assembly);
         // the features (Whips skill, paddle, flogger, whip, viewer) and the mod's tabs in the KY hub of KydlCore (it
         // owns the menu key, window and input lock). A weapon family that is off ([Paddle] / [Flogger] / [Whip] Enable,
         // or EnableMod) is not added to the game (needs a restart to change).
@@ -100,13 +105,30 @@ public class Plugin : BaseUnityPlugin
             _installer = null;
         }
 
-        if (_cfgWatcher != null)
+        Dispose();
+        ModLog.Verbose($"Plugin: destroyed (installer gone {_installer == null}, watcher gone {_cfgWatcher == null})");
+    }
+
+    /// <summary>Releases what the plugin owns: the config file watcher.</summary>
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+        string watcher = _cfgWatcher == null ? "gone" : "still set";
+        ModLog.Verbose($"Plugin.Dispose: done, finalizer suppressed (config watcher {watcher})");
+    }
+
+    /// <summary>The dispose pattern: only the managed config watcher is owned here.</summary>
+    protected virtual void Dispose(bool disposing)
+    {
+        bool had = disposing && _cfgWatcher != null;
+        if (had)
         {
             _cfgWatcher.Dispose();
             _cfgWatcher = null;
         }
 
-        ModLog.Verbose($"Plugin: destroyed (installer gone {_installer == null}, watcher gone {_cfgWatcher == null})");
+        ModLog.Verbose($"Plugin.Dispose({disposing}): config watcher {(had ? "disposed" : "nothing to dispose")}");
     }
 
     private void OnSettingChanged(object sender, SettingChangedEventArgs e)
@@ -125,7 +147,7 @@ public class Plugin : BaseUnityPlugin
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = Assembly.GetExecutingAssembly();
+        var asm = typeof(Plugin).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != BundleName && !res.EndsWith("." + BundleName, StringComparison.Ordinal))

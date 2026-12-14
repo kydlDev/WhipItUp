@@ -27,15 +27,15 @@ internal enum HitSound
 
 internal static class WeaponSounds
 {
-    public const string WhooshAsset = "sfx_whoosh";
-    public const string SlapAsset = "sfx_slap";
+    internal const string WhooshAsset = "sfx_whoosh";
+    internal const string SlapAsset = "sfx_slap";
 
     /// The flogger's hit (user 2026-10-21): played exactly as the file is ("don't cut or anything, just sync it"): the
     /// sample data is not changed; playback starts at the impact (SoundStartOffset) so the hit lands on time.
-    public const string FloggerSlapAsset = "sfx_flogger_slap";
+    internal const string FloggerSlapAsset = "sfx_flogger_slap";
 
     /// The whip's hit (user 2026-10-21): handled like the flogger slap (file as it is, playback synced to the impact).
-    public const string WhipSlapAsset = "sfx_whip_slap";
+    internal const string WhipSlapAsset = "sfx_whip_slap";
 
     private static AudioClip _whooshClip;
     private static AudioClip _slapClip;
@@ -45,12 +45,12 @@ internal static class WeaponSounds
 
     private static AudioClip _whooshMade;
     private static AudioClip _slapMade; // the processed copies in use (destroyed when replaced)
-    public static GameObject WhooshPrefab { get; private set; }
-    public static GameObject SlapPrefab { get; private set; }
-    public static GameObject FloggerSlapPrefab { get; private set; }
-    public static GameObject WhipSlapPrefab { get; private set; }
+    internal static GameObject WhooshPrefab { get; private set; }
+    internal static GameObject SlapPrefab { get; private set; }
+    internal static GameObject FloggerSlapPrefab { get; private set; }
+    internal static GameObject WhipSlapPrefab { get; private set; }
 
-    public static bool IsHitPrefab(GameObject p)
+    internal static bool IsHitPrefab(GameObject p)
     {
         bool isHitPrefab = p != null && (p == SlapPrefab || p == FloggerSlapPrefab || p == WhipSlapPrefab);
         if (RuleLog.IsOn())
@@ -63,7 +63,7 @@ internal static class WeaponSounds
     }
 
     /// Expected outcome: both clips found in the bundle (returns that check).
-    public static bool Load(AssetBundle bundle)
+    internal static bool Load(AssetBundle bundle)
     {
         if (bundle == null)
         {
@@ -130,7 +130,7 @@ internal static class WeaponSounds
 
     /// Swaps the weapon's swing and hit sounds. Call after the vanilla prefabs exist. Expected outcome: our prefabs are
     /// in the lists.
-    public static bool Apply(ItemDrop.ItemData.SharedData shared, string itemName, HitSound hit)
+    internal static bool Apply(ItemDrop.ItemData.SharedData shared, string itemName, HitSound hit)
     {
         Prepare(shared);
         GameObject hitPrefab = hit == HitSound.FloggerSlap && FloggerSlapPrefab != null ? FloggerSlapPrefab
@@ -253,7 +253,7 @@ internal static class WeaponSounds
     /// (Re)makes the processed clips from the original bundle clips with the current Tunables and puts them + the
     /// volumes on the sound prefabs. Expected outcome: every existing sound prefab plays the new clip (returns that
     /// check).
-    public static bool Rebuild()
+    internal static bool Rebuild()
     {
         bool ok = true;
         if (WhooshPrefab != null)

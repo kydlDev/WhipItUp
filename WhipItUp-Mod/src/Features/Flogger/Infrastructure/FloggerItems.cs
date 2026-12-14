@@ -22,7 +22,7 @@ internal sealed class FloggerItems : WeaponFamily
     private const float
         IconHandleAngle = 110f; // turns the model's +Y (pommel -> collar) to screen-right, 20 degrees below level
 
-    public override string Family => "Flogger";
+    internal override string Family => "Flogger";
     protected override Vector3 Rotation => ModSettings.FloggerRotation;
     protected override float Grip => ModSettings.FloggerGrip.Value;
     protected override float Scale => ModSettings.FloggerScale.Value;

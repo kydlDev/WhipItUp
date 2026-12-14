@@ -19,7 +19,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class BackhandRoll : MonoBehaviour
 {
-    public const string SecondaryState = "mace_secondary";
+    internal const string SecondaryState = "mace_secondary";
     private static readonly int StateHash = Animator.StringToHash(SecondaryState);
 
     private static readonly AccessTools.FieldRef<Character, Animator> AnimatorRef =
@@ -121,7 +121,7 @@ internal sealed class BackhandRoll : MonoBehaviour
         SetPhase(w >= 1f ? "rolled" : "rolling", t, w);
     }
 
-    public static bool RegisterItem(string prefabName)
+    internal static bool RegisterItem(string prefabName)
     {
         bool add = RollItems.Add(prefabName.GetStableHashCode());
         if (RuleLog.IsOn())

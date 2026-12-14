@@ -15,47 +15,47 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal static class Ladder
 {
-    public const int Ranks = 7;
+    internal const int Ranks = 7;
 
     // Crop balance (RidingCrop.cs): blunt and bleed compound per rank.
-    public const float CropBaseBlunt = 20f;
-    public const float CropBaseBleedPerSecond = 10f;
-    public const float BluntGrowthPerRank = 0.40f;
-    public const float BleedGrowthPerRank = 0.25f;
-    public const float BleedSeconds = 5f;
-    public const float BaseDurability = 200f;
-    public const float DurabilityStepPerRank = 50f;
-    public const float UpgradeBluntFractionOfBase = 0.30f; // +6 blunt per upgrade level, every rank
-    public const float UpgradeDurabilityFractionOfBase = 0.20f; // +40 durability per upgrade level, every rank
-    public const int MaxQuality = 4;
-    public const float ParryBonus = 2f;
-    public const float LastChainDamageMultiplier = 2f;
+    internal const float CropBaseBlunt = 20f;
+    internal const float CropBaseBleedPerSecond = 10f;
+    internal const float BluntGrowthPerRank = 0.40f;
+    internal const float BleedGrowthPerRank = 0.25f;
+    internal const float BleedSeconds = 5f;
+    internal const float BaseDurability = 200f;
+    internal const float DurabilityStepPerRank = 50f;
+    internal const float UpgradeBluntFractionOfBase = 0.30f; // +6 blunt per upgrade level, every rank
+    internal const float UpgradeDurabilityFractionOfBase = 0.20f; // +40 durability per upgrade level, every rank
+    internal const int MaxQuality = 4;
+    internal const float ParryBonus = 2f;
+    internal const float LastChainDamageMultiplier = 2f;
 
     // Rank metal for the rings (D-062 / D-064; user 2026-10-24 D-105): 6 at quality 1, then a FLAT 2 for every upgrade
     // (q2, q3, q4). The game would scale the upgrade cost (1x / 2x / 4x amountPerLevel, UpgradeAmount), so
     // FlatUpgradePatch makes the metal cost exactly amountPerLevel per upgrade.
-    public const int MetalBaseAmount = 6;
-    public const int MetalAmountPerLevel = 2;
+    internal const int MetalBaseAmount = 6;
+    internal const int MetalAmountPerLevel = 2;
 
     // Absolute per-rank combat stats (quality 1, skill 0), same as the crop ladder.
-    public static readonly float[] Stagger = { 12f, 25f, 35f, 55f, 95f, 125f, 150f };
-    public static readonly float[] Knockback = { 30f, 60f, 80f, 100f, 100f, 100f, 100f };
-    public static readonly float[] Stamina = { 6f, 8f, 10f, 12f, 14f, 16f, 18f };
-    public static readonly float[] BlockArmor = { 3f, 12f, 21f, 30f, 39f, 57f, 66f };
-    public static readonly float[] BlockForce = { 20f, 30f, 30f, 30f, 30f, 30f, 30f };
+    internal static readonly float[] Stagger = { 12f, 25f, 35f, 55f, 95f, 125f, 150f };
+    internal static readonly float[] Knockback = { 30f, 60f, 80f, 100f, 100f, 100f, 100f };
+    internal static readonly float[] Stamina = { 6f, 8f, 10f, 12f, 14f, 16f, 18f };
+    internal static readonly float[] BlockArmor = { 3f, 12f, 21f, 30f, 39f, 57f, 66f };
+    internal static readonly float[] BlockForce = { 20f, 30f, 30f, 30f, 30f, 30f, 30f };
 
     /// Crafting station prefab names (the game's station prefab names) + level needed for quality 1, per rank.
-    public static readonly string[] Station =
+    internal static readonly string[] Station =
         { "piece_workbench", "piece_workbench", "forge", "forge", "forge", "blackforge", "blackforge" };
 
-    public static readonly int[] StationLevel = { 1, 2, 1, 2, 3, 1, 2 };
+    internal static readonly int[] StationLevel = { 1, 2, 1, 2, 3, 1, 2 };
 
     /// The rank metal's item prefab ids per rank, V1..V7 (user: Tin, Copper, Bronze, Iron, BlackMetal, Flametal_New,
     /// Gold).
     /// The first id is the user's;
     /// the next ones are the names the AssetRipper rip uses, tried only when the first is not in the game (D-062: ids
     /// are read from the live ObjectDB, not guessed).
-    public static readonly string[][] MetalIds =
+    internal static readonly string[][] MetalIds =
     {
         new[] { "Tin" },
         new[] { "Copper" },
@@ -68,7 +68,7 @@ internal static class Ladder
 
     /// Ingredients per rank (item prefab id, amount at quality 1): the crop ladder's, plus the rank metal as the last
     /// entry (D-062 / D-063: added, nothing removed).
-    public static readonly Ingredient[][] Ingredients =
+    internal static readonly Ingredient[][] Ingredients =
     {
         new[] { new Ingredient("LeatherScraps", 10), new Ingredient("Resin", 2), new Ingredient("Wood", 5), Metal(0) },
         new[] { new Ingredient("DeerHide", 10), new Ingredient("Bronze", 2), new Ingredient("FineWood", 5), Metal(1) },
@@ -93,14 +93,14 @@ internal static class Ladder
 
     /// The crop texture each rank's colours come from (documentation / logs only; the colours are baked by the Blender
     /// scripts).
-    public static readonly string[] CropTexture =
+    internal static readonly string[] CropTexture =
     {
         "crop_Albedo", "crop_Albedo_V1", "crop_Albedo_V3", "crop_Albedo_V4", "crop_Albedo_V6", "crop_Albedo_V2",
         "crop_Albedo_V5"
     };
 
-    public static float BluntPerLevel => CropBaseBlunt * UpgradeBluntFractionOfBase;
-    public static float DurabilityPerLevel => BaseDurability * UpgradeDurabilityFractionOfBase;
+    internal static float BluntPerLevel => CropBaseBlunt * UpgradeBluntFractionOfBase;
+    internal static float DurabilityPerLevel => BaseDurability * UpgradeDurabilityFractionOfBase;
 
     private static Ingredient Metal(int index)
     {
@@ -116,7 +116,7 @@ internal static class Ladder
 
     /// The item id to put into the recipe: the first of the ingredient's candidates that the game has (exists), else
     /// the ingredient's own id. Expected outcome: a non-empty id.
-    public static string Resolve(Ingredient ingredient, Func<string, bool> exists)
+    internal static string Resolve(Ingredient ingredient, Func<string, bool> exists)
     {
         if (RuleLog.IsOn())
         {
@@ -155,7 +155,7 @@ internal static class Ladder
     /// (quality - 1) up to quality 3, x (4
     /// + (quality - 4) / 2) from quality 4. The requirement setup does not set `m_upgraderResource`, so the base amount
     /// is not added on upgrades.
-    public static int UpgradeAmount(Ingredient ingredient, int quality)
+    internal static int UpgradeAmount(Ingredient ingredient, int quality)
     {
         if (RuleLog.IsOn())
         {
@@ -203,7 +203,7 @@ internal static class Ladder
     }
 
     /// Rank number 1..7 -> index 0..6. Throws for anything else.
-    public static int Index(int rank)
+    internal static int Index(int rank)
     {
         if (RuleLog.IsOn())
         {
@@ -224,7 +224,7 @@ internal static class Ladder
         return indexResult;
     }
 
-    public static string PrefabName(string family, int rank)
+    internal static string PrefabName(string family, int rank)
     {
         if (RuleLog.IsOn())
         {
@@ -241,7 +241,7 @@ internal static class Ladder
         return prefabName;
     }
 
-    public static float CropBlunt(int rank)
+    internal static float CropBlunt(int rank)
     {
         float cropBlunt = CropBaseBlunt * (float)Math.Pow(1f + BluntGrowthPerRank, Index(rank));
         if (RuleLog.IsOn())
@@ -252,7 +252,7 @@ internal static class Ladder
         return cropBlunt;
     }
 
-    public static float CropBleedPerSecond(int rank)
+    internal static float CropBleedPerSecond(int rank)
     {
         float cropBleedPerSecond = CropBaseBleedPerSecond * (float)Math.Pow(1f + BleedGrowthPerRank, Index(rank));
         if (RuleLog.IsOn())
@@ -266,7 +266,7 @@ internal static class Ladder
 
     /// Paddle blunt (user 2026-10-21): no bleed; the crop's blunt + ONE bleed tick (damage per second, not the 5 s
     /// total).
-    public static float PaddleBlunt(int rank)
+    internal static float PaddleBlunt(int rank)
     {
         float cropBlunt = CropBlunt(rank) + CropBleedPerSecond(rank);
         if (RuleLog.IsOn())
@@ -277,7 +277,7 @@ internal static class Ladder
         return cropBlunt;
     }
 
-    public static float Durability(int rank)
+    internal static float Durability(int rank)
     {
         float durabilityResult = BaseDurability + DurabilityStepPerRank * Index(rank);
         if (RuleLog.IsOn())
@@ -290,7 +290,7 @@ internal static class Ladder
 
     /// Valheim stores stagger as a multiplier on the hit's damage: keep the crop's ABSOLUTE stagger for the given
     /// blunt.
-    public static float StaggerMultiplier(int rank, float blunt)
+    internal static float StaggerMultiplier(int rank, float blunt)
     {
         float staggerMultiplier = blunt > 0f ? Stagger[Index(rank)] / blunt : 0f;
         if (RuleLog.IsOn())
@@ -303,7 +303,7 @@ internal static class Ladder
     }
 
     /// One line per rank for logs / the debug command.
-    public static IEnumerable<string> Describe(string family, Func<int, float> blunt)
+    internal static IEnumerable<string> Describe(string family, Func<int, float> blunt)
     {
         if (RuleLog.IsOn())
         {
@@ -325,7 +325,7 @@ internal static class Ladder
         }
     }
 
-    public struct Ingredient
+    internal struct Ingredient
     {
         public readonly string Item;
         public readonly int Amount;

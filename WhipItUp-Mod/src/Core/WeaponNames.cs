@@ -11,7 +11,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal static class WeaponNames
 {
-    public static readonly Dictionary<string, string> En = new()
+    internal static readonly Dictionary<string, string> En = new()
     {
         { "whipitup_paddle_v1", "Boar'd Game" },
         { "whipitup_paddle_v2", "Deerly Beloved" },
@@ -38,7 +38,7 @@ internal static class WeaponNames
 
     /// Item descriptions written by the user (2026-10-22, D-045), keys "whipitup_&lt;family&gt;_v&lt;rank&gt;_desc".
     /// Straight apostrophes only: the game's fonts are not known to draw the curly one.
-    public static readonly Dictionary<string, string> Desc = new()
+    internal static readonly Dictionary<string, string> Desc = new()
     {
         {
             "whipitup_paddle_v1_desc",
@@ -75,7 +75,7 @@ internal static class WeaponNames
         { "whipitup_whip_v7_desc", "Size doesn't matter. Technique does." }
     };
 
-    public static string Key(string family, int rank)
+    internal static string Key(string family, int rank)
     {
         string keyResult = "whipitup_" + family.ToLowerInvariant() + "_v" + rank;
         if (RuleLog.IsOn())
@@ -87,7 +87,7 @@ internal static class WeaponNames
     }
 
     /// The localization key of a rank's description.
-    public static string DescKey(string family, int rank)
+    internal static string DescKey(string family, int rank)
     {
         string descKey = Key(family, rank) + "_desc";
         if (RuleLog.IsOn())
@@ -100,7 +100,7 @@ internal static class WeaponNames
 
     /// The UI text table + the item names + the item descriptions, for Loc.Register. Expected outcome: every name and
     /// description key is in the result.
-    public static Dictionary<string, string> MergeInto(Dictionary<string, string> ui)
+    internal static Dictionary<string, string> MergeInto(Dictionary<string, string> ui)
     {
         if (RuleLog.IsOn())
         {

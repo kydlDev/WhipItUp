@@ -21,11 +21,11 @@ internal static class ModSync
     /// <summary>
     ///     The mod's ServerSync instance (made by KydlCore on first use, which is in ModSettings.Bind / Plugin.Awake).
     /// </summary>
-    public static readonly ConfigSync Sync = KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion,
+    internal static readonly ConfigSync Sync = KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion,
         KyNetworkLevel.EveryoneMustHave);
 
     /// <summary>Starts the version check (the first use of this class does it). Called once in Plugin.Awake.</summary>
-    public static void Start()
+    internal static void Start()
     {
         ModLog.Verbose(
             $"ModSync.Start: network check active for {Sync.Name} {Sync.CurrentVersion} (required on every " +
@@ -33,7 +33,7 @@ internal static class ModSync
     }
 
     /// <summary>Expected outcome: the entry is decided by the server (returns that entry).</summary>
-    public static ConfigEntry<T> Share<T>(ConfigEntry<T> entry)
+    internal static ConfigEntry<T> Share<T>(ConfigEntry<T> entry)
     {
         ConfigEntry<T> shared = KyNetwork.Share(Sync, entry);
         ModLog.Verbose(
@@ -52,7 +52,7 @@ internal static class ModSync
     ///     Every entry tagged ConfigurationManagerAttributes.IsAdminOnly = true is decided by the server. Call after
     ///     the last Bind. Expected outcome: the number shared.
     /// </summary>
-    public static int ShareAdminOnly(ConfigFile config)
+    internal static int ShareAdminOnly(ConfigFile config)
     {
         int shared = KyNetwork.ShareAdminOnly(Sync, config);
         if (RuleLog.IsOn())

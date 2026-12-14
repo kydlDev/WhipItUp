@@ -16,16 +16,16 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal static class WhipSkill
 {
-    public const string Identifier = "com.kydldev.WhipItUp.Whips"; // never changes after release: saved in player files
-    public const string Name = "Whips";
+    internal const string Identifier = "com.kydldev.WhipItUp.Whips"; // never changes after release: saved in player files
+    internal const string Name = "Whips";
     private static bool _iconSet;
-    public static Skills.SkillType Type { get; private set; } = Skills.SkillType.None;
+    internal static Skills.SkillType Type { get; private set; } = Skills.SkillType.None;
 
     /// The skill a whip-family item should train: Whips, or Clubs when the skill could not be registered.
-    public static Skills.SkillType ForItems => Type != Skills.SkillType.None ? Type : Skills.SkillType.Clubs;
+    internal static Skills.SkillType ForItems => Type != Skills.SkillType.None ? Type : Skills.SkillType.Clubs;
 
     /// Expected outcome: KySkills gave the skill a type (returns that check).
-    public static bool Register()
+    internal static bool Register()
     {
         try
         {
@@ -55,7 +55,7 @@ internal static class WhipSkill
 
     /// Sets the skill icon if it has none yet, or when force is true (Whip_V1's icon replaces the placeholder).
     /// Expected outcome: the skill has an icon (returns that check).
-    public static bool SetIcon(Sprite icon, string from, bool force)
+    internal static bool SetIcon(Sprite icon, string from, bool force)
     {
         if (Type == Skills.SkillType.None || icon == null)
         {

@@ -112,7 +112,7 @@ internal static class ClipTools
 
     /// Where the impact starts (seconds): first sample at OnsetFraction of the peak, minus KeepBeforeSeconds. Reads the
     /// data, changes nothing.
-    public static float OnsetSeconds(AudioClip clip, string label)
+    internal static float OnsetSeconds(AudioClip clip, string label)
     {
         try
         {
@@ -179,7 +179,7 @@ internal static class ClipTools
         }
     }
 
-    public static AudioClip TrimLeadIn(AudioClip source, string label)
+    internal static AudioClip TrimLeadIn(AudioClip source, string label)
     {
         try
         {
@@ -284,7 +284,7 @@ internal static class ClipTools
         }
     }
 
-    public static AudioClip Boost(AudioClip source, float gain, string label)
+    internal static AudioClip Boost(AudioClip source, float gain, string label)
     {
         if (source == null || Mathf.Abs(gain - 1f) < 0.001f)
         {

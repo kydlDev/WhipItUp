@@ -157,7 +157,7 @@ internal static class Bleed
 {
     /// One registered effect per item (unique name = unique hash). Returns null (and logs) if KyStatusEffects refuses
     /// it.
-    public static SE_WhipItUpBleed Create(string itemName, float damagePerSecond, float seconds)
+    internal static SE_WhipItUpBleed Create(string itemName, float damagePerSecond, float seconds)
     {
         SE_WhipItUpBleed se = ScriptableObject.CreateInstance<SE_WhipItUpBleed>();
         se.name = "SE_" + itemName + "_Bleed";

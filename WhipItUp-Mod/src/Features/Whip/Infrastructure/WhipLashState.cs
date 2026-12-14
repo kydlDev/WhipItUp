@@ -26,7 +26,7 @@ internal static class WhipLashState
 
     internal static string ReadResource(string name)
     {
-        var asm = Assembly.GetExecutingAssembly();
+        var asm = typeof(WhipLashState).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != name && !res.EndsWith("." + name, StringComparison.Ordinal))

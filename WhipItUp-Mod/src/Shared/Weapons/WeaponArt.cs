@@ -19,8 +19,8 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WeaponArt
 {
-    public const string VisualName = "WhipItUpVisual";
-    public readonly string Family;
+    internal const string VisualName = "WhipItUpVisual";
+    internal readonly string Family;
     private readonly Dictionary<int, Texture2D> _albedo = new();
     private readonly IconPoseBaker _baker = new();
 
@@ -31,17 +31,17 @@ internal sealed class WeaponArt
     private readonly List<Transform> _visuals = new();
 
     /// Extra components for each skinned visual (the whip adds WhipMotion). Set by the family before Apply.
-    public Action<GameObject> DecorateVisual;
+    internal Action<GameObject> DecorateVisual;
 
     /// Poses the bones of a fresh model instance for the inventory icon (flogger: falls hanging; whip: lash coiled).
     /// Skinned models only.
-    public Action<Transform, Transform[]> PoseForIcon;
+    internal Action<Transform, Transform[]> PoseForIcon;
 
     private GameObject _model;
     private Texture2D _normal;
     private Texture2D _metalGloss;
 
-    public WeaponArt(string family)
+    internal WeaponArt(string family)
     {
         if (RuleLog.IsOn())
         {
@@ -51,14 +51,14 @@ internal sealed class WeaponArt
         Family = family;
     }
 
-    public Mesh Mesh { get; private set; }
+    internal Mesh Mesh { get; private set; }
 
     /// True when the model is a skinned mesh with bones (flogger, whip): the whole model is instanced and FallChains
     /// drives its bones.
-    public bool Skinned { get; private set; }
+    internal bool Skinned { get; private set; }
 
     /// Loads everything; logs what is missing. Expected outcome: a mesh and all 7 albedos (returns that check).
-    public bool Load(AssetBundle bundle)
+    internal bool Load(AssetBundle bundle)
     {
         if (bundle == null)
         {
@@ -138,7 +138,7 @@ internal sealed class WeaponArt
         return loadResult;
     }
 
-    public bool HasRank(int rank)
+    internal bool HasRank(int rank)
     {
         bool hasRank = _albedo.ContainsKey(rank);
         if (RuleLog.IsOn())
@@ -150,7 +150,7 @@ internal sealed class WeaponArt
     }
 
     /// The inventory icon of that rank from the bundle. Expected outcome: the sprite, null when the bundle has none.
-    public Sprite IconFor(int rank)
+    internal Sprite IconFor(int rank)
     {
         Sprite icon;
         _icons.TryGetValue(rank, out icon);
@@ -167,7 +167,7 @@ internal sealed class WeaponArt
 
     /// Replaces every mesh of the cloned prefab with this family's mesh + the rank's material. Expected outcome: at
     /// least one visual made (returns that check).
-    public bool Apply(GameObject prefab, int rank, Func<Vector3> rotation, Func<float> grip, Func<float> scale)
+    internal bool Apply(GameObject prefab, int rank, Func<Vector3> rotation, Func<float> grip, Func<float> scale)
     {
         MeshFilter[] filters = prefab.GetComponentsInChildren<MeshFilter>(true);
         MeshRenderer[] renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
@@ -309,7 +309,7 @@ internal sealed class WeaponArt
     /// when the
     /// family has one;
     /// false = the rest pose, which the F6 viewer shows, D-048 Q3). Null if the item has no visual.
-    public GameObject CreateIconSource(GameObject itemPrefab, string name, bool iconPose = true)
+    internal GameObject CreateIconSource(GameObject itemPrefab, string name, bool iconPose = true)
     {
         if (RuleLog.IsOn())
         {
@@ -358,7 +358,7 @@ internal sealed class WeaponArt
 
     /// Re-applies the hand alignment to every visual made so far (called when a Tunable changes in KydlTools). Expected
     /// outcome: every live visual aligned (returns that check).
-    public bool ApplyAlignment(Vector3 rotation, float grip, float scale)
+    internal bool ApplyAlignment(Vector3 rotation, float grip, float scale)
     {
         int done = 0;
         int gone = 0;

@@ -17,10 +17,10 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WhipItems : WeaponFamily
 {
-    public const string FamilyName = "Whip";
+    internal const string FamilyName = "Whip";
     private const string GrabSource = "SpearBronze"; // its secondary 'spear_throw' clip is the throw of attack 2
 
-    public override string Family => FamilyName;
+    internal override string Family => FamilyName;
     protected override Vector3 Rotation => ModSettings.WhipRotation;
     protected override float Grip => ModSettings.WhipGrip.Value;
     protected override float Scale => ModSettings.WhipScale.Value;

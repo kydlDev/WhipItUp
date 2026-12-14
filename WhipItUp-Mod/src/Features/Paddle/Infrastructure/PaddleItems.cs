@@ -14,7 +14,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class PaddleItems : WeaponFamily
 {
-    public override string Family => "Paddle";
+    internal override string Family => "Paddle";
     protected override Vector3 Rotation => ModSettings.PaddleRotation;
     protected override float Grip => ModSettings.PaddleGrip.Value;
     protected override float Scale => ModSettings.PaddleScale.Value;

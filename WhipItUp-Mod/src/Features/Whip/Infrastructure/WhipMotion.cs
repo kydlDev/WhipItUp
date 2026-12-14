@@ -336,7 +336,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     }
 
     /// Attack 2 hit on the attacker's client: wrap the target's body (visual).
-    public void StartGrab(Character target)
+    internal void StartGrab(Character target)
     {
         _grabTarget = target;
         _grabTime = Time.time;

@@ -15,7 +15,7 @@ namespace WhipItUp.Sounds;
 /// </summary>
 internal sealed class SoundStartOffset : MonoBehaviour
 {
-    public float StartSeconds;
+    internal float StartSeconds;
     private int _frames;
     private AudioSource[] _sources;
 

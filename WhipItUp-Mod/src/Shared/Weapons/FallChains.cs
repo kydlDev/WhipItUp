@@ -34,22 +34,22 @@ internal sealed class FallChains : MonoBehaviour
         LayerMask.GetMask("Default", "static_solid", "terrain", "piece", "Default_small");
 
     /// When >= 0: pull toward the targets per second for this frame instead of the Falls Stiffness.
-    public float Pull = -1f;
+    internal float Pull = -1f;
 
-    public float GravityScale = 1f;
+    internal float GravityScale = 1f;
 
     /// 0..1 for this frame: how much the nodes are placed exactly on the Override targets after the simulation step (1
     /// = fully kinematic: no velocity, no wobble - the whip's settled coil). Targets must keep the bone lengths (the
     /// driver's job).
-    public float Snap;
+    internal float Snap;
 
     /// Keep nodes above the ground under the handle (dropped items: no falls through the floor).
-    public bool Grounded;
+    internal bool Grounded;
 
     private readonly List<Chain> _chains = new();
 
     /// When set: world-space target for (chain, node) instead of the rest pose (node 0 is always the handle end).
-    public Func<int, int, Vector3> Override;
+    internal Func<int, int, Vector3> Override;
 
     private IFallDriver _driver;
 
@@ -60,13 +60,13 @@ internal sealed class FallChains : MonoBehaviour
     private int _primes;
 
     /// Chain count / node count of a chain (nodes = bones + 1) / world position of a node in the last simulated frame.
-    public int ChainCount => _chains.Count;
+    internal int ChainCount => _chains.Count;
 
     /// After the last step: the largest distance (m) between a bone head and its simulated node (should stay ~0; big =
     /// the mesh does not follow the simulation), and the largest single-bone turn in degrees.
-    public float LastMismatch { get; private set; }
+    internal float LastMismatch { get; private set; }
 
-    public float LastMaxTurn { get; private set; }
+    internal float LastMaxTurn { get; private set; }
 
     private void Awake()
     {
@@ -294,7 +294,7 @@ internal sealed class FallChains : MonoBehaviour
         }
     }
 
-    public int NodeCount(int chain)
+    internal int NodeCount(int chain)
     {
         int nodeCount = chain < _chains.Count ? _chains[chain].Bones.Length + 1 : 0;
         if (RuleLog.IsOn())
@@ -305,7 +305,7 @@ internal sealed class FallChains : MonoBehaviour
         return nodeCount;
     }
 
-    public Vector3 NodePosition(int chain, int node)
+    internal Vector3 NodePosition(int chain, int node)
     {
         Vector3 nodePosition = _chains[chain].Pos[node];
         if (RuleLog.IsOn())
@@ -319,7 +319,7 @@ internal sealed class FallChains : MonoBehaviour
 
     /// World length of the segment that ends at node (node >= 1), measured from the rest pose (includes the visual's
     /// scale).
-    public float SegmentLength(int chain, int node)
+    internal float SegmentLength(int chain, int node)
     {
         if (RuleLog.IsOn())
         {
@@ -338,7 +338,7 @@ internal sealed class FallChains : MonoBehaviour
     }
 
     /// World position of the first lash node (where the lash leaves the handle).
-    public Vector3 RootPosition(int chain)
+    internal Vector3 RootPosition(int chain)
     {
         Vector3 rootPosition = _chains[chain].Bones[0].position;
         if (RuleLog.IsOn())

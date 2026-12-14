@@ -29,7 +29,7 @@ internal abstract class WeaponFamily
     protected readonly List<GameObject> Items = new();
 
     protected WeaponArt Art;
-    public abstract string Family { get; }
+    internal abstract string Family { get; }
     protected virtual string VanillaBase => "Club";
     protected virtual bool HasMaceSecondary => true;
     protected abstract Vector3 Rotation { get; }
@@ -96,7 +96,7 @@ internal abstract class WeaponFamily
 
     /// Called from Plugin.Awake once the bundle is loaded. Expected outcome: the art is loaded and the item hook is
     /// set.
-    public bool Register(AssetBundle bundle, Action<Action> subscribeAlignmentChanged)
+    internal bool Register(AssetBundle bundle, Action<Action> subscribeAlignmentChanged)
     {
         Art = new WeaponArt(Family) { DecorateVisual = DecorateVisual, PoseForIcon = PoseForIcon };
         bool loaded = Art.Load(bundle);
