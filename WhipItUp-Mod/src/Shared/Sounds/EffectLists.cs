@@ -1,4 +1,5 @@
 // EffectLists.cs - helpers on the game's EffectList (which sound effects an attack plays)
+
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
@@ -18,7 +19,8 @@ internal static class EffectLists
         bool isSound = p != null && p.GetComponent<ZSFX>() != null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EffectLists.IsSound:436", LogPace.Often, $"EffectLists.IsSound: returns {isSound} (line 436)");
+            ModLog.Every("EffectLists.IsSound:436", LogPace.Often,
+                $"EffectLists.IsSound: returns {isSound} (line 436)");
         }
 
         return isSound;

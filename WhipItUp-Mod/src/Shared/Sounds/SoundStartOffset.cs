@@ -44,7 +44,8 @@ internal sealed class SoundStartOffset : MonoBehaviour
             }
 
             s.time = Mathf.Min(StartSeconds, s.clip.length - Number0p01);
-            ModLog.Verbose("Sound: '" + s.clip.name + "' jumped to " + s.time.ToString("0.000", CultureInfo.InvariantCulture) + " s (frame " +
+            ModLog.Verbose("Sound: '" + s.clip.name + "' jumped to " +
+                           s.time.ToString("0.000", CultureInfo.InvariantCulture) + " s (frame " +
                            _frames + ")");
             enabled = false;
         }

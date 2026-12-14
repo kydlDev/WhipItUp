@@ -1,8 +1,9 @@
 // WhipLashState.cs - which keyed lash clip the animator plays now, and the embedded lash data
+
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using System;
 using KydlCore.Common;
 using UnityEngine;
 using WhipItUp.Core;
@@ -26,7 +27,7 @@ internal static class WhipLashState
 
     internal static string ReadResource(string name)
     {
-        var asm = typeof(WhipLashState).Assembly;
+        Assembly asm = typeof(WhipLashState).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != name && !res.EndsWith("." + name, StringComparison.Ordinal))

@@ -16,7 +16,9 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal static class WhipSkill
 {
-    internal const string Identifier = "com.kydldev.WhipItUp.Whips"; // never changes after release: saved in player files
+    internal const string
+        Identifier = "com.kydldev.WhipItUp.Whips"; // never changes after release: saved in player files
+
     internal const string Name = "Whips";
     private static bool _iconSet;
     internal static Skills.SkillType Type { get; private set; } = Skills.SkillType.None;

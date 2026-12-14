@@ -1,10 +1,10 @@
 // Plugin.cs - WhipItUp
 
+using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using System;
-using System.Diagnostics.CodeAnalysis;
 using BepInEx;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -39,20 +39,21 @@ public class Plugin : BaseUnityPlugin, IDisposable
     public const string ModVersion = "2.0.4";
     public const string BundleName = "whipitup";
 
+    private ConfigReloader _cfgWatcher;
+    private ModInstaller _installer;
+
     internal static Plugin Instance { get; private set; }
 
     /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
     internal static AssetBundle Bundle { get; private set; }
-
-    private ConfigReloader _cfgWatcher;
-    private ModInstaller _installer;
 
     private void Awake()
     {
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location)
+                        .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
                     ")");
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
@@ -147,7 +148,7 @@ public class Plugin : BaseUnityPlugin, IDisposable
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = typeof(Plugin).Assembly;
+        Assembly asm = typeof(Plugin).Assembly;
         AssetBundle bundle = FromResource(asm);
         bundle = bundle != null ? bundle : FromFile(asm);
         if (RuleLog.IsOn())
@@ -181,14 +182,16 @@ public class Plugin : BaseUnityPlugin, IDisposable
     {
         AssetBundle b;
         using (Stream stream = asm.GetManifestResourceStream(res))
-        using (var ms = new MemoryStream())
         {
-            if (stream != null)
+            using (var ms = new MemoryStream())
             {
-                stream.CopyTo(ms);
-            }
+                if (stream != null)
+                {
+                    stream.CopyTo(ms);
+                }
 
-            b = AssetBundle.LoadFromMemory(ms.ToArray());
+                b = AssetBundle.LoadFromMemory(ms.ToArray());
+            }
         }
 
         if (b != null)

@@ -1,10 +1,10 @@
 // WeaponFamily.cs - One weapon family = 7 rank items &lt;Family&gt;_V1..V7 (D-005) cloned from a vanilla weapon, ...
 
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
-using System;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using UnityEngine;
@@ -304,7 +304,8 @@ internal abstract class WeaponFamily
         shared.m_timedBlockBonus = Ladder.ParryBonus;
         shared.m_deflectionForce = Ladder.BlockForce[i];
         ConfigureSecondary(shared, rank, main, name);
-        ModLog.Verbose(Family + "Items: " + name + " main damage " + main.ToString("0.#", CultureInfo.InvariantCulture) + ", stagger " +
+        ModLog.Verbose(Family + "Items: " + name + " main damage " +
+                       main.ToString("0.#", CultureInfo.InvariantCulture) + ", stagger " +
                        Ladder.Stagger[i] + ", durability " + shared.m_maxDurability
                        + ", attack 2 " +
                        (shared.m_secondaryAttack != null &&
@@ -381,7 +382,8 @@ internal abstract class WeaponFamily
         if (RuleLog.IsOn())
         {
             ModLog.Every("WeaponFamily.CreateViewerModel", LogPace.Often,
-                $"WeaponFamily.CreateViewerModel: returns {model} - inputs (family={family}, rank={rank}, coiled={coiled})");
+                $"WeaponFamily.CreateViewerModel: returns {model} - inputs (family={family}, rank={rank}, " +
+                $"coiled={coiled})");
         }
 
         return model;
@@ -418,7 +420,8 @@ internal abstract class WeaponFamily
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WeaponFamily.ViewerModelOf", LogPace.Often, $"WeaponFamily.ViewerModelOf: returns {model} ({name})");
+            ModLog.Every("WeaponFamily.ViewerModelOf", LogPace.Often,
+                $"WeaponFamily.ViewerModelOf: returns {model} ({name})");
         }
 
         return model;

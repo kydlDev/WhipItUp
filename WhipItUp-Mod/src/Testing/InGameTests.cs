@@ -1,7 +1,7 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using HarmonyLib;
@@ -183,8 +183,10 @@ internal static class InGameTests
         }
 
         string r = bad.Count == 0
-            ? "PASS: " + n + " whip(s), attack 2 = x" + want.ToString("0.##", CultureInfo.InvariantCulture) + " of attack 1 (Whip.GrabDamage)"
-            : "FAIL: attack 2 / attack 1 damage should be x" + want.ToString("0.##", CultureInfo.InvariantCulture) + ": " +
+            ? "PASS: " + n + " whip(s), attack 2 = x" + want.ToString("0.##", CultureInfo.InvariantCulture) +
+              " of attack 1 (Whip.GrabDamage)"
+            : "FAIL: attack 2 / attack 1 damage should be x" + want.ToString("0.##", CultureInfo.InvariantCulture) +
+              ": " +
               string.Join(", ", bad.ToArray());
         ModLog.Verbose("InGameTests: World_WhipAttack2Damage -> " + r);
         return r;
@@ -326,7 +328,9 @@ internal static class InGameTests
             }
         }
 
-        ModLog.Verbose($"InGameTests.CheckMetals: {r.m_item.name}: {checkedHere} metal requirement(s) checked, {bad.Count} wrong so far");
+        ModLog.Verbose(
+            $"InGameTests.CheckMetals: {r.m_item.name}: {checkedHere} metal requirement(s) checked, {bad.Count} " +
+            $"wrong so far");
         return checkedHere;
     }
 

@@ -44,7 +44,8 @@ internal static class WhipStand
             ModLog.Verbose($"WhipMotion: item stand pose skipped - lash start on the grip (h {h})");
         }
 
-        Vector3 layIntoBoardResult = board != null && h >= Epsilon0p0001 ? Pose(transform, stand, board, axisNow) : Vector3.zero;
+        Vector3 layIntoBoardResult =
+            board != null && h >= Epsilon0p0001 ? Pose(transform, stand, board, axisNow) : Vector3.zero;
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipStand.LayIntoBoard", LogPace.Often,
@@ -61,7 +62,9 @@ internal static class WhipStand
         float bestVol = 0f;
         foreach (MeshFilter mf in stand.GetComponentsInChildren<MeshFilter>())
         {
-            var sz = mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, mf.transform.lossyScale) : Vector3.zero;
+            Vector3 sz = mf.sharedMesh != null
+                ? Vector3.Scale(mf.sharedMesh.bounds.size, mf.transform.lossyScale)
+                : Vector3.zero;
             float vol = sz.x * sz.y * sz.z;
             if (mf.sharedMesh != null && !mf.transform.IsChildOf(whip) && vol > bestVol)
             {
@@ -103,7 +106,8 @@ internal static class WhipStand
         float minOut = thin * 0.5f + StandClearance;
         if (outward < minOut)
         {
-            ModLog.Verbose("WhipMotion: " + stand.name + ": " + outward.ToString("0.000", CultureInfo.InvariantCulture) +
+            ModLog.Verbose("WhipMotion: " + stand.name + ": " +
+                           outward.ToString("0.000", CultureInfo.InvariantCulture) +
                            " m in front of the board middle is inside the whip's thickness - lifted to " +
                            minOut.ToString("0.000", CultureInfo.InvariantCulture) + " m");
             outward = minOut;
@@ -131,13 +135,17 @@ internal static class WhipStand
         Vector3 target = boardCentre + n * outward;
         Vector3 move = target - mid;
         transform.position += move;
-        ModLog.Verbose("WhipMotion: laid into " + stand.name + " board '" + board.name + "' (" + size.ToString("F2", CultureInfo.InvariantCulture) +
-                       " m, normal " + n.ToString("F2", CultureInfo.InvariantCulture) + ", " + outward.ToString("0.000", CultureInfo.InvariantCulture)
+        ModLog.Verbose("WhipMotion: laid into " + stand.name + " board '" + board.name + "' (" +
+                       size.ToString("F2", CultureInfo.InvariantCulture) +
+                       " m, normal " + n.ToString("F2", CultureInfo.InvariantCulture) + ", " +
+                       outward.ToString("0.000", CultureInfo.InvariantCulture)
                        + " m in front): handle " + StandHandleTiltDeg + " deg below the board's horizontal, moved " +
-                       move.magnitude.ToString("0.000", CultureInfo.InvariantCulture) + " m to centre coil + grip on the board");
+                       move.magnitude.ToString("0.000", CultureInfo.InvariantCulture) +
+                       " m to centre coil + grip on the board");
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipStand.Pose", LogPace.Often, $"WhipStand.Pose: returns {n} (stand {stand}, board {board})");
+            ModLog.Every("WhipStand.Pose", LogPace.Often,
+                $"WhipStand.Pose: returns {n} (stand {stand}, board {board})");
         }
 
         return n;

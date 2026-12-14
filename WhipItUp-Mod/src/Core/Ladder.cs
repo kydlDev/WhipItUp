@@ -1,10 +1,10 @@
 // Ladder.cs - The rank ladder shared by every weapon family (D-005, D-006)
 
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
-using System;
 using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
@@ -134,7 +134,8 @@ internal static class Ladder
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("Ingredient.Resolve", LogPace.Often, $"Ingredient.Resolve(ingredient={ingredient}, exists={exists})");
+            RuleLog.Every("Ingredient.Resolve", LogPace.Often,
+                $"Ingredient.Resolve(ingredient={ingredient}, exists={exists})");
         }
 
         string resolveResult = FirstExisting(ingredient.Candidates, exists) ?? ingredient.Item;
@@ -231,7 +232,8 @@ internal static class Ladder
         string prefabName = family + "_V" + rank;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("Ladder.PrefabName:220", LogPace.Often, $"Ladder.PrefabName: returns {prefabName} (line 220)");
+            RuleLog.Every("Ladder.PrefabName:220", LogPace.Often,
+                $"Ladder.PrefabName: returns {prefabName} (line 220)");
         }
 
         return prefabName;
@@ -267,7 +269,8 @@ internal static class Ladder
         float cropBlunt = CropBlunt(rank) + CropBleedPerSecond(rank);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("Ladder.PaddleBlunt:240", LogPace.Often, $"Ladder.PaddleBlunt: returns {cropBlunt} (line 240)");
+            RuleLog.Every("Ladder.PaddleBlunt:240", LogPace.Often,
+                $"Ladder.PaddleBlunt: returns {cropBlunt} (line 240)");
         }
 
         return cropBlunt;
@@ -278,7 +281,8 @@ internal static class Ladder
         float durabilityResult = BaseDurability + DurabilityStepPerRank * Index(rank);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("Ladder.Durability:246", LogPace.Often, $"Ladder.Durability: returns {durabilityResult} (line 246)");
+            RuleLog.Every("Ladder.Durability:246", LogPace.Often,
+                $"Ladder.Durability: returns {durabilityResult} (line 246)");
         }
 
         return durabilityResult;
@@ -309,9 +313,12 @@ internal static class Ladder
         for (int rank = 1; rank <= Ranks; rank++)
         {
             int i = rank - 1;
-            yield return PrefabName(family, rank) + ": blunt " + blunt(rank).ToString("0.#", CultureInfo.InvariantCulture) + " (+" +
-                         BluntPerLevel.ToString("0.#", CultureInfo.InvariantCulture) + "/level, max q" + MaxQuality + " "
-                         + (blunt(rank) + BluntPerLevel * (MaxQuality - 1)).ToString("0.#", CultureInfo.InvariantCulture) + "), stagger " +
+            yield return PrefabName(family, rank) + ": blunt " +
+                         blunt(rank).ToString("0.#", CultureInfo.InvariantCulture) + " (+" +
+                         BluntPerLevel.ToString("0.#", CultureInfo.InvariantCulture) + "/level, max q" + MaxQuality +
+                         " "
+                         + (blunt(rank) + BluntPerLevel * (MaxQuality - 1)).ToString("0.#",
+                             CultureInfo.InvariantCulture) + "), stagger " +
                          Stagger[i] + ", knockback " + Knockback[i] + ", stamina " + Stamina[i]
                          + ", block " + BlockArmor[i] + " (parry x" + ParryBonus + "), durability " + Durability(rank) +
                          " (+" + DurabilityPerLevel + "/level), "
@@ -322,7 +329,8 @@ internal static class Ladder
     }
 
     [SuppressMessage("Major Code Smell", "S3898:Value types should implement IEquatable<T>",
-        Justification = "Ingredient is a read-only recipe line that is never compared or used as a key; no equality is needed")]
+        Justification =
+            "Ingredient is a read-only recipe line that is never compared or used as a key; no equality is needed")]
     internal struct Ingredient
     {
         private const int Number2 = 2;
@@ -346,7 +354,8 @@ internal static class Ladder
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("Ingredient.Ingredient", LogPace.Often, $"Ingredient.Ingredient(item={item}, amount={amount})");
+                RuleLog.Every("Ingredient.Ingredient", LogPace.Often,
+                    $"Ingredient.Ingredient(item={item}, amount={amount})");
             }
 
             Item = item;

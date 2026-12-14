@@ -1,4 +1,5 @@
 // WhipCoil.cs - the idle coil of a whip visual: its points, its health check and the grab helix
+
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -88,7 +89,8 @@ internal sealed class WhipCoil
         Vector3 coilDownResult = down.normalized;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipCoil.CoilDown:450", LogPace.Often, $"WhipCoil.CoilDown: returns {coilDownResult} (line 450)");
+            ModLog.Every("WhipCoil.CoilDown:450", LogPace.Often,
+                $"WhipCoil.CoilDown: returns {coilDownResult} (line 450)");
         }
 
         return coilDownResult;
@@ -164,7 +166,8 @@ internal sealed class WhipCoil
         if (wanted < minR && !_radiusWarned)
         {
             ModLog.Warn("WhipCoil: CoilRadius " + wanted.ToString("0.000", CultureInfo.InvariantCulture) +
-                        " m is smaller than half the longest bone (" + longest.ToString("0.000", CultureInfo.InvariantCulture) + " m) - using " +
+                        " m is smaller than half the longest bone (" +
+                        longest.ToString("0.000", CultureInfo.InvariantCulture) + " m) - using " +
                         minR.ToString("0.000", CultureInfo.InvariantCulture) + " m");
         }
 
@@ -263,20 +266,27 @@ internal sealed class WhipCoil
             : 0f;
         bool mismatchOk = ModLog.Check("WhipCoil: coil bone/node mismatch", chains.LastMismatch, 0.0,
             CoilMismatchTolerance, "m");
-        bool turnOk = ModLog.Check("WhipCoil: coil max bone turn (radius " + _radiusUsed.ToString("0.000", CultureInfo.InvariantCulture) +
+        bool turnOk = ModLog.Check("WhipCoil: coil max bone turn (radius " +
+                                   _radiusUsed.ToString("0.000", CultureInfo.InvariantCulture) +
                                    " m, longest bone "
-                                   + _longest.ToString("0.000", CultureInfo.InvariantCulture) + " m)", chains.LastMaxTurn, expectedTurn,
+                                   + _longest.ToString("0.000", CultureInfo.InvariantCulture) + " m)",
+            chains.LastMaxTurn, expectedTurn,
             CoilTurnToleranceDeg, "deg");
         ModLog.Verbose("WhipCoil: coil - radius setting " + ModSettings.WhipCoilRadius.Value + " m, used " +
                        _radiusUsed.ToString("0.000", CultureInfo.InvariantCulture)
-                       + " m, bone 0-1 " + chains.SegmentLength(0, 1).ToString("0.000", CultureInfo.InvariantCulture) + " m, lossyScale " +
-                       visual.lossyScale.ToString("F2", CultureInfo.InvariantCulture) + " (info only, not used for sizing)");
+                       + " m, bone 0-1 " + chains.SegmentLength(0, 1).ToString("0.000", CultureInfo.InvariantCulture) +
+                       " m, lossyScale " +
+                       visual.lossyScale.ToString("F2", CultureInfo.InvariantCulture) +
+                       " (info only, not used for sizing)");
         LastOk = mismatchOk && turnOk;
         LastAt = Time.time;
-        LastDetail = "mismatch " + chains.LastMismatch.ToString("0.000", CultureInfo.InvariantCulture) + " m (expected 0 +- " +
-                         CoilMismatchTolerance + "), max bone turn "
-                         + chains.LastMaxTurn.ToString("0.0", CultureInfo.InvariantCulture) + " deg (expected " + expectedTurn.ToString("0.0", CultureInfo.InvariantCulture) +
-                         " +- " + CoilTurnToleranceDeg + "), radius " + _radiusUsed.ToString("0.000", CultureInfo.InvariantCulture) + " m";
+        LastDetail = "mismatch " + chains.LastMismatch.ToString("0.000", CultureInfo.InvariantCulture) +
+                     " m (expected 0 +- " +
+                     CoilMismatchTolerance + "), max bone turn "
+                     + chains.LastMaxTurn.ToString("0.0", CultureInfo.InvariantCulture) + " deg (expected " +
+                     expectedTurn.ToString("0.0", CultureInfo.InvariantCulture) +
+                     " +- " + CoilTurnToleranceDeg + "), radius " +
+                     _radiusUsed.ToString("0.000", CultureInfo.InvariantCulture) + " m";
         bool logCoilHealth = mismatchOk && turnOk;
         if (RuleLog.IsOn())
         {

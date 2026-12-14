@@ -1,8 +1,8 @@
 // ModSettings.cs - All settings in one place (user rule, every mod)
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -24,18 +24,6 @@ internal static class ModSettings
 {
     private const int Number2 = 2;
     private const float Epsilon6 = 1e-6f;
-
-    // [General]
-    internal static ConfigEntry<bool> EnableMod { get; private set; }
-
-    // [Paddle] / [Flogger] / [Whip] / [Viewer]: one Enable per functionality (D-074)
-    internal static ConfigEntry<bool> PaddleEnable { get; private set; }
-    internal static ConfigEntry<bool> FloggerEnable { get; private set; }
-    internal static ConfigEntry<bool> WhipEnable { get; private set; }
-    internal static ConfigEntry<bool> ViewerEnable { get; private set; }
-
-    // [DebugLog]
-    internal static ConfigEntry<bool> DebugLog { get; private set; }
 
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- Weapon sounds (whoosh = swing, slap = hit). Live: a change applies to the
@@ -285,6 +273,18 @@ internal static class ModSettings
         }
     }
 
+    // [General]
+    internal static ConfigEntry<bool> EnableMod { get; private set; }
+
+    // [Paddle] / [Flogger] / [Whip] / [Viewer]: one Enable per functionality (D-074)
+    internal static ConfigEntry<bool> PaddleEnable { get; private set; }
+    internal static ConfigEntry<bool> FloggerEnable { get; private set; }
+    internal static ConfigEntry<bool> WhipEnable { get; private set; }
+    internal static ConfigEntry<bool> ViewerEnable { get; private set; }
+
+    // [DebugLog]
+    internal static ConfigEntry<bool> DebugLog { get; private set; }
+
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects, no menus; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
 
@@ -436,11 +436,13 @@ internal static class ModSettings
         if (RuleLog.IsOn())
         {
             ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", paddle " + PaddleOn + ", flogger " +
-                           FloggerOn + ", whip " + WhipOn + ", skill " + SkillOn + ", viewer " + ViewerOn + ", debug log " +
+                           FloggerOn + ", whip " + WhipOn + ", skill " + SkillOn + ", viewer " + ViewerOn +
+                           ", debug log " +
                            DebugLog.Value + ")");
         }
 
-        return Array.TrueForAll(new object[] { EnableMod, PaddleEnable, FloggerEnable, WhipEnable, ViewerEnable, DebugLog },
+        return Array.TrueForAll(
+            new object[] { EnableMod, PaddleEnable, FloggerEnable, WhipEnable, ViewerEnable, DebugLog },
             entry => entry != null);
     }
 }

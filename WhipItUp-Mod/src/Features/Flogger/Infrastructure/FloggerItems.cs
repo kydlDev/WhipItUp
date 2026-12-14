@@ -1,7 +1,7 @@
 // FloggerItems.cs - The Flogger family (T-008, T-009)
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using WhipItUp.Core;
@@ -82,8 +82,10 @@ internal sealed class FloggerItems : WeaponFamily
         SE_WhipItUpBleed se = Bleed.Create(name, bleed, Ladder.BleedSeconds);
         shared.m_attackStatusEffect = se;
         shared.m_attackStatusEffectChance = se != null ? 1f : 0f;
-        ModLog.Verbose("FloggerItems: " + name + " slash " + slash.ToString("0.#", CultureInfo.InvariantCulture) + " + bleed " +
-                       bleed.ToString("0.#", CultureInfo.InvariantCulture) + "/s for " + Ladder.BleedSeconds + " s (effect " +
+        ModLog.Verbose("FloggerItems: " + name + " slash " + slash.ToString("0.#", CultureInfo.InvariantCulture) +
+                       " + bleed " +
+                       bleed.ToString("0.#", CultureInfo.InvariantCulture) + "/s for " + Ladder.BleedSeconds +
+                       " s (effect " +
                        (se != null ? se.name : "none") + ")");
         bool applyDamage = Mathf.Approximately(shared.m_damages.m_slash, slash) && se != null;
         if (RuleLog.IsOn())

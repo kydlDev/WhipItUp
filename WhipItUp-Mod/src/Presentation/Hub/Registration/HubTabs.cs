@@ -1,7 +1,7 @@
 // HubTabs.cs - The mod's menu = tabs in the KY hub of KydlCore (F6)
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -55,7 +55,8 @@ internal static class HubTabs
             1, 10);
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose("HubTabs: weapon tabs registered viewer " + (viewer != null) + ", details " + (details != null));
+            ModLog.Verbose("HubTabs: weapon tabs registered viewer " + (viewer != null) + ", details " +
+                           (details != null));
         }
 
         return viewer != null && details != null;

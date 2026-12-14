@@ -18,6 +18,7 @@ internal static class WeaponViewerScene
 {
     /// Layers tried first (high, unnamed ones); the first that has no name in the game is used.
     private const int FirstLayer = 31;
+
     private const int LastLayer = 24;
 
     /// Expected outcome: a rig (never null; with no free layer it uses the last one tried and says so).
@@ -28,9 +29,11 @@ internal static class WeaponViewerScene
         bool mainSees = main != null && (main.cullingMask & (1 << layer)) != 0;
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose("WeaponViewerScene: layer " + layer + " ('" + LayerMask.LayerToName(layer) + "'), main camera " +
+            ModLog.Verbose("WeaponViewerScene: layer " + layer + " ('" + LayerMask.LayerToName(layer) +
+                           "'), main camera " +
                            (main != null
-                               ? "'" + main.name + "' far clip " + main.farClipPlane.ToString("0", CultureInfo.InvariantCulture) + " m, sees the layer " +
+                               ? "'" + main.name + "' far clip " +
+                                 main.farClipPlane.ToString("0", CultureInfo.InvariantCulture) + " m, sees the layer " +
                                  mainSees + ", rendering path " + main.actualRenderingPath +
                                  " (deferred ignores light masks above 4 layers: D-077 F-1)"
                                : "none")

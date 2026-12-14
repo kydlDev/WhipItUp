@@ -1,7 +1,7 @@
 // WhipGrabProbe.cs - T-020 (D-101) diagnosis, debug log only
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -34,7 +34,8 @@ internal static class WhipGrabProbe
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipGrabProbe.Prefix", LogPace.Often,
-                $"WhipGrabProbe.Prefix: whip attack 2 of the local player {who != null} - inputs (__instance={__instance})");
+                $"WhipGrabProbe.Prefix: whip attack 2 of the local player {who != null} - inputs " +
+                $"(__instance={__instance})");
         }
 
         if (who != null)

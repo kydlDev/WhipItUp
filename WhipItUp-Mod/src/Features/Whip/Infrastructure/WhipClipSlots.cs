@@ -1,4 +1,5 @@
 // WhipClipSlots.cs - which vanilla animator clips the whip replaces, and the override controller that does it
+
 using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
@@ -108,7 +109,8 @@ internal static class WhipClipSlots
                 list[i] = new KeyValuePair<AnimationClip, AnimationClip>(key, clip);
                 found.Add(slot.Key);
                 replaced++;
-                ModLog.Verbose("WhipClipSlots: slot " + key.name + " (" + key.length.ToString("0.000", CultureInfo.InvariantCulture) + " s) -> " +
+                ModLog.Verbose("WhipClipSlots: slot " + key.name + " (" +
+                               key.length.ToString("0.000", CultureInfo.InvariantCulture) + " s) -> " +
                                clip.name);
             }
             else if (slot == null && key != null)
@@ -134,7 +136,8 @@ internal static class WhipClipSlots
             if (!found.Contains(slot.Key))
             {
                 ModLog.Warn("WhipClipSlots: the game's controller '" + original.name + "' has no clip '" + slot.Name +
-                            "' of " + slot.Length.ToString("0.000", CultureInfo.InvariantCulture) + " s - its whip clip is not used (game update?)");
+                            "' of " + slot.Length.ToString("0.000", CultureInfo.InvariantCulture) +
+                            " s - its whip clip is not used (game update?)");
             }
         }
 

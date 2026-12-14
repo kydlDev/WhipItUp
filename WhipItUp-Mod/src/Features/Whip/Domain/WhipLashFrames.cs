@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
@@ -15,8 +14,6 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WhipLashFrames
 {
-    private const int Number22 = 2;
-
     private const int Number2 = 2;
 
     private readonly Dictionary<string, Clip> _clips = new(StringComparer.Ordinal);

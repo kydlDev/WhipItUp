@@ -13,7 +13,8 @@ internal static class HitStopMath
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("HitStopMath.Duration", LogPace.Often, $"HitStopMath.Duration(vanilla={vanilla}, setting={setting})");
+            RuleLog.Every("HitStopMath.Duration", LogPace.Often,
+                $"HitStopMath.Duration(vanilla={vanilla}, setting={setting})");
         }
 
         // Stryker disable once Equality : for a vanilla value of exactly 0 the clamp below also gives 0

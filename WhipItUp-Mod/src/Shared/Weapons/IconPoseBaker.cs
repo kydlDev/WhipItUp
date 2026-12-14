@@ -1,4 +1,5 @@
 // IconPoseBaker.cs - bakes the icon-pose mesh of a skinned weapon model once per item and shares it
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -35,7 +36,8 @@ internal sealed class IconPoseBaker
         long boneKeyResult = boneKey;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("IconPoseBaker.BoneKey:74", LogPace.Often, $"IconPoseBaker.BoneKey: returns {boneKeyResult} (line 74)");
+            ModLog.Every("IconPoseBaker.BoneKey:74", LogPace.Often,
+                $"IconPoseBaker.BoneKey: returns {boneKeyResult} (line 74)");
         }
 
         return boneKeyResult;
@@ -121,7 +123,8 @@ internal sealed class IconPoseBaker
             Mesh bakePosed = baked;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IconPoseBaker.BakePosed:149", LogPace.Often, $"IconPoseBaker.BakePosed: returns {bakePosed} (line 149)");
+                ModLog.Every("IconPoseBaker.BakePosed:149", LogPace.Often,
+                    $"IconPoseBaker.BakePosed: returns {bakePosed} (line 149)");
             }
 
             return bakePosed;

@@ -1,7 +1,7 @@
 // GrabPullPatch.cs - Attack 2 of a whip
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -29,7 +29,8 @@ internal static class GrabPullPatch
         if (RuleLog.IsOn())
         {
             ModLog.Every("GrabPullPatch.Prefix", LogPace.Often,
-                $"GrabPullPatch.Prefix: whip attack 2 {attacker != null} - inputs (__instance={__instance}, hit={hit})");
+                $"GrabPullPatch.Prefix: whip attack 2 {attacker != null} - inputs (__instance={__instance}, " +
+                $"hit={hit})");
         }
 
         if (attacker != null)
@@ -46,7 +47,8 @@ internal static class GrabPullPatch
                 wraps++;
             }
 
-            ModLog.Verbose("Whip: attack 2 grabbed " + __instance.name + " at " + dist.ToString("0.0", CultureInfo.InvariantCulture) + " m, pull " +
+            ModLog.Verbose("Whip: attack 2 grabbed " + __instance.name + " at " +
+                           dist.ToString("0.0", CultureInfo.InvariantCulture) + " m, pull " +
                            hit.m_pushForce + " toward " + attacker.name + " (" + wraps + " lash visual(s))");
         }
     }
@@ -54,7 +56,7 @@ internal static class GrabPullPatch
     /// The attacker when it hit another character with the whip's attack 2; otherwise null.
     private static Humanoid WhipAttacker(Character target, HitData hit)
     {
-        var attacker = hit != null && target != null ? hit.GetAttacker() as Humanoid : null;
+        Humanoid attacker = hit != null && target != null ? hit.GetAttacker() as Humanoid : null;
         bool secondary = attacker != null && attacker != target && SecondaryRef(attacker);
         ItemDrop.ItemData weapon = secondary ? attacker.GetCurrentWeapon() : null;
         GameObject prefab = weapon != null ? weapon.m_dropPrefab : null;

@@ -81,8 +81,8 @@ internal sealed class BackhandRoll : MonoBehaviour
         return phase;
     }
 
-    /// Where the backhand roll is. Expected outcome: "idle" (no roll item or no roll state), "wind-up" or "done" (weight
-    /// 0), or null while the hand is being rolled (t and w then say how far).
+    /// Where the backhand roll is. Expected outcome: "idle" (no roll item or no roll state), "wind-up" or "done"
+    /// (weight 0), or null while the hand is being rolled (t and w then say how far).
     private string Evaluate(out VisEquipment vis, out float t, out float w)
     {
         vis = VisRef(_player);
@@ -199,7 +199,8 @@ internal sealed class BackhandRoll : MonoBehaviour
             float weightResult = Mathf.SmoothStep(0f, 1f, (t - a) / Mathf.Max(0.001f, b - a));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BackhandRoll.Weight:216", LogPace.Often, $"BackhandRoll.Weight: returns {weightResult} (line 216)");
+                ModLog.Every("BackhandRoll.Weight:216", LogPace.Often,
+                    $"BackhandRoll.Weight: returns {weightResult} (line 216)");
             }
 
             return weightResult;
@@ -219,7 +220,8 @@ internal sealed class BackhandRoll : MonoBehaviour
         float weightValue = Mathf.SmoothStep(1f, 0f, (t - c) / Mathf.Max(0.001f, d - c));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BackhandRoll.Weight:237", LogPace.Often, $"BackhandRoll.Weight: returns {weightValue} (line 237)");
+            ModLog.Every("BackhandRoll.Weight:237", LogPace.Often,
+                $"BackhandRoll.Weight: returns {weightValue} (line 237)");
         }
 
         return weightValue;
@@ -240,7 +242,8 @@ internal sealed class BackhandRoll : MonoBehaviour
 
         _phase = phase;
         ModLog.Verbose("BackhandRoll: " + (_player != null ? _player.GetPlayerName() : "?") + " " + phase + " at t " +
-                       t.ToString("0.00", CultureInfo.InvariantCulture) + " (weight " + w.ToString("0.00", CultureInfo.InvariantCulture)
+                       t.ToString("0.00", CultureInfo.InvariantCulture) + " (weight " +
+                       w.ToString("0.00", CultureInfo.InvariantCulture)
                        + ", angle " + ModSettings.BackhandAngle.Value + " around " + ModSettings.BackhandAxis + ")");
     }
 }

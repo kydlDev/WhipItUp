@@ -1,8 +1,8 @@
 // WeaponArt.cs - One weapon family's art from the mod's AssetBundle (built by WhipItUp-Unity, assets under ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System;
 using KydlCore.Common;
 using UnityEngine;
 using WhipItUp.Core;
@@ -37,9 +37,10 @@ internal sealed class WeaponArt
     /// Skinned models only.
     internal Action<Transform, Transform[]> PoseForIcon;
 
+    private Texture2D _metalGloss;
+
     private GameObject _model;
     private Texture2D _normal;
-    private Texture2D _metalGloss;
 
     internal WeaponArt(string family)
     {
@@ -337,7 +338,8 @@ internal sealed class WeaponArt
         if (RuleLog.IsOn())
         {
             ModLog.Every("WeaponArt.CreateIconSource", LogPace.Often,
-                $"WeaponArt.CreateIconSource: returns {createIconSource} - inputs (itemPrefab={itemPrefab}, name={name}, iconPose={iconPose})");
+                $"WeaponArt.CreateIconSource: returns {createIconSource} - inputs (itemPrefab={itemPrefab}, " +
+                $"name={name}, iconPose={iconPose})");
         }
 
         return createIconSource;
@@ -385,8 +387,10 @@ internal sealed class WeaponArt
         }
 
         _visuals.RemoveAll(t => t == null);
-        ModLog.Verbose("WeaponArt: " + Family + " alignment rot " + rotation + " grip " + grip.ToString("0.###", CultureInfo.InvariantCulture) +
-                       " scale " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " -> " + done + " visual(s), " + gone +
+        ModLog.Verbose("WeaponArt: " + Family + " alignment rot " + rotation + " grip " +
+                       grip.ToString("0.###", CultureInfo.InvariantCulture) +
+                       " scale " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " -> " + done +
+                       " visual(s), " + gone +
                        " destroyed one(s) dropped");
         bool applyAlignment = _visuals.Count == done;
         if (RuleLog.IsOn())

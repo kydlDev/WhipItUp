@@ -1,4 +1,5 @@
 // LashReader.cs - reads the lines of whip_lash_frames.txt into clips (bad lines are skipped and logged)
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

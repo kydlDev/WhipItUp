@@ -1,7 +1,7 @@
 // WhipHitStop.cs - T-019 (D-098 / D-099)
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -50,12 +50,14 @@ internal static class WhipHitStopPatch
 
         float vanilla = duration;
         duration = HitStopMath.Duration(vanilla, ModSettings.WhipHitStop.Value);
-        ModLog.Verbose("Whip: hit-stop " + vanilla.ToString("0.###", CultureInfo.InvariantCulture) + " s -> " + duration.ToString("0.###", CultureInfo.InvariantCulture) + " s (" +
+        ModLog.Verbose("Whip: hit-stop " + vanilla.ToString("0.###", CultureInfo.InvariantCulture) + " s -> " +
+                       duration.ToString("0.###", CultureInfo.InvariantCulture) + " s (" +
                        prefab.name + ")");
         bool prefix = duration > 0.0005f;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipHitStopPatch.Prefix:51", LogPace.Often, $"WhipHitStopPatch.Prefix: returns {prefix} (line 51)");
+            ModLog.Every("WhipHitStopPatch.Prefix:51", LogPace.Often,
+                $"WhipHitStopPatch.Prefix: returns {prefix} (line 51)");
         }
 
         return prefix;

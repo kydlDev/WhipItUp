@@ -1,8 +1,8 @@
 // WeaponStatsReader.cs - Game side of the Details tab
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -25,7 +25,9 @@ internal static class WeaponStatsReader
     /// not there yet, e.g. in the main menu. Expected outcome: a WeaponStats that describes the same family and rank,
     /// or null.
     [SuppressMessage("Major Code Smell", "S1696:NullReferenceException should not be caught",
-        Justification = "Item data of other mods can be half set up; one missing field must not break the whole menu, and the exception is logged")]
+        Justification =
+            "Item data of other mods can be half set up; one missing field must not break the whole menu, and the " +
+            "exception is logged")]
     internal static WeaponStats Read(string family, int rank)
     {
         string name = Weapons.Ladder.PrefabName(family, rank);
@@ -282,7 +284,8 @@ internal static class WeaponStatsReader
         string nResult = v.ToString("0.##", CultureInfo.InvariantCulture);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WeaponStatsReader.N:266", LogPace.Often, $"WeaponStatsReader.N: returns {nResult} (line 266)");
+            ModLog.Every("WeaponStatsReader.N:266", LogPace.Often,
+                $"WeaponStatsReader.N: returns {nResult} (line 266)");
         }
 
         return nResult;

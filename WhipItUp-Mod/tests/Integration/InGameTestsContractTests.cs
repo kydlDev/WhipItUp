@@ -1,4 +1,5 @@
-// InGameTestsContractTests.cs - The mod's in-game tests (src/Testing/InGameTests.cs) are found by Kydl.GameProbe by NAME and ...
+// InGameTestsContractTests.cs - The mod's in-game tests (src/Testing/InGameTests.cs) are found by Kydl.GameProbe by
+// NAME and ...
 
 using System;
 using System.Linq;

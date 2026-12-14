@@ -98,7 +98,8 @@ internal sealed class WeaponViewerRig : IWeaponScene
             RenderingPath.Forward; // light culling masks + MSAA only work in forward (the game may run deferred)
 
         AddLight(camGo.transform, "KeyLight", new Vector3(25f, 30f, 0f), Number1p1); // from up-left behind the camera
-        AddLight(camGo.transform, "FillLight", new Vector3(-Number10, -Number45, 0f), Number0p45); // softer from the right
+        AddLight(camGo.transform, "FillLight", new Vector3(-Number10, -Number45, 0f),
+            Number0p45); // softer from the right
         Log("WeaponViewerRig: made at " + V(Park) + ", layer " + _layer + ", fov " + FieldOfView + " deg, background " +
             background + ", " + _settings);
     }
@@ -133,112 +134,6 @@ internal sealed class WeaponViewerRig : IWeaponScene
         }
 
         return shown;
-    }
-
-    /// The model of the last weapon goes away (inactive now: Destroy only happens at the frame's end).
-    private void DiscardModel()
-    {
-        if (_model != null)
-        {
-            _model.SetActive(false);
-            Object.Destroy(_model);
-            _model = null;
-        }
-    }
-
-    /// Asks the model maker for the weapon's model; a maker that throws gives no model.
-    private GameObject MakeModel(WeaponInfo weapon, bool coiled)
-    {
-        GameObject model = null;
-        Log("WeaponViewerRig: making the model of " + weapon + " in the " + (coiled ? "coiled" : "rest") + " pose");
-        try
-        {
-            model = _makeModel != null ? _makeModel(weapon, coiled) : null;
-        }
-        catch (Exception e)
-        {
-            Log("WeaponViewerRig: making the model of " + weapon + " failed: " + e.GetType().Name + ": " + e.Message);
-        }
-
-        return model;
-    }
-
-    /// Puts the model on the pivot, longest side across the view, its centre on the pivot. False without renderers.
-    private bool Place(GameObject model, WeaponInfo weapon, bool coiled)
-    {
-        _model = model;
-        _pivot.transform.localRotation = Quaternion.identity;
-        _model.transform.SetParent(_pivot.transform, false);
-        _model.transform.localPosition = Vector3.zero;
-        _model.transform.localRotation = Quaternion.identity;
-        int renderers = Prepare(_model);
-        if (renderers == 0)
-        {
-            Log("WeaponViewerRig: " + weapon + " model has no renderers - nothing to see");
-        }
-        else
-        {
-            Bounds raw = WorldBounds(_model);
-            // the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the right),
-            // Z-long ones 90 deg around Y
-            string axis = LongestAxis(raw.size);
-            _model.transform.localRotation = LayRotation(axis);
-            Bounds laid = WorldBounds(_model);
-            _model.transform.position -=
-                laid.center - _pivot.transform.position; // the weapon's centre on the pivot (the orbit's centre)
-            Bounds placed = WorldBounds(_model);
-            _halfWidth = placed.extents.x;
-            _halfHeight =
-                Mathf.Max(placed.extents.y, placed.extents.z); // y or z can face the camera after turning: keep the bigger
-            _radius = placed.extents.magnitude;
-            Log("WeaponViewerRig: showing " + weapon + " (" + (coiled ? "coiled" : "rest pose") + "): " + renderers +
-                " renderer(s), size " + V(raw.size) + " m, longest axis " + axis
-                + " laid across, centre offset " + V(placed.center - _pivot.transform.position) + " m, half width " +
-                F(_halfWidth) + " / height " + F(_halfHeight)
-                + " / radius " + F(_radius) + " m");
-        }
-
-        return renderers > 0;
-    }
-
-    /// The turn that puts the longest axis across the view.
-    private static Quaternion LayRotation(string axis)
-    {
-        Quaternion lay = Quaternion.identity;
-        if (axis == "Y")
-        {
-            lay = Quaternion.Euler(0f, 0f, -QuarterTurnDegrees);
-        }
-        else if (axis == "Z")
-        {
-            lay = Quaternion.Euler(0f, QuarterTurnDegrees, 0f);
-        }
-        else
-        {
-            // X already lies across the view
-        }
-
-        return lay;
-    }
-
-    /// "Y", "Z" or "X": the longest side of the box (Y wins a tie with Z, either wins a tie with X).
-    private static string LongestAxis(Vector3 size)
-    {
-        string axis = "X";
-        if (size.y >= size.x && size.y >= size.z)
-        {
-            axis = "Y";
-        }
-        else if (size.z >= size.x && size.z >= size.y)
-        {
-            axis = "Z";
-        }
-        else
-        {
-            // X is the longest axis: the model already lies along it
-        }
-
-        return axis;
     }
 
     public bool Resize(int widthPx, int heightPx)
@@ -338,6 +233,113 @@ internal sealed class WeaponViewerRig : IWeaponScene
         _model = null;
         _camera = null;
         Log("WeaponViewerRig: disposed after " + _renders + " render(s)");
+    }
+
+    /// The model of the last weapon goes away (inactive now: Destroy only happens at the frame's end).
+    private void DiscardModel()
+    {
+        if (_model != null)
+        {
+            _model.SetActive(false);
+            Object.Destroy(_model);
+            _model = null;
+        }
+    }
+
+    /// Asks the model maker for the weapon's model; a maker that throws gives no model.
+    private GameObject MakeModel(WeaponInfo weapon, bool coiled)
+    {
+        GameObject model = null;
+        Log("WeaponViewerRig: making the model of " + weapon + " in the " + (coiled ? "coiled" : "rest") + " pose");
+        try
+        {
+            model = _makeModel != null ? _makeModel(weapon, coiled) : null;
+        }
+        catch (Exception e)
+        {
+            Log("WeaponViewerRig: making the model of " + weapon + " failed: " + e.GetType().Name + ": " + e.Message);
+        }
+
+        return model;
+    }
+
+    /// Puts the model on the pivot, longest side across the view, its centre on the pivot. False without renderers.
+    private bool Place(GameObject model, WeaponInfo weapon, bool coiled)
+    {
+        _model = model;
+        _pivot.transform.localRotation = Quaternion.identity;
+        _model.transform.SetParent(_pivot.transform, false);
+        _model.transform.localPosition = Vector3.zero;
+        _model.transform.localRotation = Quaternion.identity;
+        int renderers = Prepare(_model);
+        if (renderers == 0)
+        {
+            Log("WeaponViewerRig: " + weapon + " model has no renderers - nothing to see");
+        }
+        else
+        {
+            Bounds raw = WorldBounds(_model);
+            // the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the right),
+            // Z-long ones 90 deg around Y
+            string axis = LongestAxis(raw.size);
+            _model.transform.localRotation = LayRotation(axis);
+            Bounds laid = WorldBounds(_model);
+            _model.transform.position -=
+                laid.center - _pivot.transform.position; // the weapon's centre on the pivot (the orbit's centre)
+            Bounds placed = WorldBounds(_model);
+            _halfWidth = placed.extents.x;
+            _halfHeight =
+                Mathf.Max(placed.extents.y,
+                    placed.extents.z); // y or z can face the camera after turning: keep the bigger
+            _radius = placed.extents.magnitude;
+            Log("WeaponViewerRig: showing " + weapon + " (" + (coiled ? "coiled" : "rest pose") + "): " + renderers +
+                " renderer(s), size " + V(raw.size) + " m, longest axis " + axis
+                + " laid across, centre offset " + V(placed.center - _pivot.transform.position) + " m, half width " +
+                F(_halfWidth) + " / height " + F(_halfHeight)
+                + " / radius " + F(_radius) + " m");
+        }
+
+        return renderers > 0;
+    }
+
+    /// The turn that puts the longest axis across the view.
+    private static Quaternion LayRotation(string axis)
+    {
+        Quaternion lay = Quaternion.identity;
+        if (axis == "Y")
+        {
+            lay = Quaternion.Euler(0f, 0f, -QuarterTurnDegrees);
+        }
+        else if (axis == "Z")
+        {
+            lay = Quaternion.Euler(0f, QuarterTurnDegrees, 0f);
+        }
+        else
+        {
+            // X already lies across the view
+        }
+
+        return lay;
+    }
+
+    /// "Y", "Z" or "X": the longest side of the box (Y wins a tie with Z, either wins a tie with X).
+    private static string LongestAxis(Vector3 size)
+    {
+        string axis = "X";
+        if (size.y >= size.x && size.y >= size.z)
+        {
+            axis = "Y";
+        }
+        else if (size.z >= size.x && size.z >= size.y)
+        {
+            axis = "Z";
+        }
+        else
+        {
+            // X is the longest axis: the model already lies along it
+        }
+
+        return axis;
     }
 
     private void AddLight(Transform parent, string name, Vector3 euler, float intensity)

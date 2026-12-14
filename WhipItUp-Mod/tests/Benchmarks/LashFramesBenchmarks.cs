@@ -12,11 +12,11 @@ namespace WhipItUp.Benchmarks;
 [MemoryDiagnoser]
 public class LashFramesBenchmarks
 {
+    private string _clip;
     private WhipLashFrames _frames;
     private int _node;
     private float _t;
     private string _text;
-    private string _clip;
 
     [GlobalSetup]
     public void Setup()

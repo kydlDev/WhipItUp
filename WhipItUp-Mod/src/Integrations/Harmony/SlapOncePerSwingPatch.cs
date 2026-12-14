@@ -1,4 +1,5 @@
-// SlapOncePerSwingPatch.cs - The game creates a weapon's hit effect once per object a swing hits, so hitting two targets ...
+// SlapOncePerSwingPatch.cs - The game creates a weapon's hit effect once per object a swing hits, so hitting two
+// targets ...
 
 using System.Globalization;
 using HarmonyLib;
@@ -36,7 +37,8 @@ internal static class SlapOncePerSwingPatch
         }
 
         ModLog.Verbose("Sound: frame " + Time.frameCount + " " + why + (duplicate
-            ? " - a slap played " + (now - LastSlapTime).ToString("0.00", CultureInfo.InvariantCulture) + " s ago, not doubled"
+            ? " - a slap played " + (now - LastSlapTime).ToString("0.00", CultureInfo.InvariantCulture) +
+              " s ago, not doubled"
             : " - plays"));
         bool tryClaim = !duplicate;
         if (RuleLog.IsOn())
@@ -56,7 +58,8 @@ internal static class SlapOncePerSwingPatch
         if (RuleLog.IsOn())
         {
             ModLog.Every("SlapOncePerSwingPatch.Prefix", LogPace.Often,
-                $"SlapOncePerSwingPatch.Prefix: {(entries != null ? entries.Length : 0)} entries - inputs (__instance={__instance})");
+                $"SlapOncePerSwingPatch.Prefix: {(entries != null ? entries.Length : 0)} entries - inputs " +
+                $"(__instance={__instance})");
         }
 
         foreach (EffectList.EffectData e in entries ?? new EffectList.EffectData[0])

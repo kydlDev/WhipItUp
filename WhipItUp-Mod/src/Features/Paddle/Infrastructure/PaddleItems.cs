@@ -38,9 +38,12 @@ internal sealed class PaddleItems : WeaponFamily
         shared.m_damages = new HitData.DamageTypes { m_blunt = blunt };
         shared.m_damagesPerLevel = new HitData.DamageTypes { m_blunt = Ladder.BluntPerLevel };
         shared.m_attackStatusEffect = null; // no bleed on the paddle (user)
-        ModLog.Verbose("PaddleItems: " + name + " blunt " + blunt.ToString("0.#", CultureInfo.InvariantCulture) + " (Club " +
-                       clubBlunt.ToString("0.#", CultureInfo.InvariantCulture) + ", crop " + Ladder.CropBlunt(rank).ToString("0.#", CultureInfo.InvariantCulture)
-                       + " + bleed tick " + Ladder.CropBleedPerSecond(rank).ToString("0.#", CultureInfo.InvariantCulture) + ")");
+        ModLog.Verbose("PaddleItems: " + name + " blunt " + blunt.ToString("0.#", CultureInfo.InvariantCulture) +
+                       " (Club " +
+                       clubBlunt.ToString("0.#", CultureInfo.InvariantCulture) + ", crop " +
+                       Ladder.CropBlunt(rank).ToString("0.#", CultureInfo.InvariantCulture)
+                       + " + bleed tick " +
+                       Ladder.CropBleedPerSecond(rank).ToString("0.#", CultureInfo.InvariantCulture) + ")");
         bool applyDamage = Mathf.Approximately(shared.m_damages.m_blunt, blunt);
         if (RuleLog.IsOn())
         {

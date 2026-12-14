@@ -221,7 +221,9 @@ public class LoggingRulesTests
     /// </summary>
     private static bool HasValue(string message)
     {
-        if (!message.StartsWith("\"", StringComparison.Ordinal) && !message.StartsWith("$\"", StringComparison.Ordinal) && !message.StartsWith("@\"", StringComparison.Ordinal))
+        if (!message.StartsWith("\"", StringComparison.Ordinal) &&
+            !message.StartsWith("$\"", StringComparison.Ordinal) &&
+            !message.StartsWith("@\"", StringComparison.Ordinal))
         {
             return message.Length > 0;
         }
@@ -315,9 +317,9 @@ public class LoggingRulesTests
     }
 
     /// <summary>
-    ///     A meaningful log call on the return's line or ending on the line above it; a guard block
-    ///     "if (RuleLog.IsOn()) { log }" that closes right above the return (blank lines between are skipped, the
-    ///     formatter adds one) counts as that line.
+    ///     A meaningful log call on the return's line or ending on the line above it; a guard block "if
+    ///     (RuleLog.IsOn()) { log }" that closes right above the return (blank lines between are skipped, the formatter
+    ///     adds one) counts as that line.
     /// </summary>
     private static bool ReturnIsLogged(string[] lines, List<LogStatement> logs, Method m, int k)
     {
@@ -382,6 +384,9 @@ public class LoggingRulesTests
         }
 
         return variable.Length > 0 && logs.Any(s => s.First >= start && s.First <= end
-            && string.Join("\n", lines.Skip(s.First).Take(s.Last - s.First + 1)).Contains(variable));
+                                                                     && string.Join("\n",
+                                                                             lines.Skip(s.First)
+                                                                                 .Take(s.Last - s.First + 1))
+                                                                         .Contains(variable));
     }
 }

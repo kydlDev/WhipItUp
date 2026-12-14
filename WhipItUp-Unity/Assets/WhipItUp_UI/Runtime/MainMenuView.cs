@@ -51,10 +51,11 @@ internal static class MainMenuView
         if (startScroll > 0f)
         {
             w.schedule.Execute(() =>
-            {
-                body.ScrollTo(startScroll);
-                UiLog.Verbose("MainMenuView: body scrolled to " + startScroll + " UI px (preview start option)");
-            }).StartingIn(Number400).Every(Number600).ForDuration(Number3000); // repeated: the layout is not final at the first try
+                {
+                    body.ScrollTo(startScroll);
+                    UiLog.Verbose("MainMenuView: body scrolled to " + startScroll + " UI px (preview start option)");
+                }).StartingIn(Number400).Every(Number600)
+                .ForDuration(Number3000); // repeated: the layout is not final at the first try
         }
 
         UiLog.Verbose("MainMenuView: built (" + (weapons != null ? weapons.Count : 0) + " weapon(s), " + tabs.Length +

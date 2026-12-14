@@ -1,4 +1,5 @@
 // WhipCrack.cs - the crack sound of the keyed lash at its fully extended frame
+
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -40,7 +41,8 @@ internal sealed class WhipCrack
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipCrack.Play", LogPace.Often,
-                $"WhipCrack.Play: returns {played} (crack frame {crackFrame}) - inputs (lash={lash}, clip={clip}, t={t})");
+                $"WhipCrack.Play: returns {played} (crack frame {crackFrame}) - inputs (lash={lash}, clip={clip}, " +
+                $"t={t})");
         }
 
         return played;
@@ -59,7 +61,8 @@ internal sealed class WhipCrack
         if (slap >= _swingStart)
         {
             ModLog.Verbose("WhipCrack: crack " + clip + " frame " + c.Crack +
-                           " skipped - this swing's hit played its slap " + (Time.time - slap).ToString("0.00", CultureInfo.InvariantCulture) +
+                           " skipped - this swing's hit played its slap " +
+                           (Time.time - slap).ToString("0.00", CultureInfo.InvariantCulture) +
                            " s ago");
         }
         else if (prefab == null)
@@ -67,7 +70,8 @@ internal sealed class WhipCrack
             ModLog.Verbose("WhipCrack: crack of " + clip + " at frame " + c.Crack + " - no whip slap sound loaded");
         }
         else if (SlapOncePerSwingPatch.TryClaim("whip crack " + clip + " frame " + c.Crack + " (t " +
-                                                prev.ToString("0.00", CultureInfo.InvariantCulture) + " -> " + t.ToString("0.00", CultureInfo.InvariantCulture) + ")"))
+                                                prev.ToString("0.00", CultureInfo.InvariantCulture) + " -> " +
+                                                t.ToString("0.00", CultureInfo.InvariantCulture) + ")"))
         {
             float x;
             float y;
@@ -75,7 +79,8 @@ internal sealed class WhipCrack
             lash.Sample(clip, c.CrackTime, c.Nodes - 1, out x, out y, out z);
             Vector3 tip = visual.TransformPoint(new Vector3(x, y, z));
             Object.Instantiate(prefab, tip, Quaternion.identity);
-            ModLog.Verbose("WhipCrack: crack " + clip + " at the tip " + tip.ToString("F2", CultureInfo.InvariantCulture) + " (" +
+            ModLog.Verbose("WhipCrack: crack " + clip + " at the tip " +
+                           tip.ToString("F2", CultureInfo.InvariantCulture) + " (" +
                            holderName + ")");
             played = true;
         }
@@ -97,7 +102,8 @@ internal sealed class WhipCrack
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipCrack.Forget", LogPace.Often, $"WhipCrack.Forget(): last clip {_lastKeyedClip ?? "none"}");
+            ModLog.Every("WhipCrack.Forget", LogPace.Often,
+                $"WhipCrack.Forget(): last clip {_lastKeyedClip ?? "none"}");
         }
 
         _lastKeyedClip = null;

@@ -1,7 +1,7 @@
 // TestSupport.cs - Where things are, found by walking up from the test assembly to the folder that holds ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 
@@ -103,7 +103,8 @@ internal static class ModAssembly
     private static Assembly _core;
 
     [SuppressMessage("Major Code Smell", "S3885:Replace this call to Assembly.LoadFrom with Assembly.Load",
-        Justification = "The test needs the mod DLL next to its dependencies as probing path; Load by name cannot find it")]
+        Justification =
+            "The test needs the mod DLL next to its dependencies as probing path; Load by name cannot find it")]
     public static Assembly Load()
     {
         if (_asm != null)

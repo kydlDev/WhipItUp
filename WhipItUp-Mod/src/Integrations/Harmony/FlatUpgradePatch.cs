@@ -130,7 +130,8 @@ internal static class FlatUpgradePatch
         {
             string pre = fam + "_V";
             int n;
-            if (prefab.StartsWith(pre, StringComparison.Ordinal) && int.TryParse(prefab.Substring(pre.Length), out n) && n >= 1 &&
+            if (prefab.StartsWith(pre, StringComparison.Ordinal) && int.TryParse(prefab.Substring(pre.Length), out n) &&
+                n >= 1 &&
                 n <= Ladder.Ranks)
             {
                 int rankOf = n;

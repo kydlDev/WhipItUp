@@ -1,7 +1,7 @@
 // Bleed.cs - Bleed for the flogger / whip ranks (ported from RidingCropMod's SE_RidingCropBleed)
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -23,12 +23,15 @@ public class SE_WhipItUpBleed : StatusEffect
     [SuppressMessage("Major Code Smell", "S2357:Fields should be private",
         Justification = "The game clones status effects and copies only public fields")]
     public float m_damagePerTick = 10f;
+
     [SuppressMessage("Major Code Smell", "S2357:Fields should be private",
         Justification = "The game clones status effects and copies only public fields")]
-public float m_tickInterval = 1f;
+    public float m_tickInterval = 1f;
+
     [SuppressMessage("Major Code Smell", "S2357:Fields should be private",
         Justification = "The game clones status effects and copies only public fields")]
-public int m_ticksTotal = 5;
+    public int m_ticksTotal = 5;
+
     private Character _attacker;
 
     private float _tickTimer;
@@ -172,7 +175,8 @@ internal static class Bleed
         se.name = "SE_" + itemName + "_Bleed";
         se.Configure(damagePerSecond, seconds);
         se.m_name = Loc.Token("whipitup_status_bleeding");
-        se.m_tooltip = Loc.T("whipitup_status_bleeding_tooltip", damagePerSecond.ToString("0.#", CultureInfo.InvariantCulture),
+        se.m_tooltip = Loc.T("whipitup_status_bleeding_tooltip",
+            damagePerSecond.ToString("0.#", CultureInfo.InvariantCulture),
             seconds.ToString("0.#", CultureInfo.InvariantCulture));
         if (!KyStatusEffects.Add(se))
         {
@@ -188,7 +192,8 @@ internal static class Bleed
             return null;
         }
 
-        ModLog.Verbose("Bleed: '" + se.name + "' registered (" + damagePerSecond.ToString("0.#", CultureInfo.InvariantCulture) + "/s x " + seconds +
+        ModLog.Verbose("Bleed: '" + se.name + "' registered (" +
+                       damagePerSecond.ToString("0.#", CultureInfo.InvariantCulture) + "/s x " + seconds +
                        " s)");
         SE_WhipItUpBleed create = se;
         if (RuleLog.IsOn())

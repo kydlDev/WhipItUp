@@ -7,7 +7,6 @@ using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using WhipItUp.Core;
-using WhipItUp.Sounds;
 
 namespace WhipItUp.Weapons;
 
@@ -23,7 +22,7 @@ namespace WhipItUp.Weapons;
 ///     then winds back into the coil over CoilReturnSeconds;
 ///     * dropped: plain hanging physics on the ground (FallChains defaults). Tunables: ModSettings "Whip".
 /// </summary>
-internal sealed class WhipMotion : MonoBehaviour, IFallDriver
+internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
 {
     private const float Number3 = 3f;
     private const int Number4 = 4;
@@ -46,14 +45,14 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     /// Every enabled whip visual (held, dropped, in the viewer).
     internal static readonly List<WhipMotion> Live = new();
 
+    private readonly WhipCoil _coil = new();
+    private readonly WhipCrack _crack = new();
+
     private bool _attachTried;
 
     // ---- custom whip clips (T-013): attached to the holder's animator while this visual exists
     // ---------------------------------
     private Animator _attached;
-
-    private readonly WhipCoil _coil = new();
-    private readonly WhipCrack _crack = new();
 
     private Character _grabLogged;
     private Character _grabTarget;
@@ -69,6 +68,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
     private float _standNextCheck;
 
     private bool _standPosed;
+
     static WhipMotion()
     {
         if (RuleLog.IsOn())
@@ -198,7 +198,8 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipMotion.DriveHeld", LogPace.Often,
-                $"WhipMotion.DriveHeld(): attacking {attacking}, since attack {_sinceAttack}, grab {_grabTarget != null}");
+                $"WhipMotion.DriveHeld(): attacking {attacking}, since attack {_sinceAttack}, " +
+                $"grab {_grabTarget != null}");
         }
 
         if (_grabTarget != null && Time.time - _grabTime < ModSettings.WhipGrabSeconds.Value && !_grabTarget.IsDead())
@@ -234,13 +235,14 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         else
         {
             // idle: wind into the coil quickly (linear blend over CoilReturnSeconds), no gravity once coiled
-            DriveCoil(chains, Mathf.Clamp01(_sinceAttack / Mathf.Max(Number0p01, ModSettings.WhipCoilReturnSeconds.Value)),
+            DriveCoil(chains,
+                Mathf.Clamp01(_sinceAttack / Mathf.Max(Number0p01, ModSettings.WhipCoilReturnSeconds.Value)),
                 null);
         }
     }
 
-    /// D-086: the lash wraps the target's BODY (centre point, its collider radius); GetHeadPoint threw for a Seeker
-    /// (no head).
+    /// D-086: the lash wraps the target's BODY (centre point, its collider radius); GetHeadPoint threw for a Seeker (no
+    /// head).
     private void DriveGrab(FallChains chains)
     {
         Vector3 centre = _grabTarget.GetCenterPoint();
@@ -295,69 +297,6 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         }
 
         return drives;
-    }
-
-    /// Puts every node on its keyed position of this frame and plays the crack of the lash.
-    private void ApplyKeyed(FallChains chains, WhipLashFrames lash, string clip, float t)
-    {
-        Transform self = transform;
-        chains.Override = (c, i) => KeyedPoint(lash, clip, t, self, chains, c, i);
-        chains.Pull = Number60;
-        chains.GravityScale = 0f;
-        chains.Snap = 1f; // exactly on the keys: the lash shape is the animation, not physics
-        _crack.Play(lash, clip, t, transform, Holder != null ? Holder.name : "?");
-        SetMode("keyed lash " + clip);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WhipMotion.ApplyKeyed", LogPace.Often, $"WhipMotion.ApplyKeyed(): clip {clip}, t {t}");
-        }
-
-        if (clip != _keyedClip || Time.time >= _nextKeyedLog)
-        {
-            LogKeyed(chains, lash, clip, t);
-            _nextKeyedLog = Time.time + Number0p25;
-            _keyedClip = clip;
-        }
-    }
-
-    /// One node's keyed world position (its own position when the clip has no key for it).
-    private static Vector3 KeyedPoint(WhipLashFrames lash, string clip, float t, Transform self, FallChains chains,
-        int c, int i)
-    {
-        float x;
-        float y;
-        float z;
-        Vector3 point = lash.Sample(clip, t, i, out x, out y, out z)
-            ? self.TransformPoint(new Vector3(x, y, z))
-            : chains.NodePosition(c, i);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WhipMotion.KeyedPoint", LogPace.Often, $"WhipMotion.KeyedPoint: returns {point} (node {i})");
-        }
-
-        return point;
-    }
-
-    /// The keyed lash's start (checked against the real lash start when the clip changed) and tip, for the log.
-    private void LogKeyed(FallChains chains, WhipLashFrames lash, string clip, float t)
-    {
-        float x;
-        float y;
-        float z;
-        Transform self = transform;
-        lash.Sample(clip, t, 0, out x, out y, out z);
-        Vector3 start = self.TransformPoint(new Vector3(x, y, z));
-        if (clip != _keyedClip && chains.ChainCount > 0)
-        {
-            ModLog.Check("WhipMotion: keyed lash start vs the real lash start (" + clip + ")",
-                (start - chains.RootPosition(0)).magnitude, 0.0, Number0p03, "m");
-        }
-
-        lash.Sample(clip, t, chains.ChainCount > 0 ? chains.NodeCount(0) - 1 : 0, out x, out y, out z);
-        ModLog.Verbose("WhipMotion: keyed lash " + clip + " t " + t.ToString("0.00", CultureInfo.InvariantCulture) + ", tip " +
-                       self.TransformPoint(new Vector3(x, y, z)).ToString("F2", CultureInfo.InvariantCulture) + ", lash start " +
-                       start.ToString("F2", CultureInfo.InvariantCulture)
-                       + ", visual scale " + self.lossyScale.x.ToString("0.00", CultureInfo.InvariantCulture));
     }
 
     /// Attack 2 hit on the attacker's client: wrap the target's body (visual).
@@ -448,7 +387,8 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             var sb = new StringBuilder("WhipMotion: coil points (world): ");
             for (int i = 0; i < _coil.Points.Length; i += Number4)
             {
-                sb.Append(i).Append('=').Append(_coil.Points[i].ToString("F2", CultureInfo.InvariantCulture)).Append(' ');
+                sb.Append(i).Append('=').Append(_coil.Points[i].ToString("F2", CultureInfo.InvariantCulture))
+                    .Append(' ');
             }
 
             ModLog.Verbose(sb.ToString());

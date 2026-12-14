@@ -9,10 +9,10 @@ namespace WhipItUp.Benchmarks;
 [MemoryDiagnoser]
 public class HitStopBenchmarks
 {
-    private float _vanilla;
+    private float _above;
     private float _below;
     private float _inside;
-    private float _above;
+    private float _vanilla;
 
     [GlobalSetup]
     public void Setup()

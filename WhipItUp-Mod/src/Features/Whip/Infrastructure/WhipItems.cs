@@ -1,7 +1,7 @@
 // WhipItems.cs - The Whip family (T-010, T-011, D-034)
 
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using WhipItUp.Core;
@@ -56,7 +56,8 @@ internal sealed class WhipItems : WeaponFamily
         float cropBlunt = Ladder.CropBlunt(rank);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipItems.MainDamage:52", LogPace.Often, $"WhipItems.MainDamage: returns {cropBlunt} (line 52)");
+            ModLog.Every("WhipItems.MainDamage:52", LogPace.Often,
+                $"WhipItems.MainDamage: returns {cropBlunt} (line 52)");
         }
 
         return cropBlunt;
@@ -92,7 +93,8 @@ internal sealed class WhipItems : WeaponFamily
         shared.m_attackStatusEffect = se;
         shared.m_attackStatusEffectChance = se != null ? 1f : 0f;
         shared.m_attack.m_attackRange = ModSettings.WhipReach.Value;
-        ModLog.Verbose("WhipItems: " + name + " slash " + slash.ToString("0.#", CultureInfo.InvariantCulture) + " + bleed " + bleed.ToString("0.#", CultureInfo.InvariantCulture) +
+        ModLog.Verbose("WhipItems: " + name + " slash " + slash.ToString("0.#", CultureInfo.InvariantCulture) +
+                       " + bleed " + bleed.ToString("0.#", CultureInfo.InvariantCulture) +
                        "/s, reach " + shared.m_attack.m_attackRange);
         bool approximately = Mathf.Approximately(shared.m_damages.m_slash, slash) && se != null;
         if (RuleLog.IsOn())
@@ -150,7 +152,8 @@ internal sealed class WhipItems : WeaponFamily
         {
             ModLog.Verbose("WhipItems: " + name + " attack 2 = " + GrabSource + " '" + a.m_attackAnimation +
                            "' as melee grab, range " + a.m_attackRange + ", angle " + a.m_attackAngle
-                           + ", damage x" + a.m_damageMultiplier.ToString("0.##", CultureInfo.InvariantCulture) + ", stamina " +
+                           + ", damage x" + a.m_damageMultiplier.ToString("0.##", CultureInfo.InvariantCulture) +
+                           ", stamina " +
                            a.m_attackStamina.ToString("0.#", CultureInfo.InvariantCulture));
         }
 
