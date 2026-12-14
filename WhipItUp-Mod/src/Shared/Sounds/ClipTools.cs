@@ -185,49 +185,89 @@ internal static class ClipTools
 
     internal static AudioClip TrimLeadIn(AudioClip source, string label)
     {
+        AudioClip result = source;
         try
         {
             float[] data;
-            if (!Read(source, out data, label))
+            if (Read(source, out data, label))
             {
-                AudioClip trimLeadIn = source;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClipTools.TrimLeadIn:164", LogPace.Often,
-                        $"ClipTools.TrimLeadIn: returns {trimLeadIn} (line 164)");
-                }
-
-                return trimLeadIn;
+                result = Trim(source, label, data);
             }
+        }
+        catch (TargetInvocationException ex)
+        {
+            ModLog.Warn("ClipTools: " + label + ": Get/SetData failed (" + (ex.InnerException ?? ex).Message + ") - used unchanged");
+        }
+        catch (UnityException ex)
+        {
+            ModLog.Warn("ClipTools: " + label + ": Unity refused the clip data (" + ex.Message + ") - used unchanged");
+        }
+        catch (Exception ex)
+        {
+            ModLog.Warn("ClipTools: " + label + ": trim failed (" + ex.Message + ") - used unchanged");
+        }
 
-            int ch = source.channels;
-            float peak = 0f;
-            for (int i = 0; i < data.Length; i++)
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClipTools.TrimLeadIn", LogPace.Often,
+                $"ClipTools.TrimLeadIn: returns {result} (changed {result != source}) - inputs (label={label})");
+        }
+
+        return result;
+    }
+
+    /// The loudest sample (absolute value).
+    private static float PeakOf(float[] data)
+    {
+        float peak = 0f;
+        for (int i = 0; i < data.Length; i++)
+        {
+            peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClipTools.PeakOf", LogPace.Often, $"ClipTools.PeakOf: returns {peak} ({data.Length} samples)");
+        }
+
+        return peak;
+    }
+
+    /// The frame of the first sample that reaches OnsetFraction of the peak (0 when none does).
+    private static int FirstLoudFrame(float[] data, int channels, float peak)
+    {
+        int firstLoud = 0;
+        for (int i = 0; i < data.Length; i++)
+        {
+            if (Mathf.Abs(data[i]) >= OnsetFraction * peak)
             {
-                peak = Mathf.Max(peak, Mathf.Abs(data[i]));
+                firstLoud = i / channels;
+                break;
             }
+        }
 
-            if (peak < Epsilon0p0001)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Warn("ClipTools: " + label + ": '" + source.name + "' is silent - used unchanged");
-                }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClipTools.FirstLoudFrame", LogPace.Often,
+                $"ClipTools.FirstLoudFrame: returns {firstLoud} (channels {channels}, peak {peak})");
+        }
 
-                return source;
-            }
+        return firstLoud;
+    }
 
-            int firstLoud = 0;
-            for (int i = 0; i < data.Length; i++)
-            {
-                if (Mathf.Abs(data[i]) >= OnsetFraction * peak)
-                {
-                    firstLoud = i / ch;
-                    break;
-                }
-            }
-
-            int start = Mathf.Max(0, firstLoud - (int)(source.frequency * KeepBeforeSeconds));
+    /// The clip without its silent lead-in, louder (up to 0.98 of full scale) and with a short fade-in.
+    private static AudioClip Trim(AudioClip source, string label, float[] data)
+    {
+        int ch = source.channels;
+        float peak = PeakOf(data);
+        AudioClip result = source;
+        if (peak < Epsilon0p0001)
+        {
+            ModLog.Warn("ClipTools: " + label + ": '" + source.name + "' is silent - used unchanged");
+        }
+        else
+        {
+            int start = Mathf.Max(0, FirstLoudFrame(data, ch, peak) - (int)(source.frequency * KeepBeforeSeconds));
             int fade = Mathf.Max(1, (int)(source.frequency * FadeInSeconds));
             float gain = Mathf.Max(1f, 0.98f / peak);
             int frames = data.Length / ch - start;
@@ -241,141 +281,94 @@ internal static class ClipTools
                 }
             }
 
-            AudioClip trimmed = Make(source.name + "_trimmed", outData, ch, source.frequency);
+            result = Make(source.name + "_trimmed", outData, ch, source.frequency);
             ModLog.Verbose("ClipTools: " + label + ": '" + source.name + "' peak " + peak.ToString("0.000", CultureInfo.InvariantCulture) + ", x" +
                            gain.ToString("0.00", CultureInfo.InvariantCulture) + ", "
                            + (start * Number1000 / source.frequency).ToString("0", CultureInfo.InvariantCulture) + " ms lead-in removed (" +
-                           source.length.ToString("0.000", CultureInfo.InvariantCulture) + " s -> " + trimmed.length.ToString("0.000", CultureInfo.InvariantCulture) + " s)");
-            AudioClip trimLeadInResult = trimmed;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClipTools.TrimLeadIn:217", LogPace.Often,
-                    $"ClipTools.TrimLeadIn: returns {trimLeadInResult} (line 217)");
-            }
-
-            return trimLeadInResult;
+                           source.length.ToString("0.000", CultureInfo.InvariantCulture) + " s -> " + result.length.ToString("0.000", CultureInfo.InvariantCulture) + " s)");
         }
-        catch (TargetInvocationException ex)
+
+        if (RuleLog.IsOn())
         {
-            ModLog.Warn("ClipTools: " + label + ": Get/SetData failed (" + (ex.InnerException ?? ex).Message +
-                        ") - used unchanged");
-            AudioClip trimLeadIn3 = source;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClipTools.TrimLeadIn:224", LogPace.Often,
-                    $"ClipTools.TrimLeadIn: returns {trimLeadIn3} (line 224)");
-            }
-
-            return trimLeadIn3;
+            ModLog.Every("ClipTools.Trim", LogPace.Often, $"ClipTools.Trim: returns {result} (peak {peak})");
         }
-        catch (UnityException ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Warn("ClipTools: " + label + ": Unity refused the clip data (" + ex.Message + ") - used unchanged");
-            }
 
-            return source;
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Warn("ClipTools: " + label + ": trim failed (" + ex.Message + ") - used unchanged");
-            }
-
-            return source;
-        }
+        return result;
     }
 
     internal static AudioClip Boost(AudioClip source, float gain, string label)
     {
+        AudioClip result = source;
         if (source == null || Mathf.Abs(gain - 1f) < Epsilon0p001)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose("ClipTools: " + label + ": gain x" + gain.ToString("0.##", CultureInfo.InvariantCulture) + " - nothing to do");
-            }
-
-            return source;
+            ModLog.Verbose("ClipTools: " + label + ": gain x" + gain.ToString("0.##", CultureInfo.InvariantCulture) + " - nothing to do");
         }
-
-        try
+        else
         {
-            float[] data;
-            if (!Read(source, out data, label))
+            try
             {
-                AudioClip boost = source;
-                if (RuleLog.IsOn())
+                float[] data;
+                if (Read(source, out data, label))
                 {
-                    ModLog.Every("ClipTools.Boost:257", LogPace.Often, $"ClipTools.Boost: returns {boost} (line 257)");
+                    result = Amplify(source, data, gain, label);
                 }
-
-                return boost;
             }
-
-            float before = 0f;
-            float after = 0f;
-            int limited = 0;
-            for (int i = 0; i < data.Length; i++)
+            catch (TargetInvocationException ex)
             {
-                float a = Mathf.Abs(data[i]);
-                before = Mathf.Max(before, a);
-                float amp = a * gain;
-                if (amp > LimiterKnee)
-                {
-                    limited++;
-                    const float head = 1f - LimiterKnee;
-                    amp = LimiterKnee + head * (float)Math.Tanh((amp - LimiterKnee) / head);
-                }
-
-                after = Mathf.Max(after, amp);
-                data[i] = data[i] < 0f ? -amp : amp;
+                ModLog.Warn("ClipTools: " + label + ": Get/SetData failed (" + (ex.InnerException ?? ex).Message + ") - used unchanged");
             }
-
-            AudioClip boosted = Make(source.name + "_gain", data, source.channels, source.frequency);
-            ModLog.Verbose("ClipTools: " + label + ": x" + gain.ToString("0.##", CultureInfo.InvariantCulture) + " on '" + source.name + "', peak " +
-                           before.ToString("0.000", CultureInfo.InvariantCulture) + " -> " + after.ToString("0.000", CultureInfo.InvariantCulture)
-                           + (limited > 0
-                               ? ", soft limiter on " + limited + " of " + data.Length + " samples"
-                               : ", no limiting"));
-            AudioClip boostResult = boosted;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClipTools.Boost:291", LogPace.Often, $"ClipTools.Boost: returns {boostResult} (line 291)");
-            }
-
-            return boostResult;
-        }
-        catch (TargetInvocationException ex)
-        {
-            ModLog.Warn("ClipTools: " + label + ": Get/SetData failed (" + (ex.InnerException ?? ex).Message +
-                        ") - used unchanged");
-            AudioClip boost3 = source;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClipTools.Boost:298", LogPace.Often, $"ClipTools.Boost: returns {boost3} (line 298)");
-            }
-
-            return boost3;
-        }
-        catch (UnityException ex)
-        {
-            if (RuleLog.IsOn())
+            catch (UnityException ex)
             {
                 ModLog.Warn("ClipTools: " + label + ": Unity refused the clip data (" + ex.Message + ") - used unchanged");
             }
-
-            return source;
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
+            catch (Exception ex)
             {
                 ModLog.Warn("ClipTools: " + label + ": gain failed (" + ex.Message + ") - used unchanged");
             }
-
-            return source;
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClipTools.Boost", LogPace.Often,
+                $"ClipTools.Boost: returns {result} (changed {result != source}) - inputs (gain={gain}, label={label})");
+        }
+
+        return result;
+    }
+
+    /// The samples times the gain, with a soft limiter (tanh) above LimiterKnee.
+    private static AudioClip Amplify(AudioClip source, float[] data, float gain, string label)
+    {
+        float before = 0f;
+        float after = 0f;
+        int limited = 0;
+        for (int i = 0; i < data.Length; i++)
+        {
+            float a = Mathf.Abs(data[i]);
+            before = Mathf.Max(before, a);
+            float amp = a * gain;
+            if (amp > LimiterKnee)
+            {
+                limited++;
+                const float head = 1f - LimiterKnee;
+                amp = LimiterKnee + head * (float)Math.Tanh((amp - LimiterKnee) / head);
+            }
+
+            after = Mathf.Max(after, amp);
+            data[i] = data[i] < 0f ? -amp : amp;
+        }
+
+        AudioClip boosted = Make(source.name + "_gain", data, source.channels, source.frequency);
+        ModLog.Verbose("ClipTools: " + label + ": x" + gain.ToString("0.##", CultureInfo.InvariantCulture) + " on '" + source.name + "', peak " +
+                       before.ToString("0.000", CultureInfo.InvariantCulture) + " -> " + after.ToString("0.000", CultureInfo.InvariantCulture)
+                       + (limited > 0
+                           ? ", soft limiter on " + limited + " of " + data.Length + " samples"
+                           : ", no limiting"));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClipTools.Amplify", LogPace.Often, $"ClipTools.Amplify: returns {boosted} (limited {limited})");
+        }
+
+        return boosted;
     }
 }

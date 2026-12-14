@@ -307,6 +307,11 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         chains.Snap = 1f; // exactly on the keys: the lash shape is the animation, not physics
         _crack.Play(lash, clip, t, transform, Holder != null ? Holder.name : "?");
         SetMode("keyed lash " + clip);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipMotion.ApplyKeyed", LogPace.Often, $"WhipMotion.ApplyKeyed(): clip {clip}, t {t}");
+        }
+
         if (clip != _keyedClip || Time.time >= _nextKeyedLog)
         {
             LogKeyed(chains, lash, clip, t);
