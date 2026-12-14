@@ -26,10 +26,6 @@ namespace WhipItUp;
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")] // hub, windows, translations; same as the manifest
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
-[SuppressMessage("Major Code Smell", "S3881:\"IDisposable\" should be implemented correctly",
-    Justification = "Dispose() carries one log line because every method of the mod logs (project rule)")]
-[SuppressMessage("Major Code Smell", "S2339:Public constant members should not be used",
-    Justification = "BepInEx reads ModGuid, ModName and ModVersion from attributes, which need compile-time constants")]
 public class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG

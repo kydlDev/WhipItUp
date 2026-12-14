@@ -102,9 +102,6 @@ internal static class ModAssembly
 
     private static Assembly _core;
 
-    [SuppressMessage("Major Code Smell", "S3885:Replace this call to Assembly.LoadFrom with Assembly.Load",
-        Justification =
-            "The test needs the mod DLL next to its dependencies as probing path; Load by name cannot find it")]
     public static Assembly Load()
     {
         if (_asm != null)
@@ -129,8 +126,6 @@ internal static class ModAssembly
         return _asm = Assembly.LoadFrom(TestPaths.ModDll);
     }
 
-    [SuppressMessage("Major Code Smell", "S3885:Replace this call to Assembly.LoadFrom with Assembly.Load",
-        Justification = "The test needs KydlCore.dll from the given path; Load by name cannot find it")]
     private static Assembly CoreAsm()
     {
         if (_core != null)

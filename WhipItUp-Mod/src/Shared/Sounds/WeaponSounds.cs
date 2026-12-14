@@ -23,8 +23,6 @@ internal enum HitSound
     WhipSlap
 }
 
-[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
-    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
 internal static partial class WeaponSounds
 {
     internal const string WhooshAsset = "sfx_whoosh";

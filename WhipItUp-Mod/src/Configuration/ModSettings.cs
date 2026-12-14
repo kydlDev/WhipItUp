@@ -363,8 +363,6 @@ internal static class ModSettings
 
     /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
     /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    [SuppressMessage("Major Code Smell", "S3011:Make sure that this accessibility bypass is safe here",
-        Justification = "BepInEx 5 builds differ in whether OrphanedEntries is public; it is only read")]
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
         if (RuleLog.IsOn())

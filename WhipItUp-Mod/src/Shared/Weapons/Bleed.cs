@@ -20,16 +20,10 @@ public class SE_WhipItUpBleed : StatusEffect
     private const float Number0p5 = 0.5f;
 
     // public on purpose: the game clones status effects when it applies them, public fields are copied along
-    [SuppressMessage("Major Code Smell", "S2357:Fields should be private",
-        Justification = "The game clones status effects and copies only public fields")]
     public float m_damagePerTick = 10f;
 
-    [SuppressMessage("Major Code Smell", "S2357:Fields should be private",
-        Justification = "The game clones status effects and copies only public fields")]
     public float m_tickInterval = 1f;
 
-    [SuppressMessage("Major Code Smell", "S2357:Fields should be private",
-        Justification = "The game clones status effects and copies only public fields")]
     public int m_ticksTotal = 5;
 
     private Character _attacker;

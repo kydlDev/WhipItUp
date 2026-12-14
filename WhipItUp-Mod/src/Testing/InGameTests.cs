@@ -19,8 +19,6 @@ namespace WhipItUp.Testing;
 ///     changed. Note: outside namespace WhipItUp.Weapons write `Weapons.Ladder` (the game has its own global `Ladder`,
 ///     MISTAKES 2026-10-22).
 /// </summary>
-[SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
-    Justification = "In-game tests touch many game types by design; each test is a small separate method")]
 internal static class InGameTests
 {
     private const float Number0p01 = 0.01f;

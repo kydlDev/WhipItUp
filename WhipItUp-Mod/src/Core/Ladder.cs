@@ -328,9 +328,6 @@ internal static class Ladder
         }
     }
 
-    [SuppressMessage("Major Code Smell", "S3898:Value types should implement IEquatable<T>",
-        Justification =
-            "Ingredient is a read-only recipe line that is never compared or used as a key; no equality is needed")]
     internal struct Ingredient
     {
         private const int Number2 = 2;

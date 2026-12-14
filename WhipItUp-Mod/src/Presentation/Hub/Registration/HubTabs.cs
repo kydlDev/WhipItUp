@@ -18,8 +18,6 @@ namespace WhipItUp.Ui;
 ///     the game side only hands them data. A mod that registers any tab loses the automatic "Settings" tab, so the
 ///     settings tab is registered on purpose.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
-    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
 internal static class HubTabs
 {
     internal const string ViewerId = "viewer";
