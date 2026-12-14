@@ -16,6 +16,8 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal static class MainMenuView
 {
+    private const int Number400 = 400;
+
     /// Builds the window. `text` turns a text key into the shown text (game: the mod's localization, Unity: English);
     /// `weapons` is the list of all weapons (game: WeaponCatalog.Build, Unity: the preview's sample list); `startTab`
     /// is the tab shown first (0
@@ -49,7 +51,7 @@ internal static class MainMenuView
             {
                 body.ScrollTo(startScroll);
                 UiLog.Verbose("MainMenuView: body scrolled to " + startScroll + " UI px (preview start option)");
-            }).StartingIn(400).Every(600).ForDuration(3000); // repeated: the layout is not final at the first try
+            }).StartingIn(Number400).Every(600).ForDuration(3000); // repeated: the layout is not final at the first try
         }
 
         UiLog.Verbose("MainMenuView: built (" + (weapons != null ? weapons.Count : 0) + " weapon(s), " + tabs.Length +

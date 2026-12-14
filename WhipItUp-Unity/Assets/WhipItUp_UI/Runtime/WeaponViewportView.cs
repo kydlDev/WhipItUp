@@ -17,6 +17,9 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal static class WeaponViewportView
 {
+    private const int Number42 = 4;
+    private const int Number102 = 10;
+
     internal static VisualElement Build(Func<string, string> text, WeaponSelection selection,
         Func<IWeaponScene> makeScene = null, ViewerSettings settings = null, bool withPicker = true)
     {
@@ -32,10 +35,10 @@ internal static class WeaponViewportView
         var frame = new VisualElement { name = "whipitup-viewport" };
         frame.style.flexShrink = 0;
         frame.style.height = settings.FrameHeight;
-        frame.style.marginTop = 10;
+        frame.style.marginTop = Number102;
         frame.style.backgroundColor = UiKit.Track;
         UiKit.Borders(frame, 1, UiKit.Border);
-        UiKit.Radius(frame, 4);
+        UiKit.Radius(frame, Number42);
         frame.style.overflow = Overflow.Hidden; // what is zoomed past the frame is never shown
         tab.Add(frame);
 
@@ -81,6 +84,13 @@ internal static class WeaponViewportView
     /// The live viewport: owns the scene (disposed when the window goes away), the orbit and the input.
     private sealed class Viewport
     {
+        private const float Number0p25 = 0.25f;
+        private const int Number16 = 16;
+        private const int Number4 = 4;
+        private const int Number6 = 6;
+        private const int Number8 = 8;
+        private const int Number10 = 10;
+
         private readonly VisualElement _frame;
         private readonly Image _image;
         private readonly Label _name;
@@ -118,22 +128,22 @@ internal static class WeaponViewportView
 
             _name = UiKit.TextLabel("", TextRole.Section);
             _name.style.position = Position.Absolute;
-            _name.style.left = 10;
-            _name.style.top = 6;
+            _name.style.left = Number10;
+            _name.style.top = Number6;
             _name.pickingMode = PickingMode.Ignore;
             frame.Add(_name);
 
             Label hint = UiKit.TextLabel(text("whipitup_viewer_hint"), TextRole.SmallNote);
             hint.style.position = Position.Absolute;
-            hint.style.left = 10;
-            hint.style.bottom = 8;
+            hint.style.left = Number10;
+            hint.style.bottom = Number8;
             hint.pickingMode = PickingMode.Ignore;
             frame.Add(hint);
 
             var buttons = new VisualElement { name = "whipitup-viewport-buttons" };
             buttons.style.position = Position.Absolute;
-            buttons.style.right = 6;
-            buttons.style.bottom = 4;
+            buttons.style.right = Number6;
+            buttons.style.bottom = Number4;
             buttons.style.flexDirection = FlexDirection.Row;
             _poseButton = UiControls.Button(text(_pose.ButtonKey), TogglePose);
             buttons.Add(_poseButton);
@@ -295,7 +305,7 @@ internal static class WeaponViewportView
             Rect r = frame.contentRect;
             float scale = PixelsPerPoint();
             int w = Mathf.RoundToInt(r.width * scale), h = Mathf.RoundToInt(r.height * scale);
-            if (w < 16 || h < 16)
+            if (w < Number16 || h < 16)
             {
                 UiLog.Verbose("WeaponViewportView: frame " + r.width + "x" + r.height +
                               " UI px is too small (hidden tab?), no texture");
@@ -324,7 +334,7 @@ internal static class WeaponViewportView
             }
 
             float height = s.targetTexture != null ? s.targetTexture.height : Screen.height;
-            return Mathf.Clamp(height / s.referenceResolution.y, 0.25f, 8f);
+            return Mathf.Clamp(height / s.referenceResolution.y, Number0p25, 8f);
         }
 
         private void Changed(bool changed, string why)

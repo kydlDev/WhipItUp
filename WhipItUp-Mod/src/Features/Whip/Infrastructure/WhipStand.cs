@@ -12,6 +12,9 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal static class WhipStand
 {
+    private const float Number0p05 = 0.05f;
+    private const float Epsilon0p0001 = 1e-4f;
+
     private const float
         StandClearance =
             0.05f; // m between the board surface and the whip's centre line (grip rings ~0.04 m radius at scale 1.5)
@@ -99,7 +102,7 @@ internal static class WhipStand
         // instead)
         Vector3 axisNow = start - transform.position;
         float h = axisNow.magnitude;
-        if (h < 1e-4f)
+        if (h < Epsilon0p0001)
         {
             if (RuleLog.IsOn())
             {
@@ -110,7 +113,7 @@ internal static class WhipStand
         }
 
         var dn = Vector3.ProjectOnPlane(Vector3.down, n);
-        if (dn.sqrMagnitude < 0.05f)
+        if (dn.sqrMagnitude < Number0p05)
         {
             dn = Vector3.ProjectOnPlane(-axisNow, n);
         }

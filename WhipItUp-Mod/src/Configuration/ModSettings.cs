@@ -21,6 +21,9 @@ namespace WhipItUp;
 /// </summary>
 internal static class ModSettings
 {
+    private const int Number2 = 2;
+    private const float Epsilon6 = 1e-6f;
+
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
@@ -304,7 +307,7 @@ internal static class ModSettings
         get
         {
             var v = new Vector3(BackhandAxisX.Value, BackhandAxisY.Value, BackhandAxisZ.Value);
-            return v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.up;
+            return v.sqrMagnitude > Epsilon6 ? v.normalized : Vector3.up;
         }
     }
 
@@ -371,7 +374,7 @@ internal static class ModSettings
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             bool b;

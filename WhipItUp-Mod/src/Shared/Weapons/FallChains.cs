@@ -28,6 +28,16 @@ internal interface IFallDriver
 
 internal sealed class FallChains : MonoBehaviour
 {
+    private const float Epsilon6 = 1e-6f;
+    private const float Number0p5 = 0.5f;
+    private const float Epsilon0p0001 = 1e-4f;
+    private const float Number0p01 = 0.01f;
+    private const float Epsilon10 = 1e-10f;
+    private const float Number0p999 = 0.999f;
+    private const float Number3 = 3f;
+    private const float Number0p1 = 0.1f;
+    private const int Number2 = 2;
+
     private const float TeleportDistance = 2f;
 
     private static readonly int GroundMask =
@@ -81,7 +91,7 @@ internal sealed class FallChains : MonoBehaviour
 
             string[] parts = n.Split('_');
             int b;
-            if (parts.Length != 3 || !int.TryParse(parts[2], out b))
+            if (parts.Length != 3 || !int.TryParse(parts[Number2], out b))
             {
                 continue;
             }
@@ -114,7 +124,7 @@ internal sealed class FallChains : MonoBehaviour
             }
 
             // tip: same local offset as the last bone's head is from its parent bone (chains are evenly split)
-            c.TailLocal = bones.Length > 1 ? bones[bones.Length - 1].localPosition : Vector3.up * 0.1f;
+            c.TailLocal = bones.Length > 1 ? bones[bones.Length - 1].localPosition : Vector3.up * Number0p1;
             c.Pos = new Vector3[bones.Length + 1];
             c.Prev = new Vector3[bones.Length + 1];
             c.LastAxis = new Vector3[bones.Length];
@@ -164,9 +174,9 @@ internal sealed class FallChains : MonoBehaviour
         float pull = Mathf.Clamp01((Pull >= 0f ? Pull : ModSettings.FallStiffness.Value) * dt);
         float ground = float.NegativeInfinity;
         RaycastHit hit;
-        if (Grounded && Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out hit, 3f, GroundMask))
+        if (Grounded && Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out hit, Number3, GroundMask))
         {
-            ground = hit.point.y + 0.01f;
+            ground = hit.point.y + Number0p01;
         }
 
         float keep = Mathf.Clamp01(1f - ModSettings.FallDamping.Value);
@@ -234,7 +244,7 @@ internal sealed class FallChains : MonoBehaviour
                 p += (target[i] - p) * pull;
                 Vector3 d = p - c.Pos[i - 1];
                 float len = d.magnitude;
-                c.Pos[i] = len > 1e-6f ? c.Pos[i - 1] + d * (c.Length[i - 1] / len) : target[i];
+                c.Pos[i] = len > Epsilon6 ? c.Pos[i - 1] + d * (c.Length[i - 1] / len) : target[i];
                 if (c.Pos[i].y < ground)
                 {
                     c.Pos[i].y = ground;
@@ -246,7 +256,7 @@ internal sealed class FallChains : MonoBehaviour
                 for (int i = 1; i <= n; i++)
                 {
                     c.Pos[i] = Vector3.Lerp(c.Pos[i], target[i], Snap);
-                    if (Snap >= 0.999f)
+                    if (Snap >= Number0p999)
                     {
                         c.Prev[i] = c.Pos[i]; // settled: no velocity left to carry over
                     }
@@ -260,7 +270,7 @@ internal sealed class FallChains : MonoBehaviour
                 Vector3 restChild = i + 1 < n ? c.Bones[i + 1].position : b.TransformPoint(c.TailLocal);
                 Vector3 from = restChild - b.position;
                 Vector3 to = c.Pos[i + 1] - c.Pos[i];
-                if (from.sqrMagnitude > 1e-10f && to.sqrMagnitude > 1e-10f)
+                if (from.sqrMagnitude > Epsilon10 && to.sqrMagnitude > 1e-10f)
                 {
                     maxTurn = Mathf.Max(maxTurn, Vector3.Angle(from, to));
                     b.rotation = Turn(c, i, from, to) * b.rotation;
@@ -401,7 +411,7 @@ internal sealed class FallChains : MonoBehaviour
         Vector3 f = from.normalized;
         Vector3 t = to.normalized;
         float angle = Vector3.Angle(f, t);
-        if (angle < 0.01f)
+        if (angle < Number0p01)
         {
             Quaternion turnResult = Quaternion.identity;
             if (RuleLog.IsOn())
@@ -413,11 +423,11 @@ internal sealed class FallChains : MonoBehaviour
         }
 
         var axis = Vector3.Cross(f, t);
-        if (axis.sqrMagnitude < 1e-4f || angle > 170f)
+        if (axis.sqrMagnitude < Epsilon0p0001 || angle > 170f)
         {
             Vector3 last = c.LastAxis[i];
-            axis = last.sqrMagnitude > 0.5f ? Vector3.ProjectOnPlane(last, f) : Vector3.Cross(f, Vector3.up);
-            if (axis.sqrMagnitude < 1e-6f)
+            axis = last.sqrMagnitude > Number0p5 ? Vector3.ProjectOnPlane(last, f) : Vector3.Cross(f, Vector3.up);
+            if (axis.sqrMagnitude < Epsilon6)
             {
                 axis = Vector3.Cross(f, Vector3.right);
             }

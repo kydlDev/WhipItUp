@@ -16,6 +16,8 @@ namespace WhipItUp.Weapons;
 /// </summary>
 public class SE_WhipItUpBleed : StatusEffect
 {
+    private const float Number0p5 = 0.5f;
+
     // public on purpose: the game clones status effects when it applies them, public fields are copied along
     public float m_damagePerTick = 10f;
     public float m_tickInterval = 1f;
@@ -38,7 +40,7 @@ public class SE_WhipItUpBleed : StatusEffect
         m_tickInterval = 1f;
         m_damagePerTick = damagePerSecond * m_tickInterval;
         m_ticksTotal = Mathf.Max(1, Mathf.RoundToInt(seconds / m_tickInterval));
-        m_ttl = m_ticksTotal * m_tickInterval + 0.5f * m_tickInterval; // a bit longer than the last tick
+        m_ttl = m_ticksTotal * m_tickInterval + Number0p5 * m_tickInterval; // a bit longer than the last tick
     }
 
     // without the attacker a kill by bleeding gives the player no credit

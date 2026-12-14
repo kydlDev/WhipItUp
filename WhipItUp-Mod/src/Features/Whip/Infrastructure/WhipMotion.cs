@@ -25,6 +25,16 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WhipMotion : MonoBehaviour, IFallDriver
 {
+    private const float Number3 = 3f;
+    private const int Number4 = 4;
+    private const float Number0p5 = 0.5f;
+    private const float Number0p25 = 0.25f;
+    private const double Number0p03 = 0.03;
+    private const float Number60 = 60f;
+    private const float Number0p01 = 0.01f;
+    private const float Epsilon5 = 1e-5f;
+    private const float Number99 = 99f;
+
     private static readonly AccessTools.FieldRef<Character, Animator> AnimatorRef =
         AccessTools.FieldRefAccess<Character, Animator>("m_animator");
 
@@ -94,7 +104,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         }
 
         Holder = GetComponentInParent<Character>();
-        _sinceAttack = 99f;
+        _sinceAttack = Number99;
         _grabTarget = null;
         _attachTried = false;
         _standChecked = -1;
@@ -162,7 +172,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         }
         else
         {
-            if (stand == "item stand" && !_standPosed && chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f)
+            if (stand == "item stand" && !_standPosed && chains.ChainCount > 0 && chains.SegmentLength(0, 1) > Epsilon5)
             {
                 _standPosed = true;
                 _coil.Normal = WhipStand.LayIntoBoard(transform, GetComponentInParent<ItemStand>(),
@@ -224,7 +234,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         else
         {
             // idle: wind into the coil quickly (linear blend over CoilReturnSeconds), no gravity once coiled
-            DriveCoil(chains, Mathf.Clamp01(_sinceAttack / Mathf.Max(0.01f, ModSettings.WhipCoilReturnSeconds.Value)),
+            DriveCoil(chains, Mathf.Clamp01(_sinceAttack / Mathf.Max(Number0p01, ModSettings.WhipCoilReturnSeconds.Value)),
                 null);
         }
     }
@@ -299,7 +309,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
 
             return driveKeyedResult;
         };
-        chains.Pull = 60f;
+        chains.Pull = Number60;
         chains.GravityScale = 0f;
         chains.Snap = 1f; // exactly on the keys: the lash shape is the animation, not physics
         _crack.Play(lash, clip, t, transform, Holder != null ? Holder.name : "?");
@@ -314,7 +324,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
             if (clip != _keyedClip && chains.ChainCount > 0)
             {
                 ModLog.Check("WhipMotion: keyed lash start vs the real lash start (" + clip + ")",
-                    (start - chains.RootPosition(0)).magnitude, 0.0, 0.03, "m");
+                    (start - chains.RootPosition(0)).magnitude, 0.0, Number0p03, "m");
             }
 
             lash.Sample(clip, t, chains.ChainCount > 0 ? chains.NodeCount(0) - 1 : 0, out x, out y, out z);
@@ -322,7 +332,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
                            self.TransformPoint(new Vector3(x, y, z)).ToString("F2", CultureInfo.InvariantCulture) + ", lash start " +
                            start.ToString("F2", CultureInfo.InvariantCulture)
                            + ", visual scale " + self.lossyScale.x.ToString("0.00", CultureInfo.InvariantCulture));
-            _nextKeyedLog = Time.time + 0.25f;
+            _nextKeyedLog = Time.time + Number0p25;
             _keyedClip = clip;
         }
 
@@ -363,7 +373,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
 
         string was = _standChecked == 1 ? _stand ?? "none" : "unknown";
         _standChecked = 1;
-        _standNextCheck = Time.time + 0.5f;
+        _standNextCheck = Time.time + Number0p5;
         string armorStand = GetComponentInParent<ArmorStand>() != null ? "armor stand" : null;
         _stand = GetComponentInParent<ItemStand>() != null ? "item stand" : armorStand;
         if ((_stand ?? "none") != was)
@@ -416,7 +426,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         {
             _coil.Logged = true;
             var sb = new StringBuilder("WhipMotion: coil points (world): ");
-            for (int i = 0; i < _coil.Points.Length; i += 4)
+            for (int i = 0; i < _coil.Points.Length; i += Number4)
             {
                 sb.Append(i).Append('=').Append(_coil.Points[i].ToString("F2", CultureInfo.InvariantCulture)).Append(' ');
             }
@@ -431,7 +441,7 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
 
         if (back >= 1f && Time.time >= _nextDiag)
         {
-            _nextDiag = Time.time + 3f; // coil health every 3 s while coiled
+            _nextDiag = Time.time + Number3; // coil health every 3 s while coiled
             _coil.LogHealth(chains, transform);
         }
     }

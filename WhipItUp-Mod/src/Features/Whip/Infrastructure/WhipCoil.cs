@@ -12,6 +12,14 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WhipCoil
 {
+    private const float Number4 = 4f;
+    private const float Epsilon10 = 1e-10f;
+    private const float Epsilon8 = 1e-8f;
+    private const float Epsilon5 = 1e-5f;
+    private const float Epsilon0p0001 = 1e-4f;
+    private const float Epsilon6 = 1e-6f;
+    private const float Number99 = 99f;
+
     private const double
         CoilMismatchTolerance =
             0.01; // m: more than 1 cm between a bone and its node = the bones do not follow the coil
@@ -37,7 +45,7 @@ internal sealed class WhipCoil
     internal bool? LastOk { get; private set; }
 
     internal string LastDetail { get; private set; }
-    internal float LastAt { get; private set; } = -99f;
+    internal float LastAt { get; private set; } = -Number99;
 
     /// The coil's 'down' for a handle axis: in the hand the world down across the handle; on a board the in-plane
     /// perpendicular that points down.
@@ -58,7 +66,7 @@ internal sealed class WhipCoil
                 down = -down;
             }
 
-            if (down.sqrMagnitude > 1e-6f)
+            if (down.sqrMagnitude > Epsilon6)
             {
                 Vector3 coilDown = down.normalized;
                 if (RuleLog.IsOn())
@@ -72,7 +80,7 @@ internal sealed class WhipCoil
         }
 
         down = Vector3.ProjectOnPlane(Vector3.down, axis);
-        if (down.sqrMagnitude < 1e-4f)
+        if (down.sqrMagnitude < Epsilon0p0001)
         {
             down = Vector3.ProjectOnPlane(fallbackRight, axis);
         }
@@ -92,7 +100,7 @@ internal sealed class WhipCoil
     /// one point per node.
     internal bool Build(FallChains chains, Transform visual)
     {
-        if (chains.ChainCount == 0 || chains.SegmentLength(0, 1) <= 1e-5f)
+        if (chains.ChainCount == 0 || chains.SegmentLength(0, 1) <= Epsilon5)
         {
             bool buildCoil = chains.ChainCount > 0 && chains.SegmentLength(0, 1) > 1e-5f;
             if (RuleLog.IsOn())
@@ -123,7 +131,7 @@ internal sealed class WhipCoil
         // axes or lossyScale (the item's attach chain carries scales that made the coil metres wide: TEST-007 log,
         // mismatch 150 m)
         Vector3 axis = start - visual.position;
-        if (axis.sqrMagnitude < 1e-8f)
+        if (axis.sqrMagnitude < Epsilon8)
         {
             axis = visual.up;
         }
@@ -183,12 +191,12 @@ internal sealed class WhipCoil
                         normal * (0.02f * turned / (2f * Mathf.PI));
             // exact length from the previous point (the side shift and the radius change would stretch it a little)
             Vector3 d = p - Points[i - 1];
-            Points[i] = d.sqrMagnitude > 1e-10f ? Points[i - 1] + d.normalized * len : p;
+            Points[i] = d.sqrMagnitude > Epsilon10 ? Points[i - 1] + d.normalized * len : p;
         }
 
         for (int i = 1; i < n; i++)
         {
-            Points[i] += shift * Mathf.Clamp01(i / 4f); // ease the shift in so the first bones stay attached
+            Points[i] += shift * Mathf.Clamp01(i / Number4); // ease the shift in so the first bones stay attached
         }
 
         bool buildCoilResult = Points.Length == n;

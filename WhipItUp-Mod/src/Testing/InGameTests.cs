@@ -20,6 +20,10 @@ namespace WhipItUp.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    private const float Number0p01 = 0.01f;
+    private const int Number7 = 7;
+    private const float Number6 = 6f;
+
     private static readonly string[] Families = { "Paddle", "Flogger", WhipItems.FamilyName };
 
     private static readonly AccessTools.FieldRef<Character, Animator> AnimatorRef =
@@ -118,7 +122,7 @@ internal static class InGameTests
         {
             r = "SKIP: whip not coiled (mode '" + held.Mode + "') - stand still and press PageDown";
         }
-        else if (!held.LastCoilOk.HasValue || Time.time - held.LastCoilAt > 6f)
+        else if (!held.LastCoilOk.HasValue || Time.time - held.LastCoilAt > Number6)
         {
             r = "SKIP: no coil check in the last 6 s (it runs every 3 s while coiled) - press PageDown again";
         }
@@ -148,7 +152,7 @@ internal static class InGameTests
         float want = ModSettings.WhipGrabDamage.Value;
         var bad = new List<string>();
         int n = 0;
-        for (int rank = 1; rank <= 7; rank++)
+        for (int rank = 1; rank <= Number7; rank++)
         {
             string name = WhipItems.FamilyName + "_V" + rank;
             GameObject go = ObjectDB.instance.GetItemPrefab(name);
@@ -163,7 +167,7 @@ internal static class InGameTests
 
             n++;
             float ratio = sh.m_secondaryAttack.m_damageMultiplier / Mathf.Max(0.0001f, sh.m_attack.m_damageMultiplier);
-            if (Mathf.Abs(ratio - want) > 0.01f)
+            if (Mathf.Abs(ratio - want) > Number0p01)
             {
                 bad.Add(name + " x" + ratio.ToString("0.##", CultureInfo.InvariantCulture));
             }

@@ -11,6 +11,14 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal static class ViewerMath
 {
+    private const float Number0p01 = 0.01f;
+    private const double FullTurnDegrees = 360.0;
+    private const double HalfTurnDegrees = 180.0;
+    private const float Number89 = 89f;
+    private const float Number0p5 = 0.5f;
+    private const float Number30 = 30f;
+    private const float Number179 = 179f;
+
     private const double Rad = Math.PI / 180.0;
 
     /// The camera never comes closer to the weapon's centre than this many bounding-sphere radii (so turning a long
@@ -26,12 +34,12 @@ internal static class ViewerMath
     internal static float FitDistance(float halfWidth, float halfHeight, float radius, float verticalFovDeg,
         float aspect, float margin)
     {
-        if (!(verticalFovDeg > 1f && verticalFovDeg < 179f))
+        if (!(verticalFovDeg > 1f && verticalFovDeg < Number179))
         {
-            verticalFovDeg = 30f;
+            verticalFovDeg = Number30;
         }
 
-        if (!(aspect > 0.01f) || float.IsInfinity(aspect))
+        if (!(aspect > Number0p01) || float.IsInfinity(aspect))
         {
             aspect = 1f;
         }
@@ -43,7 +51,7 @@ internal static class ViewerMath
 
         if (!(radius > 0f) || float.IsInfinity(radius))
         {
-            radius = 0.5f;
+            radius = Number0p5;
         }
 
         halfWidth = halfWidth > 0f && !float.IsInfinity(halfWidth) ? halfWidth : radius;
@@ -60,7 +68,7 @@ internal static class ViewerMath
     /// Pitch kept within -limit..limit (limit itself 0..89).
     internal static float ClampPitch(float pitch, float limit)
     {
-        limit = Math.Max(0f, Math.Min(89f, float.IsNaN(limit) ? 0f : limit));
+        limit = Math.Max(0f, Math.Min(Number89, float.IsNaN(limit) ? 0f : limit));
         if (float.IsNaN(pitch))
         {
             return 0f;
@@ -78,14 +86,14 @@ internal static class ViewerMath
         }
 
         double y = yaw % 360.0;
-        if (y > 180.0)
+        if (y > HalfTurnDegrees)
         {
-            y -= 360.0;
+            y -= FullTurnDegrees;
         }
 
-        if (y <= -180.0)
+        if (y <= -HalfTurnDegrees)
         {
-            y += 360.0;
+            y += FullTurnDegrees;
         }
 
         return (float)y;
@@ -98,7 +106,7 @@ internal static class ViewerMath
     {
         if (!(min > 0f))
         {
-            min = 0.01f;
+            min = Number0p01;
         }
 
         if (max < min)

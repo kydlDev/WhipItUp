@@ -21,6 +21,8 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal abstract class WeaponFamily
 {
+    private const float Number45 = 45f;
+
     protected const string SecondarySource = "MaceEldner"; // Flametal mace: its secondary attack is attack 2 (D-026)
 
     /// Every registered family by name ("Paddle", "Flogger", "Whip"): the F6 viewer asks it for models.
@@ -36,7 +38,7 @@ internal abstract class WeaponFamily
     protected abstract float Grip { get; }
     protected abstract float Scale { get; }
     protected virtual HitSound HitSound => HitSound.Slap;
-    protected virtual float IconTiltDegrees => 45f;
+    protected virtual float IconTiltDegrees => Number45;
 
     /// Rotation of the model in the icon render (the icon camera, KyIcons, looks along -Z, screen-right = world -X; the
     /// model's long axis is +Y).

@@ -15,6 +15,8 @@ namespace WhipItUp.Core;
 /// </summary>
 public static class RuleLog
 {
+    private const double Number1000 = 1000d;
+
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
@@ -62,7 +64,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * Number1000)
             {
                 return false;
             }

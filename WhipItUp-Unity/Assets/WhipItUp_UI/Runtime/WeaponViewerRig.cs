@@ -20,6 +20,16 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal sealed class WeaponViewerRig : IWeaponScene
 {
+    private const float Number2 = 2f;
+    private const float Number0p01 = 0.01f;
+    private const int Number4 = 4;
+    private const float QuarterTurnDegrees = 90f;
+    private const float Number10 = 10f;
+    private const float Number1p1 = 1.1f;
+    private const float Number200 = 200f;
+    private const float Number0p02 = 0.02f;
+    private const int Number31 = 31;
+
     internal const float FieldOfView = 30f;
     private const float LogEverySeconds = 0.5f;
 
@@ -56,7 +66,7 @@ internal sealed class WeaponViewerRig : IWeaponScene
         _makeModel = makeModel;
         _settings = settings ?? new ViewerSettings();
         _log = log;
-        _layer = Mathf.Clamp(layer, 0, 31);
+        _layer = Mathf.Clamp(layer, 0, Number31);
         if (_layer != layer)
         {
             Log("WeaponViewerRig: layer " + layer + " is outside 0..31, using " + _layer);
@@ -75,15 +85,15 @@ internal sealed class WeaponViewerRig : IWeaponScene
         _camera.clearFlags = CameraClearFlags.SolidColor;
         _camera.backgroundColor = background;
         _camera.fieldOfView = FieldOfView;
-        _camera.nearClipPlane = 0.02f;
-        _camera.farClipPlane = 200f;
+        _camera.nearClipPlane = Number0p02;
+        _camera.farClipPlane = Number200;
         _camera.allowHDR = false;
         _camera.useOcclusionCulling = false;
         _camera.renderingPath =
             RenderingPath.Forward; // light culling masks + MSAA only work in forward (the game may run deferred)
 
-        AddLight(camGo.transform, "KeyLight", new Vector3(25f, 30f, 0f), 1.1f); // from up-left behind the camera
-        AddLight(camGo.transform, "FillLight", new Vector3(-10f, -45f, 0f), 0.45f); // softer from the right
+        AddLight(camGo.transform, "KeyLight", new Vector3(25f, 30f, 0f), Number1p1); // from up-left behind the camera
+        AddLight(camGo.transform, "FillLight", new Vector3(-Number10, -45f, 0f), 0.45f); // softer from the right
         Log("WeaponViewerRig: made at " + V(Park) + ", layer " + _layer + ", fov " + FieldOfView + " deg, background " +
             background + ", " + _settings);
     }
@@ -150,12 +160,12 @@ internal sealed class WeaponViewerRig : IWeaponScene
         string axis = "X";
         if (local.y >= local.x && local.y >= local.z)
         {
-            lay = Quaternion.Euler(0f, 0f, -90f);
+            lay = Quaternion.Euler(0f, 0f, -QuarterTurnDegrees);
             axis = "Y";
         }
         else if (local.z >= local.x && local.z >= local.y)
         {
-            lay = Quaternion.Euler(0f, 90f, 0f);
+            lay = Quaternion.Euler(0f, QuarterTurnDegrees, 0f);
             axis = "Z";
         }
 
@@ -200,7 +210,7 @@ internal sealed class WeaponViewerRig : IWeaponScene
         _texture = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32)
         {
             name = "WhipItUp_Viewer",
-            antiAliasing = 4
+            antiAliasing = Number4
         };
         _texture.Create();
         _camera.targetTexture = _texture;
@@ -231,7 +241,7 @@ internal sealed class WeaponViewerRig : IWeaponScene
         _camera.transform.position = target + new Vector3(x, y, z);
         _camera.transform.LookAt(target, Vector3.up);
         // the nearest weapon point is at least this far from the camera; the near plane stays just in front of it
-        _camera.nearClipPlane = Mathf.Clamp(distance - pan.magnitude - _radius * 1.2f, 0.01f, 0.5f);
+        _camera.nearClipPlane = Mathf.Clamp(distance - pan.magnitude - _radius * 1.2f, Number0p01, 0.5f);
         RenderLit();
         _renders++;
         float now = Time.realtimeSinceStartup;
@@ -384,7 +394,7 @@ internal sealed class WeaponViewerRig : IWeaponScene
             }
 
             float now = Time.realtimeSinceStartup;
-            if (now - _lastLightLog >= 2f)
+            if (now - _lastLightLog >= Number2)
             {
                 _lastLightLog = now;
                 Log("WeaponViewerRig: lights " + _lights.Count + " switched on for this render only, " + stillOn +

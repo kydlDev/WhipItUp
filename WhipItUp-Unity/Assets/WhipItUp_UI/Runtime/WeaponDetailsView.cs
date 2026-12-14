@@ -13,6 +13,8 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal static class WeaponDetailsView
 {
+    private const int Number2 = 2;
+
     private const float LabelWidth = 210f; // px at the 1080p reference of the shared panel
     private const float ValueWidth = 140f;
 
@@ -111,8 +113,8 @@ internal static class WeaponDetailsView
         r.style.flexDirection = FlexDirection.Row;
         r.style.alignItems = Align.FlexStart;
         r.style.flexShrink = 0;
-        r.style.marginTop = 2;
-        r.style.marginBottom = 2;
+        r.style.marginTop = Number2;
+        r.style.marginBottom = Number2;
         return r;
     }
 

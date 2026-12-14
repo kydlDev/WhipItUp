@@ -19,6 +19,10 @@ namespace WhipItUp.Sounds;
 /// </summary>
 internal static class ClipTools
 {
+    private const float Epsilon0p001 = 0.001f;
+    private const float Number1000 = 1000f;
+    private const float Epsilon0p0001 = 0.0001f;
+
     private const float OnsetFraction = 0.10f; // impact = first sample at 10% of the peak (-20 dB)
     private const float KeepBeforeSeconds = 0.005f;
     private const float FadeInSeconds = 0.003f;
@@ -203,7 +207,7 @@ internal static class ClipTools
                 peak = Mathf.Max(peak, Mathf.Abs(data[i]));
             }
 
-            if (peak < 0.0001f)
+            if (peak < Epsilon0p0001)
             {
                 if (RuleLog.IsOn())
                 {
@@ -240,7 +244,7 @@ internal static class ClipTools
             AudioClip trimmed = Make(source.name + "_trimmed", outData, ch, source.frequency);
             ModLog.Verbose("ClipTools: " + label + ": '" + source.name + "' peak " + peak.ToString("0.000", CultureInfo.InvariantCulture) + ", x" +
                            gain.ToString("0.00", CultureInfo.InvariantCulture) + ", "
-                           + (start * 1000f / source.frequency).ToString("0", CultureInfo.InvariantCulture) + " ms lead-in removed (" +
+                           + (start * Number1000 / source.frequency).ToString("0", CultureInfo.InvariantCulture) + " ms lead-in removed (" +
                            source.length.ToString("0.000", CultureInfo.InvariantCulture) + " s -> " + trimmed.length.ToString("0.000", CultureInfo.InvariantCulture) + " s)");
             AudioClip trimLeadInResult = trimmed;
             if (RuleLog.IsOn())
@@ -286,7 +290,7 @@ internal static class ClipTools
 
     internal static AudioClip Boost(AudioClip source, float gain, string label)
     {
-        if (source == null || Mathf.Abs(gain - 1f) < 0.001f)
+        if (source == null || Mathf.Abs(gain - 1f) < Epsilon0p001)
         {
             if (RuleLog.IsOn())
             {

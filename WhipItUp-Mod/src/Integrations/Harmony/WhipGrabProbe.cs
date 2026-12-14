@@ -17,6 +17,9 @@ namespace WhipItUp.Weapons;
 [HarmonyPatch(typeof(Attack), "DoMeleeAttack")]
 internal static class WhipGrabProbe
 {
+    private const float Number0p5 = 0.5f;
+    private const float Number3 = 3f;
+
     private static readonly AccessTools.FieldRef<Attack, Humanoid> CharacterRef =
         AccessTools.FieldRefAccess<Attack, Humanoid>("m_character");
 
@@ -77,7 +80,7 @@ internal static class WhipGrabProbe
             d.y = 0f;
             float dist = d.magnitude;
             float angle = Vector3.Angle(fwd, d);
-            if (dist > __instance.m_attackRange + 3f || angle > 60f || dist >= bestDist)
+            if (dist > __instance.m_attackRange + Number3 || angle > 60f || dist >= bestDist)
             {
                 continue;
             }
@@ -93,7 +96,7 @@ internal static class WhipGrabProbe
         if (best == null)
         {
             ModLog.Verbose("Whip: attack 2 hit check (" + shape + ") - no creature within " +
-                           (__instance.m_attackRange + 3f) + " m / 60 deg in front");
+                           (__instance.m_attackRange + Number3) + " m / 60 deg in front");
         }
         else
         {
@@ -101,7 +104,7 @@ internal static class WhipGrabProbe
                            bestDist.ToString("0.0", CultureInfo.InvariantCulture) + " m, " + bestAngle.ToString("0", CultureInfo.InvariantCulture) + " deg off the aim, height "
                            + best.GetHeight().ToString("0.0", CultureInfo.InvariantCulture) + " m, centre " +
                            (best.GetCenterPoint().y - me.y).ToString("0.0", CultureInfo.InvariantCulture) + " m above your feet"
-                           + (bestDist <= __instance.m_attackRange && bestAngle <= __instance.m_attackAngle * 0.5f
+                           + (bestDist <= __instance.m_attackRange && bestAngle <= __instance.m_attackAngle * Number0p5
                                ? " (inside range + cone)"
                                : " (OUTSIDE range or cone)"));
         }
