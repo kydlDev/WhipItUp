@@ -1,4 +1,4 @@
-// WhipAnimations - swapping the animator controller
+// WhipAnimations.Swap.cs - swapping the animator controller
 
 using System;
 using System.Collections.Generic;

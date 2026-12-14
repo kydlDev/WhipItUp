@@ -1,4 +1,4 @@
-// WhipMotion - keyed lash playback
+// WhipMotion.Keyed.cs - keyed lash playback
 
 using System.Globalization;
 using KydlCore.Common;

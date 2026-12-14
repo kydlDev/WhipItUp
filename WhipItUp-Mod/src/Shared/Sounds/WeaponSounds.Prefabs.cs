@@ -1,4 +1,4 @@
-// WeaponSounds - creating the sound prefabs and finding the template
+// WeaponSounds.Prefabs.cs - creating the sound prefabs and finding the template
 
 using System;
 using System.Collections.Generic;
