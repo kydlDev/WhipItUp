@@ -5,6 +5,15 @@
 ### Changed
 - Needs KydlCore 1.2.4 or newer. KydlCore 1.2.4 writes `config/WhipItUp/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side. A line you leave out stays English.
 - The name and the tooltip of the Bleeding effect are in the translation table now (they were fixed English text).
+- Controller: the mod has no keys or menus of its own besides the game's attack buttons and KydlCore's hub, which already work with a controller, so nothing needed a new controller path.
+
+### Testing
+- Unit tests: 175 passed.
+- Integration tests: 56 passed.
+- TestLab tests (in game with DrakesTestLab): the full suite of 11 tests per run, run 3 times on the release build, all green.
+- Visual tests: 1 (screenshots of icons and views, looked at in the test run).
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Static analysis (SonarQube): no Medium or High issues.
 
 ## 2.0.3
 

@@ -1,7 +1,6 @@
 // UnitLogSetup.cs - Switches the pure code's debug logging on for the whole unit run (coverage of the log lines)
 
 using System;
-using NUnit.Framework;
 using WhipItUp.Core;
 
 namespace WhipItUp.Tests;
@@ -14,8 +13,8 @@ namespace WhipItUp.Tests;
 [SetUpFixture]
 public sealed class UnitLogSetup
 {
-    private Action<string> _oldSink;
     private Func<bool> _oldOn;
+    private Action<string> _oldSink;
 
     [OneTimeSetUp]
     public void LogOn()
