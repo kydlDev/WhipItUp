@@ -34,47 +34,16 @@ internal static class WeaponCatalog
         // using-imported one in this namespace
         foreach (string family in WeaponSelection.Families)
         {
-            if (familyOn != null && !familyOn(family))
+            bool listed = familyOn == null || familyOn(family); // [Paddle] / [Flogger] / [Whip] Enable
+            if (!listed && log != null)
             {
-                if (log != null)
-                {
-                    log("WeaponCatalog: " + family + " is off, its weapons are not listed");
-                }
+                log("WeaponCatalog: " + family + " is off, its weapons are not listed");
+            }
 
-                continue;
-            } // [Paddle] / [Flogger] / [Whip] Enable
-
-            for (int rank = 1; rank <= WeaponLadder.Ranks; rank++)
+            for (int rank = 1; listed && rank <= WeaponLadder.Ranks; rank++)
             {
-                string nameKey = WeaponNames.Key(family, rank);
-                string descKey = WeaponNames.DescKey(family, rank);
-                string name = text(nameKey) ?? "";
-                string desc = text(descKey) ?? "";
-                // an unknown key comes back as the key itself (or "$key"): a name that is still a token means the text
-                // table is missing it
-                if (log != null && (name == nameKey || name.StartsWith("$", StringComparison.Ordinal)))
-                {
-                    log("WeaponCatalog: no text for '" + nameKey + "' (got '" + name + "')");
-                }
-
-                if (log != null && (desc == descKey || desc.StartsWith("$", StringComparison.Ordinal)))
-                {
-                    log("WeaponCatalog: no text for '" + descKey + "' (got '" + desc + "')");
-                }
-
-                var info = new WeaponInfo(family, rank, name, desc);
-                WeaponStats s = stats != null ? stats(family, rank) : null;
-                if (stats != null && s == null && log != null)
-                {
-                    log("WeaponCatalog: no stats for " + info + " - its Details tab shows no numbers");
-                }
-
-                if (s != null)
-                {
-                    WeaponDetailsBuilder.Fill(info, s, text, log);
-                    withDetails++;
-                }
-
+                WeaponInfo info = BuildOne(family, rank, text, log, stats);
+                withDetails += info.Groups.Count > 0 ? 1 : 0;
                 list.Add(info);
             }
         }
@@ -93,5 +62,51 @@ internal static class WeaponCatalog
         }
 
         return build;
+    }
+
+    /// One weapon: its shown name and description (a missing text is logged) and, with stats, its detail blocks.
+    private static WeaponInfo BuildOne(string family, int rank, Func<string, string> text, Action<string> log,
+        Func<string, int, WeaponStats> stats)
+    {
+        string nameKey = WeaponNames.Key(family, rank);
+        string descKey = WeaponNames.DescKey(family, rank);
+        string name = text(nameKey) ?? "";
+        string desc = text(descKey) ?? "";
+        LogMissingText(nameKey, name, log);
+        LogMissingText(descKey, desc, log);
+        var info = new WeaponInfo(family, rank, name, desc);
+        WeaponStats s = stats != null ? stats(family, rank) : null;
+        if (stats != null && s == null && log != null)
+        {
+            log("WeaponCatalog: no stats for " + info + " - its Details tab shows no numbers");
+        }
+
+        if (s != null)
+        {
+            WeaponDetailsBuilder.Fill(info, s, text, log);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WeaponCatalog.BuildOne: returns {info} (stats {s != null})");
+        }
+
+        return info;
+    }
+
+    /// An unknown key comes back as the key itself (or "$key"): a text that is still a token means the text table is
+    /// missing it.
+    private static void LogMissingText(string key, string shown, Action<string> log)
+    {
+        bool missing = shown == key || shown.StartsWith("$", StringComparison.Ordinal);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WeaponCatalog.LogMissingText: key {key}, shown '{shown}', missing {missing}");
+        }
+
+        if (log != null && missing)
+        {
+            log("WeaponCatalog: no text for '" + key + "' (got '" + shown + "')");
+        }
     }
 }
