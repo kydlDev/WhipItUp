@@ -96,8 +96,9 @@ public class LoggingRulesTests
         for (int i = 0; i + 1 < lines.Length; i++)
         {
             Match m = Signature.Match(lines[i]);
-            if (!m.Success || lines[i + 1].Trim() != "{" || NotMethods.Contains(m.Groups[2].Value) ||
-                NotMethods.Contains(m.Groups[1].Value) || m.Groups[1].Value.Contains("="))
+            bool excluded = NotMethods.Contains(m.Groups[2].Value) || NotMethods.Contains(m.Groups[1].Value) ||
+                            m.Groups[1].Value.Contains("=");
+            if (!m.Success || lines[i + 1].Trim() != "{" || excluded)
             {
                 continue;
             }
@@ -172,6 +173,10 @@ public class LoggingRulesTests
                 {
                     args.Add(text.Substring(argStart, i - argStart));
                     argStart = i + 1;
+                }
+                else
+                {
+                    // any other character belongs to the argument being read
                 }
             }
 

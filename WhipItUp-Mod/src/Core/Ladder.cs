@@ -1,5 +1,6 @@
 // Ladder.cs - The rank ladder shared by every weapon family (D-005, D-006)
 
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Globalization;
 using System;
@@ -325,26 +326,28 @@ internal static class Ladder
         }
     }
 
+    [SuppressMessage("Major Code Smell", "S3898:Value types should implement IEquatable<T>",
+        Justification = "Ingredient is a read-only recipe line that is never compared or used as a key; no equality is needed")]
     internal struct Ingredient
     {
         private const int Number2 = 2;
 
-        public readonly string Item;
-        public readonly int Amount;
+        internal readonly string Item;
+        internal readonly int Amount;
 
         /// Item ids to try in this order when the first one is not in the game (null = just Item).
-        public readonly string[] Candidates;
+        internal readonly string[] Candidates;
 
         private readonly int _perLevel;
 
         /// True = every upgrade costs exactly AmountPerLevel (FlatUpgradePatch), not the game's growing 1x / 2x / 4x.
-        public readonly bool FlatUpgrade;
+        internal readonly bool FlatUpgrade;
 
         /// Upgrade cost per level: the explicit value when one was given, else half the base amount, rounded up, at
         /// least 1 (crop rule).
-        public int AmountPerLevel => _perLevel > 0 ? _perLevel : Math.Max(1, (Amount + 1) / Number2);
+        internal int AmountPerLevel => _perLevel > 0 ? _perLevel : Math.Max(1, (Amount + 1) / Number2);
 
-        public Ingredient(string item, int amount)
+        internal Ingredient(string item, int amount)
         {
             if (RuleLog.IsOn())
             {
@@ -358,7 +361,7 @@ internal static class Ladder
             FlatUpgrade = false;
         }
 
-        public Ingredient(string item, int amount, int amountPerLevel, string[] candidates, bool flatUpgrade = false)
+        internal Ingredient(string item, int amount, int amountPerLevel, string[] candidates, bool flatUpgrade = false)
         {
             if (RuleLog.IsOn())
             {

@@ -1,5 +1,6 @@
 // WeaponFamily.cs - One weapon family = 7 rank items &lt;Family&gt;_V1..V7 (D-005) cloned from a vanilla weapon, ...
 
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -19,6 +20,8 @@ namespace WhipItUp.Weapons;
 ///     the mod's whoosh/slap sounds, an optional attack 2 copied from MaceEldner (+ BackhandRoll wrist roll) and a
 ///     rendered inventory icon. Names and descriptions come from WeaponNames (T-012).
 /// </summary>
+[SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
+    Justification = "The family base class is the one place that knows the game types a weapon item needs")]
 internal abstract class WeaponFamily
 {
     private const float Number45 = 45f;

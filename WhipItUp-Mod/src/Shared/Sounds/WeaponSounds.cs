@@ -1,5 +1,6 @@
 // WeaponSounds.cs - The mod's weapon sounds (user 2026-10-21)
 
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -25,6 +26,8 @@ internal enum HitSound
     WhipSlap
 }
 
+[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
+    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
 internal static class WeaponSounds
 {
     internal const string WhooshAsset = "sfx_whoosh";
@@ -158,9 +161,10 @@ internal static class WeaponSounds
             shared.m_hitTerrainEffect = EffectLists.With(EffectLists.WithoutSounds(shared.m_hitTerrainEffect), hitPrefab);
         }
 
-        bool ok = (WhooshPrefab == null || EffectLists.Contains(shared.m_startEffect, WhooshPrefab) ||
-                   EffectLists.Contains(shared.m_triggerEffect, WhooshPrefab))
-                  && (hitPrefab == null || EffectLists.Contains(shared.m_hitEffect, hitPrefab));
+        bool whooshOk = WhooshPrefab == null || EffectLists.Contains(shared.m_startEffect, WhooshPrefab) ||
+                        EffectLists.Contains(shared.m_triggerEffect, WhooshPrefab);
+        bool hitOk = hitPrefab == null || EffectLists.Contains(shared.m_hitEffect, hitPrefab);
+        bool ok = whooshOk && hitOk;
         ModLog.Verbose("WeaponSounds: " + itemName + " sounds set (whoosh " + (WhooshPrefab != null) + ", hit " +
                        (hitPrefab != null ? hitPrefab.name : "vanilla") + ", ok " + ok + ")");
         bool applyResult = ok;

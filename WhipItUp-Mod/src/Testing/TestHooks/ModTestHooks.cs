@@ -1,5 +1,6 @@
 // ModTestHooks.cs - KydlCore D-084
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -140,6 +141,8 @@ internal static class ModTestHooks
 
     /// <summary>True when the item in the player's hand is the prefab.</summary>
     [TestHook("whipitup.inHand")]
+    [SuppressMessage("Major Code Smell", "S3011:Make sure that this accessibility bypass is safe here",
+        Justification = "The in-game test reads a private game field that has no public accessor; it only reads")]
     private static bool InHand(string prefab)
     {
         Player p = Player.m_localPlayer;

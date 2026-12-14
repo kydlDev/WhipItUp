@@ -104,6 +104,10 @@ internal sealed class ViewerOrbit
         {
             Log("ViewerOrbit: pan at the limit (" + F(_settings.PanLimit) + " view heights), view " + this);
         }
+        else
+        {
+            // inside the limit and not moved: nothing to log
+        }
 
         return changed;
     }

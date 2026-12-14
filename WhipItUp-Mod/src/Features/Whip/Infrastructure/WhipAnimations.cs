@@ -414,6 +414,10 @@ internal static class WhipAnimations
             {
                 BoolParams[p.nameHash] = a.GetBool(p.nameHash);
             }
+            else
+            {
+                // triggers are one-shot: nothing to carry over
+            }
         }
 
         if (RuleLog.IsOn())
@@ -510,8 +514,8 @@ internal static class WhipAnimations
 
     private sealed class Holder
     {
-        public int Count;
-        public RuntimeAnimatorController Original;
-        public int ReleaseFrame = -1;
+        internal int Count;
+        internal RuntimeAnimatorController Original;
+        internal int ReleaseFrame = -1;
     }
 }

@@ -1,5 +1,6 @@
 // WeaponKyPages.cs - T-098
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,6 +16,8 @@ namespace WhipItUp.Ui;
 ///     or the detail rows). KydlCore draws them and sets the text size. The State holds the chosen weapon, so a pick
 ///     (and nothing else) rebuilds the page.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
+    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
 internal static class WeaponKyPages
 {
     private static void Pickers(KySection s, WeaponSelection selection, Func<string, string> text, StringBuilder state)

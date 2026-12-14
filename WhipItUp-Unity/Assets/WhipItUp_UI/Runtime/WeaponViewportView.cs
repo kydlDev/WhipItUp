@@ -1,5 +1,6 @@
 // WeaponViewportView.cs - The Viewer tab
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Globalization;
 using KydlCore.Ui;
@@ -15,6 +16,8 @@ namespace WhipItUp.Ui;
 ///     keeps its size: zoomed in, the weapon simply runs past the edges (the texture is the viewport, nothing outside
 ///     it is drawn). Without a scene (null) the frame only shows the weapon's name and a note.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
+    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
 internal static class WeaponViewportView
 {
     private const int Number42 = 4;

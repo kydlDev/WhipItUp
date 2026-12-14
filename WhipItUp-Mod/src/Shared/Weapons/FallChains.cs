@@ -28,6 +28,8 @@ internal interface IFallDriver
 
 internal sealed class FallChains : MonoBehaviour
 {
+    private const float Number170 = 170f;
+
     private const float Epsilon6 = 1e-6f;
     private const float Number0p5 = 0.5f;
     private const float Epsilon0p0001 = 1e-4f;
@@ -225,7 +227,7 @@ internal sealed class FallChains : MonoBehaviour
     {
         float ground = float.NegativeInfinity;
         RaycastHit hit;
-        if (Grounded && Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out hit, Number3,
+        if (Grounded && Physics.Raycast(transform.position + Vector3.up * Number0p5, Vector3.down, out hit, Number3,
                 GroundMask))
         {
             ground = hit.point.y + Number0p01;
@@ -389,7 +391,7 @@ internal sealed class FallChains : MonoBehaviour
             Vector3 restChild = i + 1 < n ? c.Bones[i + 1].position : b.TransformPoint(c.TailLocal);
             Vector3 from = restChild - b.position;
             Vector3 to = c.Pos[i + 1] - c.Pos[i];
-            if (from.sqrMagnitude > Epsilon10 && to.sqrMagnitude > 1e-10f)
+            if (from.sqrMagnitude > Epsilon10 && to.sqrMagnitude > Epsilon10)
             {
                 maxTurn = Mathf.Max(maxTurn, Vector3.Angle(from, to));
                 b.rotation = Turn(c, i, from, to) * b.rotation;
@@ -405,7 +407,7 @@ internal sealed class FallChains : MonoBehaviour
         }
     }
 
-    private struct StepParams
+    private sealed class StepParams
     {
         internal Vector3 Gravity;
         internal float Pull;
@@ -548,7 +550,7 @@ internal sealed class FallChains : MonoBehaviour
         }
 
         var axis = Vector3.Cross(f, t);
-        if (axis.sqrMagnitude < Epsilon0p0001 || angle > 170f)
+        if (axis.sqrMagnitude < Epsilon0p0001 || angle > Number170)
         {
             Vector3 last = c.LastAxis[i];
             axis = last.sqrMagnitude > Number0p5 ? Vector3.ProjectOnPlane(last, f) : Vector3.Cross(f, Vector3.up);
@@ -571,12 +573,12 @@ internal sealed class FallChains : MonoBehaviour
 
     private sealed class Chain
     {
-        public Transform[] Bones;
-        public Vector3[] LastAxis; // last turn axis per bone: keeps near-180-degree turns from picking a random axis
-        public float[] Length;
-        public Vector3[] Pos;
-        public Vector3[] Prev; // nodes 0..n (node i = head of bone i, node n = tip)
-        public Quaternion[] RestLocal;
-        public Vector3 TailLocal; // tip of the last bone in its own space
+        internal Transform[] Bones;
+        internal Vector3[] LastAxis; // last turn axis per bone: keeps near-180-degree turns from picking a random axis
+        internal float[] Length;
+        internal Vector3[] Pos;
+        internal Vector3[] Prev; // nodes 0..n (node i = head of bone i, node n = tip)
+        internal Quaternion[] RestLocal;
+        internal Vector3 TailLocal; // tip of the last bone in its own space
     }
 }

@@ -158,9 +158,9 @@ internal static class WhipClipSlots
     /// state plays (TEST-021: matching the rip name "Attack1_2" found nothing and hit 1 stayed vanilla).
     internal sealed class Slot
     {
-        public float Length;
-        public string Name;
-        public string Ours;
-        public string Key => Name + " " + Length.ToString("0.000", CultureInfo.InvariantCulture);
+        internal float Length;
+        internal string Name;
+        internal string Ours;
+        internal string Key => Name + " " + Length.ToString("0.000", CultureInfo.InvariantCulture);
     }
 }

@@ -1,5 +1,6 @@
 // WeaponStatsReader.cs - Game side of the Details tab
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,11 +17,15 @@ namespace WhipItUp.Ui;
 ///     changes (KydlTools, config) show up the next time the menu opens. Not unit-testable (game types); every value
 ///     read is logged when debug is on. WeaponDetailsBuilder turns the result into rows.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S4055:String literals should not be duplicated or localized",
+    Justification = "Log lines are developer text; player-facing text goes through KydlCore Loc (gate G22 checks it)")]
 internal static class WeaponStatsReader
 {
     /// The numbers of `family` V`rank`. Null (and a log line saying why) when the game's item database or the item is
     /// not there yet, e.g. in the main menu. Expected outcome: a WeaponStats that describes the same family and rank,
     /// or null.
+    [SuppressMessage("Major Code Smell", "S1696:NullReferenceException should not be caught",
+        Justification = "Item data of other mods can be half set up; one missing field must not break the whole menu, and the exception is logged")]
     internal static WeaponStats Read(string family, int rank)
     {
         string name = Weapons.Ladder.PrefabName(family, rank);

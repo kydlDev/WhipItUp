@@ -21,7 +21,7 @@ public class WhipPropertyTests
         Props.Check(Prop.ForAll(Seconds.ToArbitrary(), Seconds.ToArbitrary(), (vanilla, setting) =>
         {
             float d = HitStopMath.Duration(vanilla, setting);
-            return vanilla <= 0f ? d == vanilla : d >= 0f && d <= vanilla + 1e-6f;
+            return vanilla <= 0f ? Math.Abs(d - vanilla) < float.Epsilon : d >= 0f && d <= vanilla + 1e-6f;
         }));
     }
 

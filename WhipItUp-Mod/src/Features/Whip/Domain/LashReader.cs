@@ -111,10 +111,10 @@ internal sealed class LashReader
         string[] p = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         int frames = 0;
         int nodes = 0; // assigned up front: chained out-variables break Stryker mutants (Safe Mode)
-        bool valid = p.Length == 4 &&
-                     int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out frames) &&
-                     int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out nodes) &&
-                     frames >= 1 && nodes >= 2;
+        bool numbers = p.Length == 4 &&
+                       int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out frames) &&
+                       int.TryParse(p[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out nodes);
+        bool valid = numbers && frames >= 1 && nodes >= 2;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"LashReader.StartClip(): valid {valid}, frames {frames}, nodes {nodes}");
