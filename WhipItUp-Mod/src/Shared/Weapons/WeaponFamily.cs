@@ -173,23 +173,12 @@ internal abstract class WeaponFamily
     private void Add(int rank)
     {
         string name = Ladder.PrefabName(Family, rank);
-        if (Items.Any(p => p != null && p.name == name))
+        bool exists = Items.Any(p => p != null && p.name == name);
+        if (exists || !Art.HasRank(rank))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(Family + "Items: " + name + " exists already - skipped");
-            }
-
-            return;
-        }
-
-        if (!Art.HasRank(rank))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Error(Family + "Items: skipping " + name + " (its texture is not in the bundle)");
-            }
-
+            ModLog.Verbose(Family + "Items: " + name + (exists
+                ? " exists already - skipped"
+                : " skipped (its texture is not in the bundle)"));
             return;
         }
 
@@ -381,58 +370,58 @@ internal abstract class WeaponFamily
     internal static GameObject CreateViewerModel(string family, int rank, bool coiled)
     {
         WeaponFamily f;
-        if (family == null || !Registered.TryGetValue(family, out f) || f.Art == null)
+        bool known = family != null && Registered.TryGetValue(family, out f) && f.Art != null;
+        GameObject model = known ? ViewerModelOf(Registered[family], family, rank, coiled) : null;
+        if (!known)
         {
             ModLog.Verbose("WeaponFamily: viewer model asked for unknown family '" + family + "' (registered: " +
                            string.Join(", ", Registered.Keys.ToArray()) + ")");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("WeaponFamily.CreateViewerModel:336", LogPace.Often,
-                    $"WeaponFamily.CreateViewerModel: returns null (line 336) - inputs (family={family}, " +
-                    $"rank={rank}, coiled={coiled})");
-            }
-
-            return null;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponFamily.CreateViewerModel", LogPace.Often,
+                $"WeaponFamily.CreateViewerModel: returns {model} - inputs (family={family}, rank={rank}, coiled={coiled})");
+        }
+
+        return model;
+    }
+
+    /// The viewer model of a known family: its icon source built from the registered item prefab (null without it).
+    private static GameObject ViewerModelOf(WeaponFamily f, string family, int rank, bool coiled)
+    {
         string name = Ladder.PrefabName(family, rank);
         ObjectDB db = ObjectDB.instance;
         GameObject prefab = db != null ? db.GetItemPrefab(name) : null;
+        GameObject model = null;
         if (prefab == null)
         {
             ModLog.Verbose("WeaponFamily: viewer model of " + name + ": no item prefab (ObjectDB " +
                            (db != null ? "has no such item" : "not ready") + ")");
-            if (RuleLog.IsOn())
+        }
+        else
+        {
+            bool coil = coiled && ViewerPose.HasSwitch(family);
+            if (coiled && !coil)
             {
-                ModLog.Every("WeaponFamily.CreateViewerModel:346", LogPace.Often,
-                    $"WeaponFamily.CreateViewerModel: returns null (line 346) - inputs (family={family}, " +
-                    $"rank={rank}, coiled={coiled})");
+                ModLog.Verbose("WeaponFamily: viewer model of " + name + ": coiled asked but " + family +
+                               " has no coil switch - rest pose");
             }
 
-            return null;
+            model = f.Art.CreateIconSource(prefab, name, coil);
+            string pose = coil ? "coiled, the icon pose baked" : "rest pose";
+            string made = model != null
+                ? " made from the item prefab (" + pose + ", skinned family " + f.Art.Skinned + ")"
+                : " NOT made (no visual / material on the item prefab)";
+            ModLog.Verbose("WeaponFamily: viewer model of " + name + made);
         }
 
-        bool coil = coiled && ViewerPose.HasSwitch(family);
-        if (coiled && !coil)
-        {
-            ModLog.Verbose("WeaponFamily: viewer model of " + name + ": coiled asked but " + family +
-                           " has no coil switch - rest pose");
-        }
-
-        GameObject model = f.Art.CreateIconSource(prefab, name, coil);
-        string pose = coil ? "coiled, the icon pose baked" : "rest pose";
-        string made = model != null
-            ? " made from the item prefab (" + pose + ", skinned family " + f.Art.Skinned + ")"
-            : " NOT made (no visual / material on the item prefab)";
-        ModLog.Verbose("WeaponFamily: viewer model of " + name + made);
-        GameObject createViewerModel = model;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WeaponFamily.CreateViewerModel:361", LogPace.Often,
-                $"WeaponFamily.CreateViewerModel: returns {createViewerModel} (line 361)");
+            ModLog.Every("WeaponFamily.ViewerModelOf", LogPace.Often, $"WeaponFamily.ViewerModelOf: returns {model} ({name})");
         }
 
-        return createViewerModel;
+        return model;
     }
 
     /// The inventory icon comes from the bundle (made in Unity, WhipItUpIconExporter): nothing is rendered at runtime.

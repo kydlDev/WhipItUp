@@ -35,35 +35,25 @@ internal static class ViewerMath
     internal static float FitDistance(float halfWidth, float halfHeight, float radius, float verticalFovDeg,
         float aspect, float margin)
     {
-        if (!(verticalFovDeg > 1f && verticalFovDeg < Number179))
-        {
-            verticalFovDeg = Number30;
-        }
-
-        if (!(aspect > Number0p01) || float.IsInfinity(aspect))
-        {
-            aspect = 1f;
-        }
-
-        if (!(margin >= 0f) || float.IsInfinity(margin))
-        {
-            margin = 0f;
-        }
-
-        if (!(radius > 0f) || float.IsInfinity(radius))
-        {
-            radius = Number0p5;
-        }
-
-        halfWidth = halfWidth > 0f && !float.IsInfinity(halfWidth) ? halfWidth : radius;
-        halfHeight = halfHeight > 0f && !float.IsInfinity(halfHeight) ? halfHeight : radius;
-        double tanV = Math.Tan(verticalFovDeg * 0.5 * Rad);
+        float fov = verticalFovDeg > 1f && verticalFovDeg < Number179 ? verticalFovDeg : Number30;
+        aspect = Usable(aspect, Number0p01) ? aspect : 1f;
+        margin = margin >= 0f && !float.IsInfinity(margin) ? margin : 0f;
+        radius = Usable(radius, 0f) ? radius : Number0p5;
+        halfWidth = Usable(halfWidth, 0f) ? halfWidth : radius;
+        halfHeight = Usable(halfHeight, 0f) ? halfHeight : radius;
+        double tanV = Math.Tan(fov * 0.5 * Rad);
         double tanH = tanV * aspect;
         double grow = 1.0 + margin;
         double byWidth = halfWidth * grow / tanH;
         double byHeight = halfHeight * grow / tanV;
         double least = radius * MinDistanceRadii;
         return (float)Math.Max(least, Math.Max(byWidth, byHeight));
+    }
+
+    /// True for a finite number above `floor` (NaN is not).
+    private static bool Usable(float value, float floor)
+    {
+        return value > floor && !float.IsInfinity(value);
     }
 
     /// Pitch kept within -limit..limit (limit itself 0..89).

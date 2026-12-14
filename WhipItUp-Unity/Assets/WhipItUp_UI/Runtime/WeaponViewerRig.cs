@@ -105,27 +105,48 @@ internal sealed class WeaponViewerRig : IWeaponScene
 
     public bool Show(WeaponInfo weapon, bool coiled)
     {
+        bool shown = false;
         if (_root == null)
         {
             Log("WeaponViewerRig: Show(" + weapon + ", " + (coiled ? "coiled" : "rest pose") +
                 ") after Dispose - ignored");
-            return false;
+        }
+        else
+        {
+            DiscardModel();
+            _weapon = weapon;
+            GameObject model = weapon != null ? MakeModel(weapon, coiled) : null;
+            if (weapon == null)
+            {
+                Log("WeaponViewerRig: no weapon to show");
+            }
+            else if (model == null)
+            {
+                Log("WeaponViewerRig: no model for " + weapon + " (model maker gave null)");
+            }
+            else
+            {
+                shown = Place(model, weapon, coiled);
+            }
         }
 
+        return shown;
+    }
+
+    /// The model of the last weapon goes away (inactive now: Destroy only happens at the frame's end).
+    private void DiscardModel()
+    {
         if (_model != null)
         {
             _model.SetActive(false);
             Object.Destroy(_model);
             _model = null;
-        } // inactive now: Destroy only happens at the frame's end
-
-        _weapon = weapon;
-        if (weapon == null)
-        {
-            Log("WeaponViewerRig: no weapon to show");
-            return false;
         }
+    }
 
+    /// Asks the model maker for the weapon's model; a maker that throws gives no model.
+    private GameObject MakeModel(WeaponInfo weapon, bool coiled)
+    {
         GameObject model = null;
         Log("WeaponViewerRig: making the model of " + weapon + " in the " + (coiled ? "coiled" : "rest") + " pose");
         try
@@ -137,12 +158,12 @@ internal sealed class WeaponViewerRig : IWeaponScene
             Log("WeaponViewerRig: making the model of " + weapon + " failed: " + e.GetType().Name + ": " + e.Message);
         }
 
-        if (model == null)
-        {
-            Log("WeaponViewerRig: no model for " + weapon + " (model maker gave null)");
-            return false;
-        }
+        return model;
+    }
 
+    /// Puts the model on the pivot, longest side across the view, its centre on the pivot. False without renderers.
+    private bool Place(GameObject model, WeaponInfo weapon, bool coiled)
+    {
         _model = model;
         _pivot.transform.localRotation = Quaternion.identity;
         _model.transform.SetParent(_pivot.transform, false);
@@ -152,23 +173,62 @@ internal sealed class WeaponViewerRig : IWeaponScene
         if (renderers == 0)
         {
             Log("WeaponViewerRig: " + weapon + " model has no renderers - nothing to see");
-            return false;
+        }
+        else
+        {
+            Bounds raw = WorldBounds(_model);
+            // the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the right),
+            // Z-long ones 90 deg around Y
+            string axis = LongestAxis(raw.size);
+            _model.transform.localRotation = LayRotation(axis);
+            Bounds laid = WorldBounds(_model);
+            _model.transform.position -=
+                laid.center - _pivot.transform.position; // the weapon's centre on the pivot (the orbit's centre)
+            Bounds placed = WorldBounds(_model);
+            _halfWidth = placed.extents.x;
+            _halfHeight =
+                Mathf.Max(placed.extents.y, placed.extents.z); // y or z can face the camera after turning: keep the bigger
+            _radius = placed.extents.magnitude;
+            Log("WeaponViewerRig: showing " + weapon + " (" + (coiled ? "coiled" : "rest pose") + "): " + renderers +
+                " renderer(s), size " + V(raw.size) + " m, longest axis " + axis
+                + " laid across, centre offset " + V(placed.center - _pivot.transform.position) + " m, half width " +
+                F(_halfWidth) + " / height " + F(_halfHeight)
+                + " / radius " + F(_radius) + " m");
         }
 
-        Bounds raw = WorldBounds(_model);
-        Vector3 local = raw.size;
-        // the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the right), Z-long
-        // ones 90 deg around Y
+        return renderers > 0;
+    }
+
+    /// The turn that puts the longest axis across the view.
+    private static Quaternion LayRotation(string axis)
+    {
         Quaternion lay = Quaternion.identity;
-        string axis = "X";
-        if (local.y >= local.x && local.y >= local.z)
+        if (axis == "Y")
         {
             lay = Quaternion.Euler(0f, 0f, -QuarterTurnDegrees);
-            axis = "Y";
         }
-        else if (local.z >= local.x && local.z >= local.y)
+        else if (axis == "Z")
         {
             lay = Quaternion.Euler(0f, QuarterTurnDegrees, 0f);
+        }
+        else
+        {
+            // X already lies across the view
+        }
+
+        return lay;
+    }
+
+    /// "Y", "Z" or "X": the longest side of the box (Y wins a tie with Z, either wins a tie with X).
+    private static string LongestAxis(Vector3 size)
+    {
+        string axis = "X";
+        if (size.y >= size.x && size.y >= size.z)
+        {
+            axis = "Y";
+        }
+        else if (size.z >= size.x && size.z >= size.y)
+        {
             axis = "Z";
         }
         else
@@ -176,21 +236,7 @@ internal sealed class WeaponViewerRig : IWeaponScene
             // X is the longest axis: the model already lies along it
         }
 
-        _model.transform.localRotation = lay;
-        Bounds laid = WorldBounds(_model);
-        _model.transform.position -=
-            laid.center - _pivot.transform.position; // the weapon's centre on the pivot (the orbit's centre)
-        Bounds placed = WorldBounds(_model);
-        _halfWidth = placed.extents.x;
-        _halfHeight =
-            Mathf.Max(placed.extents.y, placed.extents.z); // y or z can face the camera after turning: keep the bigger
-        _radius = placed.extents.magnitude;
-        Log("WeaponViewerRig: showing " + weapon + " (" + (coiled ? "coiled" : "rest pose") + "): " + renderers +
-            " renderer(s), size " + V(raw.size) + " m, longest axis " + axis
-            + " laid across, centre offset " + V(placed.center - _pivot.transform.position) + " m, half width " +
-            F(_halfWidth) + " / height " + F(_halfHeight)
-            + " / radius " + F(_radius) + " m");
-        return true;
+        return axis;
     }
 
     public bool Resize(int widthPx, int heightPx)
@@ -387,32 +433,35 @@ internal sealed class WeaponViewerRig : IWeaponScene
         }
         finally
         {
-            int stillOn = 0;
-            for (int i = 0; i < _lights.Count; i++)
-            {
-                if (_lights[i] != null)
-                {
-                    _lights[i].enabled = false;
-                    if (_lights[i].enabled)
-                    {
-                        stillOn++;
-                    }
-                }
-            }
-
-            float now = Time.realtimeSinceStartup;
-            if (now - _lastLightLog >= Number2)
-            {
-                _lastLightLog = now;
-                Log("WeaponViewerRig: lights " + _lights.Count + " switched on for this render only, " + stillOn +
-                    " still on after it (expect 0); ambient put back to " + mode + " / " + ambient + " x" + intensity +
-                    ", fog " + fog);
-            }
-
+            LightsOff(mode, ambient, intensity, fog);
             RenderSettings.ambientMode = mode;
             RenderSettings.ambientLight = ambient;
             RenderSettings.ambientIntensity = intensity;
             RenderSettings.fog = fog;
+        }
+    }
+
+    /// Switches the studio lights off again and logs (every 2 s) how many are still on; the ambient light and the fog
+    /// are put back by the caller.
+    private void LightsOff(AmbientMode mode, Color ambient, float intensity, bool fog)
+    {
+        int stillOn = 0;
+        for (int i = 0; i < _lights.Count; i++)
+        {
+            if (_lights[i] != null)
+            {
+                _lights[i].enabled = false;
+                stillOn += _lights[i].enabled ? 1 : 0;
+            }
+        }
+
+        float now = Time.realtimeSinceStartup;
+        if (now - _lastLightLog >= Number2)
+        {
+            _lastLightLog = now;
+            Log("WeaponViewerRig: lights " + _lights.Count + " switched on for this render only, " + stillOn +
+                " still on after it (expect 0); ambient put back to " + mode + " / " + ambient + " x" + intensity +
+                ", fog " + fog);
         }
     }
 
