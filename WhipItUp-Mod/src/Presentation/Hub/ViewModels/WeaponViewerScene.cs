@@ -63,7 +63,7 @@ internal static class WeaponViewerScene
         ModLog.Warn("WeaponViewerScene: layers " + LastLayer + ".." + FirstLayer +
                     " all have names in the game - using " + FirstLayer + " ('" + LayerMask.LayerToName(FirstLayer) +
                     "'); the view may show other objects");
-        int pickLayerValue = FirstLayer;
+        const int pickLayerValue = FirstLayer;
         if (RuleLog.IsOn())
         {
             ModLog.Every("WeaponViewerScene.PickLayer:58", LogPace.Often,

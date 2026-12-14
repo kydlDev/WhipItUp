@@ -123,7 +123,7 @@ internal static class HubTabs
             selection.Set(_family, _rank);
         }
 
-        selection.Changed += () =>
+        selection.Changed += (_, _) =>
         {
             _family = selection.Family;
             _rank = selection.Rank;

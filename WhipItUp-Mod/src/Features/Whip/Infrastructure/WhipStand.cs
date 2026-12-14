@@ -70,8 +70,8 @@ internal static class WhipStand
 
         Bounds b = board.sharedMesh.bounds;
         var size = Vector3.Scale(b.size, board.transform.lossyScale);
-        Vector3 localN = size.x <= size.y && size.x <= size.z ? Vector3.right :
-            size.y <= size.z ? Vector3.up : Vector3.forward;
+        Vector3 upOrForward = size.y <= size.z ? Vector3.up : Vector3.forward;
+        Vector3 localN = size.x <= size.y && size.x <= size.z ? Vector3.right : upOrForward;
         Vector3 n = board.transform.TransformDirection(localN).normalized;
         Vector3 boardCentre = board.transform.TransformPoint(b.center);
         float outward =
@@ -118,7 +118,7 @@ internal static class WhipStand
         dn.Normalize();
         Vector3 side = Vector3.Cross(n, dn).normalized;
         // grip -> collar points up-and-across; the pommel ends low on the other side
-        float t = StandHandleTiltDeg * Mathf.Deg2Rad;
+        const float t = StandHandleTiltDeg * Mathf.Deg2Rad;
         Vector3 axisT = (side * Mathf.Cos(t) - dn * Mathf.Sin(t)).normalized;
         transform.rotation = Quaternion.FromToRotation(axisNow.normalized, axisT) * transform.rotation;
         float r = Mathf.Max(0.03f, ModSettings.WhipCoilRadius.Value);

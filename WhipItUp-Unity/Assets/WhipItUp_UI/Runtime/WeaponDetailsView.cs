@@ -26,7 +26,7 @@ internal static class WeaponDetailsView
         tab.Add(info);
 
         Action show = () => Show(info, text, selection.Current);
-        selection.Changed += show;
+        selection.Changed += (_, _) => show();
         show();
         return tab;
     }

@@ -32,7 +32,12 @@ internal static class HitStopMath
         // Stryker disable once Equality : at the boundaries (setting == vanilla, setting == 0) both branches return the
         // same number
         {
-            float durationResult = setting < 0f ? 0f : setting > vanilla ? vanilla : setting;
+            float durationResult = setting > vanilla ? vanilla : setting;
+            if (setting < 0f)
+            {
+                durationResult = 0f;
+            }
+
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("HitStopMath.Duration:39", LogPace.Often,

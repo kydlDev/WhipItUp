@@ -321,7 +321,7 @@ internal static class ClipTools
                 if (amp > LimiterKnee)
                 {
                     limited++;
-                    float head = 1f - LimiterKnee;
+                    const float head = 1f - LimiterKnee;
                     amp = LimiterKnee + head * (float)Math.Tanh((amp - LimiterKnee) / head);
                 }
 

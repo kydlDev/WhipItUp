@@ -33,9 +33,9 @@ internal sealed class PaddleFeature : IFeature
     {
         if (!_registered)
         {
-            new PaddleItems().Register(Plugin.Bundle, a => ModSettings.PaddleAlignmentChanged += a);
+            new PaddleItems().Register(Plugin.Bundle, a => ModSettings.PaddleAlignmentChanged += (_, _) => a());
 
-            _registered = true;
+            MarkRegistered();
         }
 
         Running = true;
@@ -56,5 +56,11 @@ internal sealed class PaddleFeature : IFeature
         }
 
         return !Running;
+    }
+
+    private static void MarkRegistered()
+    {
+        _registered = true;
+        ModLog.Verbose($"PaddleFeature: registered = {_registered}");
     }
 }

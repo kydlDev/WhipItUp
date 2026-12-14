@@ -40,7 +40,7 @@ internal sealed class WeaponSelection
     internal WeaponInfo Current => Find(Family, Rank);
 
     /// Raised after the family and / or rank changed (once per change).
-    internal event Action Changed;
+    internal event EventHandler Changed;
 
     /// The weapon of that family and rank, null when there is none.
     internal WeaponInfo Find(string family, int rank)
@@ -94,7 +94,7 @@ internal sealed class WeaponSelection
         Rank = rank;
         if (Changed != null)
         {
-            Changed();
+            Changed(this, EventArgs.Empty);
         }
 
         return Family == family && Rank == rank;

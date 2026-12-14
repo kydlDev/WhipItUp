@@ -33,9 +33,9 @@ internal sealed class FloggerFeature : IFeature
     {
         if (!_registered)
         {
-            new FloggerItems().Register(Plugin.Bundle, a => ModSettings.FloggerAlignmentChanged += a);
+            new FloggerItems().Register(Plugin.Bundle, a => ModSettings.FloggerAlignmentChanged += (_, _) => a());
 
-            _registered = true;
+            MarkRegistered();
         }
 
         Running = true;
@@ -56,5 +56,11 @@ internal sealed class FloggerFeature : IFeature
         }
 
         return !Running;
+    }
+
+    private static void MarkRegistered()
+    {
+        _registered = true;
+        ModLog.Verbose($"FloggerFeature: registered = {_registered}");
     }
 }

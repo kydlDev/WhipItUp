@@ -34,7 +34,7 @@ internal sealed class SkillFeature : IFeature
         if (!_registered)
         {
             WhipSkill.Register();
-            _registered = true;
+            MarkRegistered();
         }
 
         Running = true;
@@ -55,5 +55,11 @@ internal sealed class SkillFeature : IFeature
         }
 
         return !Running;
+    }
+
+    private static void MarkRegistered()
+    {
+        _registered = true;
+        ModLog.Verbose($"SkillFeature: registered = {_registered}");
     }
 }

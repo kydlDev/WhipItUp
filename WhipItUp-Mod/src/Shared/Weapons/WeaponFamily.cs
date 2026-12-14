@@ -415,10 +415,11 @@ internal abstract class WeaponFamily
         }
 
         GameObject model = f.Art.CreateIconSource(prefab, name, coil);
-        ModLog.Verbose("WeaponFamily: viewer model of " + name + (model != null
-            ? " made from the item prefab (" + (coil ? "coiled, the icon pose baked" : "rest pose") +
-              ", skinned family " + f.Art.Skinned + ")"
-            : " NOT made (no visual / material on the item prefab)"));
+        string pose = coil ? "coiled, the icon pose baked" : "rest pose";
+        string made = model != null
+            ? " made from the item prefab (" + pose + ", skinned family " + f.Art.Skinned + ")"
+            : " NOT made (no visual / material on the item prefab)";
+        ModLog.Verbose("WeaponFamily: viewer model of " + name + made);
         GameObject createViewerModel = model;
         if (RuleLog.IsOn())
         {

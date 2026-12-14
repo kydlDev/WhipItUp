@@ -21,7 +21,7 @@ internal static class WeaponPicker
         var box = new VisualElement { name = "whipitup-picker" };
         box.style.flexShrink = 0;
         Action fill = () => Fill(box, text, selection);
-        selection.Changed += fill;
+        selection.Changed += (_, _) => fill();
         Fill(box, text, selection);
         return box;
     }

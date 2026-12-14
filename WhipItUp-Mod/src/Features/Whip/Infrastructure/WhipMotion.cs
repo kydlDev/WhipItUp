@@ -364,8 +364,8 @@ internal sealed class WhipMotion : MonoBehaviour, IFallDriver
         string was = _standChecked == 1 ? _stand ?? "none" : "unknown";
         _standChecked = 1;
         _standNextCheck = Time.time + 0.5f;
-        _stand = GetComponentInParent<ItemStand>() != null ? "item stand" :
-            GetComponentInParent<ArmorStand>() != null ? "armor stand" : null;
+        string armorStand = GetComponentInParent<ArmorStand>() != null ? "armor stand" : null;
+        _stand = GetComponentInParent<ItemStand>() != null ? "item stand" : armorStand;
         if ((_stand ?? "none") != was)
         {
             ModLog.Verbose("WhipMotion: no character holds this whip - " +

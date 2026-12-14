@@ -213,7 +213,7 @@ internal static class WeaponStatsReader
 
         if (type != Skills.SkillType.None && type == WhipSkill.Type)
         {
-            string skillName = WhipSkill.Name;
+            const string skillName = WhipSkill.Name;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("WeaponStatsReader.SkillName:197", LogPace.Often,

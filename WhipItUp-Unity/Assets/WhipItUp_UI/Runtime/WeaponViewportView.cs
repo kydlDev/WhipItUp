@@ -74,7 +74,7 @@ internal static class WeaponViewportView
             UiLog.Verbose("WeaponViewportView: no 3D scene, showing the name of " +
                           (w != null ? w.ToString() : "no weapon"));
         };
-        selection.Changed += show;
+        selection.Changed += (_, _) => show();
         show();
     }
 
@@ -152,11 +152,11 @@ internal static class WeaponViewportView
             frame.RegisterCallback<DetachFromPanelEvent>(e => Teardown());
 
             _selection.Changed += ShowSelected;
-            ShowSelected();
+            ShowSelected(this, EventArgs.Empty);
             UiLog.Verbose("WeaponViewportView: 3D viewport built (" + settings + ")");
         }
 
-        private void ShowSelected()
+        private void ShowSelected(object sender, EventArgs e)
         {
             WeaponInfo w = _selection.Current;
             _name.text = w != null ? w.Name : "";

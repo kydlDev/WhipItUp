@@ -258,7 +258,7 @@ internal static class ModSettings
             t.SettingChanged += (s, e) =>
             {
                 ModLog.Verbose("Config: paddle alignment " + (Tunable<float>)s);
-                PaddleAlignmentChanged?.Invoke();
+                PaddleAlignmentChanged?.Invoke(null, EventArgs.Empty);
             };
         }
 
@@ -267,7 +267,7 @@ internal static class ModSettings
             t.SettingChanged += (s, e) =>
             {
                 ModLog.Verbose("Config: whip alignment " + (Tunable<float>)s);
-                WhipAlignmentChanged?.Invoke();
+                WhipAlignmentChanged?.Invoke(null, EventArgs.Empty);
             };
         }
 
@@ -276,7 +276,7 @@ internal static class ModSettings
             t.SettingChanged += (s, e) =>
             {
                 ModLog.Verbose("Config: flogger alignment " + (Tunable<float>)s);
-                FloggerAlignmentChanged?.Invoke();
+                FloggerAlignmentChanged?.Invoke(null, EventArgs.Empty);
             };
         }
     }
@@ -325,10 +325,10 @@ internal static class ModSettings
     }
 
     /// Raised when any paddle alignment Tunable changes (KydlTools): the visuals are re-aligned live.
-    internal static event Action PaddleAlignmentChanged;
+    internal static event EventHandler PaddleAlignmentChanged;
 
-    internal static event Action FloggerAlignmentChanged;
-    internal static event Action WhipAlignmentChanged;
+    internal static event EventHandler FloggerAlignmentChanged;
+    internal static event EventHandler WhipAlignmentChanged;
 
     /// The viewer values as the menu uses them (read fresh at every menu open, so KydlTools changes apply on the next
     /// open).

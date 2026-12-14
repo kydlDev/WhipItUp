@@ -42,7 +42,7 @@ public class WeaponSelectionTests
     {
         var s = new WeaponSelection(Full());
         int fired = 0;
-        s.Changed += () => fired++;
+        s.Changed += (_, _) => fired++;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(s.Set("Flogger", 4), Is.True);
@@ -57,7 +57,7 @@ public class WeaponSelectionTests
         var s = new WeaponSelection(Full());
         s.Set("Whip", 3);
         int fired = 0;
-        s.Changed += () => fired++;
+        s.Changed += (_, _) => fired++;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(s.Set("Whip", 3), Is.True, "already selected = the selection is that weapon");
@@ -70,7 +70,7 @@ public class WeaponSelectionTests
     {
         var s = new WeaponSelection(Full());
         int fired = 0;
-        s.Changed += () => fired++;
+        s.Changed += (_, _) => fired++;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(s.Set("Spatula", 1), Is.False);
@@ -113,7 +113,7 @@ public class WeaponSelectionTests
     {
         var s = new WeaponSelection(Full());
         int fired = 0;
-        s.Changed += () => fired++;
+        s.Changed += (_, _) => fired++;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(s.SetFamily("Spatula"), Is.False);

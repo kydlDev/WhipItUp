@@ -301,12 +301,17 @@ internal static class InGameTests
             }
         }
 
-        string r2 = checkedN == 0 ? "FAIL: no rank metal found in the WhipItUp recipes"
-            : bad.Count == 0 ? "PASS: " + checkedN + " recipe(s), metal q1..q4 = " + Weapons.Ladder.MetalBaseAmount +
-                               "/" + Weapons.Ladder.MetalAmountPerLevel + "/" + Weapons.Ladder.MetalAmountPerLevel +
-                               "/" + Weapons.Ladder.MetalAmountPerLevel + " (" + found + " flat requirement(s))"
-            : "FAIL: " + bad.Count + " of " + checkedN + " wrong (q1/q2/q3/q4): " +
-              string.Join(", ", bad.Take(5).ToArray());
+        string pass = "PASS: " + checkedN + " recipe(s), metal q1..q4 = " + Weapons.Ladder.MetalBaseAmount + "/" +
+                      Weapons.Ladder.MetalAmountPerLevel + "/" + Weapons.Ladder.MetalAmountPerLevel + "/" +
+                      Weapons.Ladder.MetalAmountPerLevel + " (" + found + " flat requirement(s))";
+        string wrong = "FAIL: " + bad.Count + " of " + checkedN + " wrong (q1/q2/q3/q4): " +
+                       string.Join(", ", bad.Take(5).ToArray());
+        string r2 = bad.Count == 0 ? pass : wrong;
+        if (checkedN == 0)
+        {
+            r2 = "FAIL: no rank metal found in the WhipItUp recipes";
+        }
+
         ModLog.Verbose("InGameTests: World_MetalCostFlat -> " + r2);
         return r2;
     }

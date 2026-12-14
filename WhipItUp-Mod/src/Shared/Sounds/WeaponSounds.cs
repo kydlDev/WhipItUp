@@ -133,8 +133,8 @@ internal static class WeaponSounds
     internal static bool Apply(ItemDrop.ItemData.SharedData shared, string itemName, HitSound hit)
     {
         Prepare(shared);
-        GameObject hitPrefab = hit == HitSound.FloggerSlap && FloggerSlapPrefab != null ? FloggerSlapPrefab
-            : hit == HitSound.WhipSlap && WhipSlapPrefab != null ? WhipSlapPrefab : SlapPrefab;
+        GameObject whipOrSlap = hit == HitSound.WhipSlap && WhipSlapPrefab != null ? WhipSlapPrefab : SlapPrefab;
+        GameObject hitPrefab = hit == HitSound.FloggerSlap && FloggerSlapPrefab != null ? FloggerSlapPrefab : whipOrSlap;
         if (WhooshPrefab != null)
         {
             bool startHad = EffectLists.HasSound(shared.m_startEffect);

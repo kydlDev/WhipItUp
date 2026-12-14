@@ -33,9 +33,9 @@ internal sealed class WhipFeature : IFeature
     {
         if (!_registered)
         {
-            new WhipItems().Register(Plugin.Bundle, a => ModSettings.WhipAlignmentChanged += a);
+            new WhipItems().Register(Plugin.Bundle, a => ModSettings.WhipAlignmentChanged += (_, _) => a());
             WhipAnimations.Load(Plugin.Bundle); // T-013 custom whip clips + keyed lash
-            _registered = true;
+            MarkRegistered();
         }
 
         Running = true;
@@ -56,5 +56,11 @@ internal sealed class WhipFeature : IFeature
         }
 
         return !Running;
+    }
+
+    private static void MarkRegistered()
+    {
+        _registered = true;
+        ModLog.Verbose($"WhipFeature: registered = {_registered}");
     }
 }

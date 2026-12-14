@@ -78,7 +78,8 @@ internal sealed class WeaponArt
         MeshFilter filter = model != null ? model.GetComponentInChildren<MeshFilter>(true) : null;
         SkinnedMeshRenderer skin = model != null ? model.GetComponentInChildren<SkinnedMeshRenderer>(true) : null;
         Skinned = skin != null;
-        Mesh = filter != null ? filter.sharedMesh : skin != null ? skin.sharedMesh : null;
+        Mesh skinMesh = skin != null ? skin.sharedMesh : null;
+        Mesh = filter != null ? filter.sharedMesh : skinMesh;
         if (Mesh == null)
         {
             ModLog.Error("WeaponArt: mesh '" + Family + "' is not in the bundle");
