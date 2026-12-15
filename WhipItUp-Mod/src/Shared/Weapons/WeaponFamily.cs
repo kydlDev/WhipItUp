@@ -150,6 +150,9 @@ internal abstract class WeaponFamily
             }
         }
 
+        // the recipe settings were bound after the plugin's own registration: their texts join the translation table
+        int texts = KyConfigText.Register(Plugin.Instance.Config);
+        ModLog.Verbose(Family + "Items: " + texts + " config text(s) registered");
         if (Items.Count < Ladder.Ranks)
         {
             ModLog.Error(
@@ -215,7 +218,8 @@ internal abstract class WeaponFamily
         Items.Add(prefab);
         ModLog.Verbose(Family + "Items: " + name + " '" + Loc.T(WeaponNames.Key(Family, rank)) + "' (" +
                        Loc.T(WeaponNames.DescKey(Family, rank)) + ") added (" + recipe.CraftingStation + " " +
-                       recipe.MinStationLevel + ", " + string.Join(", ", ingredients.Select(g => g.ToString())) + ")");
+                       recipe.MinStationLevel + ", " + string.Join(", ", recipe.Resources.Select(g => g.Item + " " +
+                           g.Amount)) + ")");
     }
 
     /// Expected outcome: the shared data holds the ladder's values for this rank (returns that check).

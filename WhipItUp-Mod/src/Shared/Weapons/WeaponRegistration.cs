@@ -5,6 +5,7 @@ using System.Linq;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using UnityEngine;
+using WhipItUp.Configuration;
 
 namespace WhipItUp.Weapons;
 
@@ -36,7 +37,7 @@ internal static class WeaponRegistration
     /// </summary>
     internal static bool Contribute(string family, string name, int rank, GameObject prefab, KyRecipe recipe)
     {
-        KyResult result = KyItems.Contribute(new KyContribution
+        var contribution = new KyContribution
         {
             Id = "whipitup:" + name.ToLowerInvariant(),
             ModGuid = Plugin.ModGuid,
@@ -46,7 +47,13 @@ internal static class WeaponRegistration
             Recipe = recipe,
             RegisterInGame = true,
             Tags = new[] { "WhipItUp", "weapon" }
-        });
+        };
+        // KydlCore 1.3.0: station, level, amount and ingredients of the weapon are settings the server decides; the
+        // ladder's values are their defaults
+        bool recipeBound = KyRecipeConfig.Bind(Plugin.Instance.Config, ModSync.Sync, contribution,
+            "Recipe - " + name);
+        ModLog.Verbose("WeaponRegistration.Contribute: recipe of " + name + " is a setting: " + recipeBound);
+        KyResult result = KyItems.Contribute(contribution);
         if (!result.Accepted)
         {
             ModLog.Error(family + "Items: KY-Items refused '" + name + "': " + result.Reason);
