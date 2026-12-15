@@ -1,0 +1,61 @@
+{
+  "name": "f6-shots-fr",
+  "description": "Same F6 pictures with the game language set to French: the mod has no French file, so every text is shown in English (the fall-back); the language is put back when the test ends",
+  "timeout": 600,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "kc.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setLanguage",
+      "language": "French",
+      "label": "game language French"
+    },
+    {
+      "do": "hook",
+      "name": "kc.f6ShotsStart",
+      "args": {
+        "outDir": "",
+        "mod": "com.kydldev.WhipItUp"
+      },
+      "contains": "started",
+      "label": "start the F6 pictures"
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "wait",
+      "seconds": 20
+    },
+    {
+      "do": "hook",
+      "name": "kc.f6ShotsStatus",
+      "contains": "done",
+      "label": "all pages photographed"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "WhipItUp"
+    }
+  ]
+}
