@@ -327,24 +327,20 @@ internal static class Ladder
         }
     }
 
-    internal struct Ingredient
+    internal readonly record struct Ingredient
     {
         private const int Number2 = 2;
-
-        internal readonly string Item;
         internal readonly int Amount;
 
         /// Item ids to try in this order when the first one is not in the game (null = just Item).
         internal readonly string[] Candidates;
 
-        private readonly int _perLevel;
-
         /// True = every upgrade costs exactly AmountPerLevel (FlatUpgradePatch), not the game's growing 1x / 2x / 4x.
         internal readonly bool FlatUpgrade;
 
-        /// Upgrade cost per level: the explicit value when one was given, else half the base amount, rounded up, at
-        /// least 1 (crop rule).
-        internal int AmountPerLevel => _perLevel > 0 ? _perLevel : Math.Max(1, (Amount + 1) / Number2);
+        internal readonly string Item;
+
+        private readonly int _perLevel;
 
         internal Ingredient(string item, int amount)
         {
@@ -376,6 +372,10 @@ internal static class Ladder
             Candidates = candidates;
             FlatUpgrade = flatUpgrade;
         }
+
+        /// Upgrade cost per level: the explicit value when one was given, else half the base amount, rounded up, at
+        /// least 1 (crop rule).
+        internal int AmountPerLevel => _perLevel > 0 ? _perLevel : Math.Max(1, (Amount + 1) / Number2);
 
         public override string ToString()
         {

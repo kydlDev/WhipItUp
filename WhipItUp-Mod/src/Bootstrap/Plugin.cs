@@ -25,14 +25,14 @@ namespace WhipItUp;
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")] // hub, windows, translations; same as the manifest
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
-    public const string ModGuid = "com.kydldev.WhipItUp";
-    public const string ModName = "WhipItUp";
-    public const string ModVersion = "2.0.4";
-    public const string BundleName = "whipitup";
+    internal const string ModGuid = "com.kydldev.WhipItUp";
+    internal const string ModName = "WhipItUp";
+    internal const string ModVersion = "2.0.4";
+    internal const string BundleName = "whipitup";
 
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
@@ -111,23 +111,10 @@ public class Plugin : BaseUnityPlugin, IDisposable
     /// <summary>Releases what the plugin owns: the config file watcher.</summary>
     public void Dispose()
     {
-        Dispose(true);
-        GC.SuppressFinalize(this);
-        string watcher = _cfgWatcher == null ? "gone" : "still set";
-        ModLog.Verbose($"Plugin.Dispose: done, finalizer suppressed (config watcher {watcher})");
-    }
-
-    /// <summary>The dispose pattern: only the managed config watcher is owned here.</summary>
-    protected virtual void Dispose(bool disposing)
-    {
-        bool had = disposing && _cfgWatcher != null;
-        if (had)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
-
-        ModLog.Verbose($"Plugin.Dispose({disposing}): config watcher {(had ? "disposed" : "nothing to dispose")}");
+        bool had = _cfgWatcher != null;
+        _cfgWatcher?.Dispose();
+        _cfgWatcher = null;
+        ModLog.Verbose($"Plugin.Dispose: config watcher {(had ? "disposed" : "was not set")}");
     }
 
     private void OnSettingChanged(object sender, SettingChangedEventArgs e)

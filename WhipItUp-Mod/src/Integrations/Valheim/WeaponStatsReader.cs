@@ -43,11 +43,6 @@ internal static class WeaponStatsReader
             {
                 result = ReadItem(db, drop, family, rank, name);
             }
-            catch (NullReferenceException ex)
-            {
-                ModLog.Warn("WeaponStatsReader: " + name + " has missing item data (" + ex.Message +
-                            ") - its Details tab shows no numbers");
-            }
             catch (Exception ex)
             {
                 ModLog.Warn("WeaponStatsReader: could not read " + name + " (" + ex.GetType().Name + ": " + ex.Message +
@@ -88,10 +83,10 @@ internal static class WeaponStatsReader
         };
         AddDamages(s, sh.m_damages, sh.m_damagesPerLevel);
         var bleed = sh.m_attackStatusEffect as SE_WhipItUpBleed;
-        if (bleed != null && bleed.m_tickInterval > 0f)
+        if (bleed != null && bleed.TickInterval > 0f)
         {
-            s.BleedPerSecond = bleed.m_damagePerTick / bleed.m_tickInterval;
-            s.BleedSeconds = bleed.m_ticksTotal * bleed.m_tickInterval;
+            s.BleedPerSecond = bleed.DamagePerTick / bleed.TickInterval;
+            s.BleedSeconds = bleed.TicksTotal * bleed.TickInterval;
         }
 
         if (sh.m_secondaryAttack != null && !string.IsNullOrEmpty(sh.m_secondaryAttack.m_attackAnimation))

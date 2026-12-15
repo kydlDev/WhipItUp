@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using UnityEngine;
@@ -148,7 +149,7 @@ internal static class ModTestHooks
             return false;
         }
 
-        FieldInfo f = typeof(Humanoid).GetField("m_rightItem", BindingFlags.NonPublic | BindingFlags.Instance);
+        FieldInfo f = AccessTools.Field(typeof(Humanoid), "m_rightItem");
         ItemDrop.ItemData item = f != null ? f.GetValue(p) as ItemDrop.ItemData : null;
         return item != null && item.m_dropPrefab != null && item.m_dropPrefab.name == prefab;
     }

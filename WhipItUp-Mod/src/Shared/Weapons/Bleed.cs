@@ -18,17 +18,27 @@ public class SE_WhipItUpBleed : StatusEffect
 {
     private const float Number0p5 = 0.5f;
 
-    // public on purpose: the game clones status effects when it applies them, public fields are copied along
-    public float m_damagePerTick = 10f;
+    // the game clones status effects when it applies them (MemberwiseClone copies private fields too, and Unity copies
+    // the serialized ones)
+    [SerializeField] private float m_damagePerTick = 10f;
 
-    public float m_tickInterval = 1f;
+    [SerializeField] private float m_tickInterval = 1f;
 
-    public int m_ticksTotal = 5;
+    [SerializeField] private int m_ticksTotal = 5;
 
     private Character _attacker;
 
     private float _tickTimer;
     private int _ticksDone;
+
+    /// <summary>Damage of one tick.</summary>
+    internal float DamagePerTick => m_damagePerTick;
+
+    /// <summary>Seconds between two ticks.</summary>
+    internal float TickInterval => m_tickInterval;
+
+    /// <summary>How many ticks the bleeding lasts.</summary>
+    internal int TicksTotal => m_ticksTotal;
 
     private bool IsBleeding => _ticksDone < m_ticksTotal;
 

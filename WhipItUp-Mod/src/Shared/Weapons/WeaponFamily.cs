@@ -9,7 +9,6 @@ using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 using WhipItUp.Core;
 using WhipItUp.Sounds;
-using WhipItUp.Ui;
 
 namespace WhipItUp.Weapons;
 
@@ -369,7 +368,7 @@ internal abstract class WeaponFamily
     {
         WeaponFamily f;
         bool known = family != null && Registered.TryGetValue(family, out f) && f.Art != null;
-        GameObject model = known ? ViewerModelOf(Registered[family], family, rank, coiled) : null;
+        GameObject model = known ? WeaponViewerModel.Make(Registered[family].Art, family, rank, coiled) : null;
         if (!known)
         {
             ModLog.Verbose("WeaponFamily: viewer model asked for unknown family '" + family + "' (registered: " +
@@ -381,44 +380,6 @@ internal abstract class WeaponFamily
             ModLog.Every("WeaponFamily.CreateViewerModel", LogPace.Often,
                 $"WeaponFamily.CreateViewerModel: returns {model} - inputs (family={family}, rank={rank}, " +
                 $"coiled={coiled})");
-        }
-
-        return model;
-    }
-
-    /// The viewer model of a known family: its icon source built from the registered item prefab (null without it).
-    private static GameObject ViewerModelOf(WeaponFamily f, string family, int rank, bool coiled)
-    {
-        string name = Ladder.PrefabName(family, rank);
-        ObjectDB db = ObjectDB.instance;
-        GameObject prefab = db != null ? db.GetItemPrefab(name) : null;
-        GameObject model = null;
-        if (prefab == null)
-        {
-            ModLog.Verbose("WeaponFamily: viewer model of " + name + ": no item prefab (ObjectDB " +
-                           (db != null ? "has no such item" : "not ready") + ")");
-        }
-        else
-        {
-            bool coil = coiled && ViewerPose.HasSwitch(family);
-            if (coiled && !coil)
-            {
-                ModLog.Verbose("WeaponFamily: viewer model of " + name + ": coiled asked but " + family +
-                               " has no coil switch - rest pose");
-            }
-
-            model = f.Art.CreateIconSource(prefab, name, coil);
-            string pose = coil ? "coiled, the icon pose baked" : "rest pose";
-            string made = model != null
-                ? " made from the item prefab (" + pose + ", skinned family " + f.Art.Skinned + ")"
-                : " NOT made (no visual / material on the item prefab)";
-            ModLog.Verbose("WeaponFamily: viewer model of " + name + made);
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WeaponFamily.ViewerModelOf", LogPace.Often,
-                $"WeaponFamily.ViewerModelOf: returns {model} ({name})");
         }
 
         return model;
