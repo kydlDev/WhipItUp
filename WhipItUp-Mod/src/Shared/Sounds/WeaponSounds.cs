@@ -1,6 +1,5 @@
 // WeaponSounds.cs - The mod's weapon sounds (user 2026-10-21)
 
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;

@@ -32,8 +32,8 @@ internal static class MainMenuView
         int startTab = 0, float startScroll = 0f,
         Func<IWeaponScene> makeScene = null, ViewerSettings viewer = null)
     {
-        VisualElement w = UiKit.Window(text("whipitup_menu_title"), text("whipitup_menu_footer"), onClose,
-            out UiScroll body);
+        (VisualElement w, UiScroll body) = UiKit.Window(text("whipitup_menu_title"), text("whipitup_menu_footer"),
+            onClose);
         var selection = new WeaponSelection(weapons, UiLog.Verbose);
 
         VisualElement[] tabs = new[]

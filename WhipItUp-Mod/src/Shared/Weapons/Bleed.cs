@@ -1,7 +1,6 @@
 // Bleed.cs - Bleed for the flogger / whip ranks (ported from RidingCropMod's SE_RidingCropBleed)
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;

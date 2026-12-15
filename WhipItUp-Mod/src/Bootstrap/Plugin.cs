@@ -1,7 +1,6 @@
 // Plugin.cs - WhipItUp
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -24,7 +23,7 @@ namespace WhipItUp;
 ///     everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")] // hub, windows, translations; same as the manifest
+[BepInDependency("com.kydldev.KydlCore", "1.3.0")] // hub, windows, translations; same as the manifest
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin, IDisposable
 {
@@ -58,6 +57,9 @@ public class Plugin : BaseUnityPlugin, IDisposable
 
         int adminShared =
             ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+        // 1.3.0: section names, setting names, descriptions and drop-down values go into the translation table, so the
+        // F6 page shows them in the player's language (the .cfg file stays English)
+        KyConfigText.Register(Config);
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(WeaponNames.MergeInto(UiText.En)); // English only (PROJECT_RULES 15)
 

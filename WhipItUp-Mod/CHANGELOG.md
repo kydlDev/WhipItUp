@@ -3,9 +3,11 @@
 ## 2.0.4
 
 ### Changed
-- Needs KydlCore 1.2.4 or newer. KydlCore 1.2.4 writes `config/WhipItUp/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side. A line you leave out stays English.
+- Needs KydlCore 1.3.0 or newer. KydlCore 1.2.4 writes `config/WhipItUp/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side. A line you leave out stays English.
 - The name and the tooltip of the Bleeding effect are in the translation table now (they were fixed English text).
 - Controller: the mod has no keys or menus of its own besides the game's attack buttons and KydlCore's hub, which already work with a controller, so nothing needed a new controller path.
+- The settings page (F6) shows every section name, setting name and description in your language too: they are in `English.json` next to the other texts, and the `.cfg` file itself stays English.
+- Every caught error is written to the log with its exact error, and the code was cleaned and checked with the same rules as KydlCore.
 
 ### Testing
 - Unit tests: 175 passed.

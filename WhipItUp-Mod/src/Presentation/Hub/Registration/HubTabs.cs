@@ -1,7 +1,6 @@
 // HubTabs.cs - The mod's menu = tabs in the KY hub of KydlCore (F6)
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -34,6 +33,7 @@ internal static class HubTabs
     internal static bool RegisterModPage(ConfigFile config)
     {
         KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
+        KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
         KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("whipitup_tab_settings"),
             () => KyHub.ConfigEntries(config), 10);
         if (RuleLog.IsOn())
