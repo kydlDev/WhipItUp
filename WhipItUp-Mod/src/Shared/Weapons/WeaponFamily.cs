@@ -180,17 +180,7 @@ internal abstract class WeaponFamily
 
         int i = Ladder.Index(rank);
         List<Ladder.Ingredient> ingredients = WeaponIngredients.Resolve(Family, name, i);
-        var recipe = new KyRecipe
-        {
-            CraftingStation = Ladder.Station[i],
-            MinStationLevel = Ladder.StationLevel[i],
-            Amount = 1,
-            Resources = ingredients.Select(g => new KyResource(g.Item, g.Amount)
-            {
-                AmountPerLevel = g.AmountPerLevel,
-                Recover = true
-            }).ToArray()
-        };
+        KyRecipe recipe = WeaponRegistration.Recipe(ingredients, i);
         GameObject prefab = KyPrefabs.Clone(name, VanillaBase);
         ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
         if (drop == null)
@@ -216,24 +206,9 @@ internal abstract class WeaponFamily
         WeaponSounds.Apply(shared, name, HitSound);
         ApplyIcon(shared, name, rank);
         KyPrefabs.Add(prefab);
-        KyResult result = KyItems.Contribute(new KyContribution
+        if (!WeaponRegistration.Contribute(Family, name, rank, prefab, recipe))
         {
-            Id = "whipitup:" + name.ToLowerInvariant(),
-            ModGuid = Plugin.ModGuid,
-            DisplayName = Loc.T(WeaponNames.Key(Family, rank)),
-            Prefab = prefab,
-            Kind = KyKind.Item,
-            Recipe = recipe,
-            RegisterInGame = true,
-            Tags = new[] { "WhipItUp", "weapon" }
-        });
-        if (!result.Accepted)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Error(Family + "Items: KY-Items refused '" + name + "': " + result.Reason);
-            }
-
+            ModLog.Verbose(Family + "Items: " + name + " not added (rank " + rank + "): KY-Items refused it");
             return;
         }
 
