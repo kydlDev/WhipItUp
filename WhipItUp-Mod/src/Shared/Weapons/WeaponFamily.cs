@@ -179,7 +179,7 @@ internal abstract class WeaponFamily
         }
 
         int i = Ladder.Index(rank);
-        List<Ladder.Ingredient> ingredients = ResolveIngredients(name, i);
+        List<Ladder.Ingredient> ingredients = WeaponIngredients.Resolve(Family, name, i);
         var recipe = new KyRecipe
         {
             CraftingStation = Ladder.Station[i],
@@ -241,46 +241,6 @@ internal abstract class WeaponFamily
         ModLog.Verbose(Family + "Items: " + name + " '" + Loc.T(WeaponNames.Key(Family, rank)) + "' (" +
                        Loc.T(WeaponNames.DescKey(Family, rank)) + ") added (" + recipe.CraftingStation + " " +
                        recipe.MinStationLevel + ", " + string.Join(", ", ingredients.Select(g => g.ToString())) + ")");
-    }
-
-    /// The recipe of one rank with every item id resolved against the game's prefabs (Ladder.Resolve: the user's metal
-    /// id first, the rip's name as fallback). An item that is in no form in the game is left out and logged as an
-    /// error, so one wrong id cannot break the whole recipe. Expected outcome: the list has one entry per ingredient of
-    /// the ladder that exists in the game.
-    private List<Ladder.Ingredient> ResolveIngredients(string name, int index)
-    {
-        var result = new List<Ladder.Ingredient>();
-        foreach (Ladder.Ingredient g in Ladder.Ingredients[index])
-        {
-            string id = Ladder.Resolve(g, candidate => KyPrefabs.Get(candidate) != null);
-            if (KyPrefabs.Get(id) == null)
-            {
-                ModLog.Error(Family + "Items: " + name + ": ingredient '" + g.Item + "'" +
-                             (g.Candidates != null ? " (tried " + string.Join(", ", g.Candidates) + ")" : "") +
-                             " is not in the game - the recipe is made WITHOUT it");
-                continue;
-            }
-
-            if (id != g.Item)
-            {
-                ModLog.Verbose(Family + "Items: " + name + ": ingredient '" + g.Item + "' is not in the game, using '" +
-                               id + "'");
-            }
-
-            result.Add(new Ladder.Ingredient(id, g.Amount, g.AmountPerLevel, null, g.FlatUpgrade));
-        }
-
-        ModLog.Verbose(Family + "Items: " + name + ": recipe " + result.Count + " of " +
-                       Ladder.Ingredients[index].Length + " ingredients: " +
-                       string.Join(", ", result.Select(g => g.ToString())));
-        List<Ladder.Ingredient> resolveIngredients = result;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("WeaponFamily.ResolveIngredients:246", LogPace.Often,
-                $"WeaponFamily.ResolveIngredients: returns {resolveIngredients} (line 246)");
-        }
-
-        return resolveIngredients;
     }
 
     /// Expected outcome: the shared data holds the ladder's values for this rank (returns that check).
