@@ -1,9 +1,9 @@
-// WeaponIngredients.cs - the recipe ingredients of one weapon rank, resolved against the game's prefabs (split from WeaponFamily)
+// WeaponIngredients.cs - the recipe ingredients of one weapon rank, resolved against the game's prefabs (split from
+// WeaponFamily)
 
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
-using KydlCore.Features.Items.Contracts;
 using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
