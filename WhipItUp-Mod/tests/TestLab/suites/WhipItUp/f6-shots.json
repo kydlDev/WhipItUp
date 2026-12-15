@@ -5,7 +5,7 @@
   "steps": [
     {
       "do": "hook",
-      "name": "kc.arena",
+      "name": "whipitup.arena",
       "contains": "arena at",
       "label": "start on the arena spot"
     },
