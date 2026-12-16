@@ -1,6 +1,6 @@
 # SonarQube WhipItUp - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-15 21:31:50, http://localhost:9000/dashboard?id=WhipItUp
+Run 2026-12-16 02:56:31, http://localhost:9000/dashboard?id=WhipItUp
 
 | Measure | Value |
 |---|---|
@@ -10,7 +10,7 @@ Run 2026-12-15 21:31:50, http://localhost:9000/dashboard?id=WhipItUp
 | coverage | 100.0 |
 | duplicated_lines_density | 0.2 |
 | line_coverage | 100.0 |
-| ncloc | 9776 |
+| ncloc | 9784 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 1.0 |
@@ -32,7 +32,7 @@ Run 2026-12-15 21:31:50, http://localhost:9000/dashboard?id=WhipItUp
 - [MINOR CODE_SMELL] WhipItUp-Unity/Assets/WhipItUp_UI/Runtime/ViewerPose.cs :56 - Define a constant instead of using this literal 'coiled' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/FallChains.Step.cs :147 - Make 'Simulate' a static method. (csharpsquid:S2325)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :408 - Define a constant instead of using this literal 'General' 7 times. (csharpsquid:S1192)
-- [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/WeaponFamily.cs :222 - Change return type to 'void'; not a single caller uses the returned value. (csharpsquid:S3241)
+- [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/WeaponFamily.cs :226 - Change return type to 'void'; not a single caller uses the returned value. (csharpsquid:S3241)
 - [MINOR CODE_SMELL] WhipItUp-Unity/Assets/WhipItUp_UI/Runtime/ViewerPose.cs :56 - Define a constant instead of using this literal 'straight' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Unity/Assets/WhipItUp_UI/Runtime/WeaponSelection.cs :63 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipItems.cs :172 - Change return type to 'void'; not a single caller uses the returned value. (csharpsquid:S3241)
@@ -50,10 +50,10 @@ Run 2026-12-15 21:31:50, http://localhost:9000/dashboard?id=WhipItUp
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipStand.cs :110 - Define a constant instead of using this literal '0.000' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :412 - Define a constant instead of using this literal 'Enable' 5 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Domain/HitStopMath.cs :35 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/WeaponFamily.cs :160 - Define a constant instead of using this literal 'Items: ' 8 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Unity/Assets/WhipItUp_UI/Runtime/WeaponSelection.cs :32 - Define a constant instead of using this literal 'WeaponSelection: ' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :353 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Sounds/ClipTools.cs :202 - Define a constant instead of using this literal ') - used unchanged' 6 times. (csharpsquid:S1192)
+- [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/WeaponFamily.cs :155 - Define a constant instead of using this literal 'Items: ' 9 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/FallChains.Step.cs :197 - Make 'PointBones' a static method. (csharpsquid:S2325)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipClipSlots.cs :134 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.Swap.cs :16 - Change return type to 'void'; not a single caller uses the returned value. (csharpsquid:S3241)
