@@ -8,7 +8,7 @@
 - Controller: the mod has no keys or menus of its own besides the game's attack buttons and KydlCore's hub, which already work with a controller, so nothing needed a new controller path.
 - The settings page (F6) shows every section name, setting name and description in your language too: they are in `English.json` next to the other texts, and the `.cfg` file itself stays English.
 - Every caught error is written to the log with its exact error, and the code was cleaned and checked with the same rules as KydlCore.
-- Every weapon has recipe settings on the F6 page: crafting station, station level, amount and resources (for example `Wood:10, Stone:5`). Changes apply without a restart. The default recipes are unchanged.
+- Every weapon has recipe settings on the F6 page: crafting station, station level, amount and resources (for example `Wood:10, Stone:5`). Changes apply without a restart. The default recipes are unchanged. Only an admin can change them; other players get the admin's values.
 
 ### Testing
 - Unit tests: 175 passed.
