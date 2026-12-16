@@ -50,6 +50,9 @@ The F6 menu shows the exact numbers of every weapon at every quality level.
 | General | Enable Whip | true | Whip family and the Whips skill (restart the game after changing) |
 | General | Enable Viewer | true | Weapon viewer and details tabs in the KY hub |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
+| Recipe - (each weapon) | Crafting station, Station level, Amount, Resources | the table above | One section per weapon: where it is crafted and what it costs (`Resources` is a list like `Leather scraps:10, Resin:2`) |
+
+Each recipe section has `Crafting station`, `Station level`, `Amount` and `Resources` (a list like `Wood:10, Stone:5`; an item name or its prefab name). Changes apply while the game runs, to the open build menu too. The materials in the Weapons table are the defaults.
 
 Edits to the file are picked up while the game runs.
 
