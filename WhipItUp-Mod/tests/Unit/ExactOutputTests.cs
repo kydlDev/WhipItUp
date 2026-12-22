@@ -72,11 +72,11 @@ public class ExactOutputTests
                 "upgrade)",
                 "10 WolfPelt (+5/upgrade), 2 Obsidian (+1/upgrade), 5 FineWood (+3/upgrade), 6 Iron (+2 every upgrade)",
                 "10 LoxPelt (+5/upgrade), 2 Tar (+1/upgrade), 5 ElderBark (+3/upgrade), 6 BlackMetal (+2 every " +
-                    "upgrade)",
+                "upgrade)",
                 "10 AskHide (+5/upgrade), 2 CharredBone (+1/upgrade), 5 Blackwood (+3/upgrade), 6 Flametal_New (+2 " +
                 "every upgrade)",
                 "10 MooseHide (+5/upgrade), 2 SealHide (+1/upgrade), 5 Frostwood (+3/upgrade), 6 Gold (+2 every " +
-                    "upgrade)"
+                "upgrade)"
             }));
     }
 
@@ -180,8 +180,10 @@ public class ExactOutputTests
             Assert.That(Rows(Filled(onlyStation).Groups.Last()),
                 Is.EqualTo(new[] { "whipitup_row_station=whipitup_station_value/" }));
             Assert.That(Rows(Filled(onlyItems).Groups.Last()),
-                Is.EqualTo(new[] { "whipitup_row_station=whipitup_station_value/", "Resin=whipitup_ingredient_value" +
-                    "/" }));
+                Is.EqualTo(new[]
+                {
+                    "whipitup_row_station=whipitup_station_value/", "Resin=whipitup_ingredient_value/"
+                }));
         }
     }
 
