@@ -12,7 +12,7 @@
 - Every weapon has recipe settings on the F6 page: crafting station, station level, amount and resources (for example `Wood:10, Stone:5`). Changes apply without a restart. The default recipes are unchanged. Only an admin can change them; other players get the admin's values.
 
 ### Testing
-- Unit tests: 144 passed (the tests of the 3D view moved to KydlCore with its code).
+- Unit tests: 163 passed (the tests of the 3D view moved to KydlCore with its code).
 - Integration tests: 65 passed.
 - TestLab tests (in game with DrakesTestLab): the full suite of 14 tests per run, run 3 times in a row on the release build, all green.
 - Visual tests: 4 (pictures of the 4 hub pages General, Viewer, Details and DebugLog, looked at in the test run: texts, values and the 3D weapon are right and nothing is cut off; only the first screen of the Details page is photographed).

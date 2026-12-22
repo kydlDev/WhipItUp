@@ -85,7 +85,7 @@ internal sealed class WeaponViewer
         bool shown = _viewer.Show(weapon != null ? weapon + ", " + pose : null, weapon != null ? weapon.Name : "",
             keepView);
         UiLog.Verbose("WeaponViewer.Show: " + weapon + ", " + pose + ", switch " + hasSwitch + ", model " +
-            "shown " + shown);
+                      "shown " + shown);
     }
 
     private string Family()
