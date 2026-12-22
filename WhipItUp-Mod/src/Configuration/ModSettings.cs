@@ -9,7 +9,6 @@ using KydlCore.Common;
 using KydlCore.Ui;
 using UnityEngine;
 using WhipItUp.Core;
-using WhipItUp.Ui;
 
 namespace WhipItUp;
 
@@ -25,6 +24,11 @@ internal static class ModSettings
 {
     private const int Number2 = 2;
     private const float Epsilon6 = 1e-6f;
+
+    // the studio light of the Viewer tab: brighter than KydlCore's default, because the weapons are dark
+    private const float KeyLight = 1.1f;
+    private const float FillLight = 0.45f;
+    private const float AmbientLight = 0.38f;
 
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- Weapon sounds (whoosh = swing, slap = hit). Live: a change applies to the
@@ -199,16 +203,6 @@ internal static class ModSettings
     internal static readonly Tunable<float> FallInertia = new("Falls", "Inertia", 0.6f, 0f, 1f,
         "How much of the hand's motion the falls lag behind (0 = rigid, 1 = full).");
 
-    // the studio light of the Viewer tab: brighter than KydlCore's default, because the weapons are dark
-    private const float KeyLight = 1.1f;
-    private const float FillLight = 0.45f;
-    private const float AmbientLight = 0.38f;
-
-    // properties, not fields: the settings below are made while this class starts, in any order of the lines
-    private static KyViewerSettings Usual => new();
-    private static KyViewerSettings Lowest => KyViewerSettings.Lowest();
-    private static KyViewerSettings Highest => KyViewerSettings.Highest();
-
     // Viewer tab of the F6 menu (T-015 S5): ranges = KyViewerSettings of KydlCore (shared with the Unity preview). Read
     // when the menu opens.
     internal static readonly Tunable<float> ViewerRotateSpeed = new("Viewer", "RotateSpeed",
@@ -283,6 +277,11 @@ internal static class ModSettings
             };
         }
     }
+
+    // properties, not fields: the settings below are made while this class starts, in any order of the lines
+    private static KyViewerSettings Usual => new();
+    private static KyViewerSettings Lowest => KyViewerSettings.Lowest();
+    private static KyViewerSettings Highest => KyViewerSettings.Highest();
 
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }

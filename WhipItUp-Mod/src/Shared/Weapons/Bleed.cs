@@ -6,15 +6,16 @@ using WhipItUp.Core;
 
 namespace WhipItUp.Weapons;
 
-/// <summary>The bleeding of the flogger / whip ranks: KydlCore's shared effect, one per weapon (its own
-/// damage).</summary>
+/// <summary>
+///     The bleeding of the flogger / whip ranks: KydlCore's shared effect, one per weapon (its own damage).
+/// </summary>
 internal static class Bleed
 {
     /// One registered effect per item (unique name = unique hash). Returns null (and logs) if KyStatusEffects refuses
     /// it.
     internal static KyBleed Create(string itemName, float damagePerSecond, float seconds)
     {
-        KyBleed se = KyBleed.Create("SE_" + itemName + "_Bleed", damagePerSecond, seconds);
+        var se = KyBleed.Create("SE_" + itemName + "_Bleed", damagePerSecond, seconds);
         se.m_name = Loc.Token("whipitup_status_bleeding");
         se.m_tooltip = Loc.T("whipitup_status_bleeding_tooltip",
             damagePerSecond.ToString("0.#", CultureInfo.InvariantCulture),

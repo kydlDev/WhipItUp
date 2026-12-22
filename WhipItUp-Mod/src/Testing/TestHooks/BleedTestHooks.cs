@@ -8,7 +8,6 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
 using WhipItUp.Core;
-using WhipItUp.Weapons;
 
 namespace WhipItUp.Testing;
 
