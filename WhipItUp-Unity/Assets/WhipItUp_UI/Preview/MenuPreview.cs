@@ -32,9 +32,6 @@ namespace WhipItUp.Ui
             "tool). 0 = top.")]
         [SerializeField] float startScroll;
 
-        [Tooltip("Layer the 3D viewer's camera and model use (preview only; the game picks its own in S5).")]
-        [SerializeField] int viewerLayer = 31;
-
         [Tooltip("Preview only: input sent to the menu as real UI Toolkit events when this text changes in Play mode " +
             "(the Unity MCP has no mouse). Commands separated by ';': 'drag dx dy' (UI px on the viewport), 'wheel " +
             "n' (n > 0 = toward the player = zoom out), 'click <button text>' (e.g. '+', 'Reset', a drop-down entry).")]
@@ -49,7 +46,7 @@ namespace WhipItUp.Ui
             if (root == null) { Debug.LogError("[MenuPreview] UI Toolkit panel could not be made"); return; }
             root.Add(MainMenuView.Build(UiText.English, StartWith(SampleWeapons(), startFamily), () => Debug.Log("[Me" +
                 "nuPreview] close pressed"), startTab, startScroll,
-                MakeScene, new ViewerSettings()));
+                MakeModel, new KyViewerSettings()));
             Debug.Log("[MenuPreview] WhipItUp menu shown, start tab " + startTab);
         }
 
@@ -70,7 +67,7 @@ namespace WhipItUp.Ui
             var root = UiKit.Root;
             var parts = command.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
             string verb = parts[0].ToLowerInvariant(), arg = parts.Length > 1 ? parts[1].Trim() : "";
-            var view = root != null ? root.Q("whipitup-viewport-image") : null;
+            var view = root != null ? root.Q("kydl-viewport-image") : null;
             if (verb == "drag" || verb == "wheel")
             {
                 if (view == null) { Debug.LogWarning("[MenuPreview] input '" + command + "': no 3D viewport (Viewer " +
@@ -132,14 +129,6 @@ namespace WhipItUp.Ui
                 default: e = PointerMoveEvent.GetPooled(imgui); break;
             }
             using (e) target.SendEvent(e);
-        }
-
-        // The Viewer tab's 3D scene: the same rig the game uses, with the Unity project's FBX + rank textures as the
-        // model.
-        IWeaponScene MakeScene()
-        {
-            return new WeaponViewerRig(MakeModel, viewerLayer, new ViewerSettings(), UiKit.Track, s => Debug.Log("[Me" +
-                "nuPreview] " + s));
         }
 
         // Preview model: Assets/WhipItUp/<Family>/<Family>.fbx with a Standard material of that rank's albedo + the

@@ -5,13 +5,14 @@
 ### Changed
 - Needs KydlCore 1.3.0 or newer. KydlCore 1.3.0 writes `config/WhipItUp/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side. A line you leave out stays English.
 - The name and the tooltip of the Bleeding effect are in the translation table now (they were fixed English text).
+- Bleeding and the 3D view of the F6 page are the shared ones of KydlCore. A creature has one bleeding at a time, also when a weapon of another KydlDev mod (Riding Crop) hits it.
 - Controller: the mod has no keys or menus of its own besides the game's attack buttons and KydlCore's hub, which already work with a controller, so nothing needed a new controller path.
 - The settings page (F6) shows every section name, setting name and description in your language too: they are in `English.json` next to the other texts, and the `.cfg` file itself stays English.
 - Every caught error is written to the log with its exact error, and the code was cleaned and checked with the same rules as KydlCore.
 - Every weapon has recipe settings on the F6 page: crafting station, station level, amount and resources (for example `Wood:10, Stone:5`). Changes apply without a restart. The default recipes are unchanged. Only an admin can change them; other players get the admin's values.
 
 ### Testing
-- Unit tests: 175 passed.
+- Unit tests: 144 passed (the tests of the 3D view moved to KydlCore with its code).
 - Integration tests: 65 passed.
 - TestLab tests (in game with DrakesTestLab): the full suite of 14 tests per run, run 3 times in a row on the release build, all green.
 - Visual tests: 4 (pictures of the 4 hub pages General, Viewer, Details and DebugLog, looked at in the test run: texts, values and the 3D weapon are right and nothing is cut off; only the first screen of the Details page is photographed).

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using KydlCore.Ui;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace WhipItUp.Ui;
@@ -25,18 +26,20 @@ internal static class MainMenuView
     /// `weapons` is the list of all weapons (game: WeaponCatalog.Build, Unity: the preview's sample list); `startTab`
     /// is the tab shown first (0 Viewer, 1 Details; the game always opens on 0, the Unity preview can start on the
     /// other tab to check it without clicking; startScroll = the body is scrolled that many UI px once laid out,
-    /// preview only). `makeScene` makes the 3D scene of the Viewer tab (null = the tab shows the name only), `viewer` =
-    /// its adjustable values (null = defaults).
+    /// preview only). `makeModel` makes the model of a weapon for the Viewer tab (null = the tab shows the name only),
+    /// `viewer` = its adjustable values (null = defaults).
     internal static VisualElement Build(Func<string, string> text, IList<WeaponInfo> weapons, Action onClose,
         int startTab = 0, float startScroll = 0f,
-        Func<IWeaponScene> makeScene = null, ViewerSettings viewer = null)
+        Func<WeaponInfo, bool, GameObject> makeModel = null, KyViewerSettings viewer = null)
     {
         (VisualElement w, UiScroll body) = UiKit.Window(text("whipitup_menu_title"), text("whipitup_menu_footer"),
             onClose);
         var selection = new WeaponSelection(weapons, UiLog.Verbose);
 
-        VisualElement[] tabs = new[]
-            { WeaponViewportView.Build(text, selection, makeScene, viewer), WeaponDetailsView.Build(text, selection) };
+        var view = new VisualElement();
+        view.Add(WeaponPicker.Build(text, selection));
+        view.Add(WeaponViewer.Build(text, selection, makeModel, viewer));
+        VisualElement[] tabs = new[] { view, WeaponDetailsView.Build(text, selection) };
         foreach (VisualElement t in tabs)
         {
             body.Content.Add(t);
@@ -58,7 +61,7 @@ internal static class MainMenuView
         }
 
         UiLog.Verbose("MainMenuView: built (" + (weapons != null ? weapons.Count : 0) + " weapon(s), " + tabs.Length +
-                      " tabs, 3D scene " + (makeScene != null ? "yes" : "no") + ", start tab " + bar.Selected +
+                      " tabs, 3D scene " + (makeModel != null ? "yes" : "no") + ", start tab " + bar.Selected +
                       " (asked " + startTab + "), weapon " + selection.Family + " V" + selection.Rank + ")");
         return w;
     }

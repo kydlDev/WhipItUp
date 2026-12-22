@@ -85,7 +85,7 @@ internal static class BleedTestHooks
     private static bool LostTicks(string prefab, int ticks)
     {
         var bleed = ObjectDB.instance.GetItemPrefab(prefab)?.GetComponent<ItemDrop>()?.m_itemData.m_shared
-            .m_attackStatusEffect as SE_WhipItUpBleed;
+            .m_attackStatusEffect as KyBleed;
         float tick = bleed != null ? bleed.DamagePerTick : float.NaN;
         float lost = _target != null ? _healthMarked - _target.GetHealth() : float.NaN;
         bool right = Math.Abs(lost - ticks * tick) < tick / 2f;
@@ -113,7 +113,7 @@ internal static class BleedTestHooks
         return keys.Count;
     }
 
-    private static IEnumerable<SE_WhipItUpBleed> Running()
+    private static IEnumerable<KyBleed> Running()
     {
         if (RuleLog.IsOn())
         {
@@ -121,8 +121,8 @@ internal static class BleedTestHooks
         }
 
         return _target != null
-            ? _target.GetSEMan().GetStatusEffects().OfType<SE_WhipItUpBleed>()
-            : Enumerable.Empty<SE_WhipItUpBleed>();
+            ? _target.GetSEMan().GetStatusEffects().OfType<KyBleed>()
+            : Enumerable.Empty<KyBleed>();
     }
 
     private static Character Nearest(Vector3 from)

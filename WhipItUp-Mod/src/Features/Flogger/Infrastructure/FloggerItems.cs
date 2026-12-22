@@ -78,7 +78,7 @@ internal sealed class FloggerItems : WeaponFamily
         float bleed = Ladder.CropBleedPerSecond(rank);
         shared.m_damages = new HitData.DamageTypes { m_slash = slash };
         shared.m_damagesPerLevel = new HitData.DamageTypes { m_slash = Ladder.BluntPerLevel };
-        SE_WhipItUpBleed se = Bleed.Create(name, bleed, Ladder.BleedSeconds);
+        KyBleed se = Bleed.Create(name, bleed, Ladder.BleedSeconds);
         shared.m_attackStatusEffect = se;
         shared.m_attackStatusEffectChance = se != null ? 1f : 0f;
         ModLog.Verbose("FloggerItems: " + name + " slash " + slash.ToString("0.#", CultureInfo.InvariantCulture) +

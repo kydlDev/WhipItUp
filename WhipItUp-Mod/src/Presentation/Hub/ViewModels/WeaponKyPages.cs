@@ -6,7 +6,9 @@ using System.Globalization;
 using System.Text;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
+using KydlCore.Ui;
 using WhipItUp.Core;
+using WhipItUp.Weapons;
 
 namespace WhipItUp.Ui;
 
@@ -58,12 +60,13 @@ internal static class WeaponKyPages
 
         Func<string, string> text = k => Loc.T(k);
         WeaponSelection selection = HubTabs.NewSelection();
-        ViewerSettings viewer = ModSettings.Viewer();
+        KyViewerSettings viewer = ModSettings.Viewer();
         var page = new KyPage();
         var state = new StringBuilder("viewer|");
         KySection s = page.Section("");
         Pickers(s, selection, text, state);
-        s.Hosted(() => WeaponViewportView.Build(text, selection, () => WeaponViewerScene.Make(viewer), viewer, false));
+        s.Hosted(() => WeaponViewer.Build(text, selection,
+            (w, coiled) => WeaponFamily.CreateViewerModel(w.Family, w.Rank, coiled), viewer));
         page.State = state.ToString();
         KyPage viewerResult = page;
         if (RuleLog.IsOn())

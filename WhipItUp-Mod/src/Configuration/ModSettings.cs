@@ -6,6 +6,7 @@ using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Ui;
 using UnityEngine;
 using WhipItUp.Core;
 using WhipItUp.Ui;
@@ -198,48 +199,58 @@ internal static class ModSettings
     internal static readonly Tunable<float> FallInertia = new("Falls", "Inertia", 0.6f, 0f, 1f,
         "How much of the hand's motion the falls lag behind (0 = rigid, 1 = full).");
 
-    // Viewer tab of the F6 menu (T-015 S5): ranges = ViewerSettings (shared with the Unity preview). Read when the menu
-    // opens.
+    // the studio light of the Viewer tab: brighter than KydlCore's default, because the weapons are dark
+    private const float KeyLight = 1.1f;
+    private const float FillLight = 0.45f;
+    private const float AmbientLight = 0.38f;
+
+    // properties, not fields: the settings below are made while this class starts, in any order of the lines
+    private static KyViewerSettings Usual => new();
+    private static KyViewerSettings Lowest => KyViewerSettings.Lowest();
+    private static KyViewerSettings Highest => KyViewerSettings.Highest();
+
+    // Viewer tab of the F6 menu (T-015 S5): ranges = KyViewerSettings of KydlCore (shared with the Unity preview). Read
+    // when the menu opens.
     internal static readonly Tunable<float> ViewerRotateSpeed = new("Viewer", "RotateSpeed",
-        ViewerSettings.RotateSpeedDefault, ViewerSettings.RotateSpeedMin, ViewerSettings.RotateSpeedMax,
+        Usual.RotateSpeed, Lowest.RotateSpeed, Highest.RotateSpeed,
         "Degrees the weapon turns per UI pixel you drag.");
 
-    internal static readonly Tunable<float> ViewerZoomStep = new("Viewer", "ZoomStep", ViewerSettings.ZoomStepDefault,
-        ViewerSettings.ZoomStepMin, ViewerSettings.ZoomStepMax,
+    internal static readonly Tunable<float> ViewerZoomStep = new("Viewer", "ZoomStep", Usual.ZoomStep,
+        Lowest.ZoomStep, Highest.ZoomStep,
         "Magnification factor per mouse-wheel notch or +/- press (1.2 = 20 % closer).");
 
-    internal static readonly Tunable<float> ViewerZoomMax = new("Viewer", "ZoomMax", ViewerSettings.ZoomMaxDefault,
-        ViewerSettings.ZoomMaxMin, ViewerSettings.ZoomMaxMax,
+    internal static readonly Tunable<float> ViewerZoomMax = new("Viewer", "ZoomMax", Usual.ZoomMax,
+        Lowest.ZoomMax, Highest.ZoomMax,
         "Most magnification (x times; 1 = the whole weapon fits the frame).");
 
-    internal static readonly Tunable<float> ViewerZoomMin = new("Viewer", "ZoomMin", ViewerSettings.ZoomMinDefault,
-        ViewerSettings.ZoomMinMin, ViewerSettings.ZoomMinMax,
+    internal static readonly Tunable<float> ViewerZoomMin = new("Viewer", "ZoomMin", Usual.ZoomMin,
+        Lowest.ZoomMin, Highest.ZoomMin,
         "Least magnification (x times; below 1 the weapon is smaller than the frame).");
 
     internal static readonly Tunable<float> ViewerPitchLimit = new("Viewer", "PitchLimit",
-        ViewerSettings.PitchLimitDefault, ViewerSettings.PitchLimitMin, ViewerSettings.PitchLimitMax,
+        Usual.PitchLimit, Lowest.PitchLimit, Highest.PitchLimit,
         "Degrees the view may tilt up or down.");
 
     internal static readonly Tunable<float> ViewerFrameHeight = new("Viewer", "FrameHeight",
-        ViewerSettings.FrameHeightDefault, ViewerSettings.FrameHeightMin, ViewerSettings.FrameHeightMax,
+        Usual.FrameHeight, Lowest.FrameHeight, Highest.FrameHeight,
         "Height of the 3D view in UI pixels (1080p reference; reopen the menu to apply).");
 
-    internal static readonly Tunable<float> ViewerMargin = new("Viewer", "Margin", ViewerSettings.MarginDefault,
-        ViewerSettings.MarginMin, ViewerSettings.MarginMax, "Room around the weapon at zoom 1 (0.08 = 8 %).");
+    internal static readonly Tunable<float> ViewerMargin = new("Viewer", "Margin", Usual.Margin,
+        Lowest.Margin, Highest.Margin, "Room around the weapon at zoom 1 (0.08 = 8 %).");
 
-    internal static readonly Tunable<float> ViewerStartYaw = new("Viewer", "StartYaw", ViewerSettings.StartYawDefault,
-        ViewerSettings.StartYawMin, ViewerSettings.StartYawMax, "Degrees the default view (and Reset) is turned.");
+    internal static readonly Tunable<float> ViewerStartYaw = new("Viewer", "StartYaw", Usual.StartYaw,
+        Lowest.StartYaw, Highest.StartYaw, "Degrees the default view (and Reset) is turned.");
 
     internal static readonly Tunable<float> ViewerStartPitch = new("Viewer", "StartPitch",
-        ViewerSettings.StartPitchDefault, ViewerSettings.StartPitchMin, ViewerSettings.StartPitchMax,
+        Usual.StartPitch, Lowest.StartPitch, Highest.StartPitch,
         "Degrees the default view (and Reset) looks down on the weapon.");
 
-    internal static readonly Tunable<float> ViewerPanSpeed = new("Viewer", "PanSpeed", ViewerSettings.PanSpeedDefault,
-        ViewerSettings.PanSpeedMin, ViewerSettings.PanSpeedMax,
+    internal static readonly Tunable<float> ViewerPanSpeed = new("Viewer", "PanSpeed", Usual.PanSpeed,
+        Lowest.PanSpeed, Highest.PanSpeed,
         "How far the weapon moves per pixel you right-drag (x times; 1 = it follows the mouse exactly).");
 
-    internal static readonly Tunable<float> ViewerPanLimit = new("Viewer", "PanLimit", ViewerSettings.PanLimitDefault,
-        ViewerSettings.PanLimitMin, ViewerSettings.PanLimitMax,
+    internal static readonly Tunable<float> ViewerPanLimit = new("Viewer", "PanLimit", Usual.PanLimit,
+        Lowest.PanLimit, Highest.PanLimit,
         "Farthest the weapon may be moved from the middle, in view heights at zoom 1 (0.8 = about half a weapon " +
         "length).");
 
@@ -336,9 +347,9 @@ internal static class ModSettings
 
     /// The viewer values as the menu uses them (read fresh at every menu open, so KydlTools changes apply on the next
     /// open).
-    internal static ViewerSettings Viewer()
+    internal static KyViewerSettings Viewer()
     {
-        var v = new ViewerSettings
+        var v = new KyViewerSettings
         {
             RotateSpeed = ViewerRotateSpeed.Value,
             ZoomStep = ViewerZoomStep.Value,
@@ -350,9 +361,11 @@ internal static class ModSettings
             StartYaw = ViewerStartYaw.Value,
             StartPitch = ViewerStartPitch.Value,
             PanSpeed = ViewerPanSpeed.Value,
-            PanLimit = ViewerPanLimit.Value
+            PanLimit = ViewerPanLimit.Value,
+            KeyLight = KeyLight,
+            FillLight = FillLight,
+            Ambient = AmbientLight
         };
-        v.Clamp(ModLog.Verbose);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ModSettings.Viewer(): viewer settings read, {v != null}");

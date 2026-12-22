@@ -82,11 +82,11 @@ internal static class WeaponStatsReader
             DurabilityPerLevel = sh.m_durabilityPerLevel
         };
         AddDamages(s, sh.m_damages, sh.m_damagesPerLevel);
-        var bleed = sh.m_attackStatusEffect as SE_WhipItUpBleed;
-        if (bleed != null && bleed.TickInterval > 0f)
+        var bleed = sh.m_attackStatusEffect as KyBleed;
+        if (bleed != null)
         {
-            s.BleedPerSecond = bleed.DamagePerTick / bleed.TickInterval;
-            s.BleedSeconds = bleed.TicksTotal * bleed.TickInterval;
+            s.BleedPerSecond = bleed.DamagePerTick; // one tick a second
+            s.BleedSeconds = bleed.TicksTotal;
         }
 
         if (sh.m_secondaryAttack != null && !string.IsNullOrEmpty(sh.m_secondaryAttack.m_attackAnimation))

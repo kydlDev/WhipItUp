@@ -25,9 +25,6 @@
     <Compile Include="..\..\..\WhipItUp-Unity\Assets\WhipItUp_UI\Runtime\WeaponDetailsBuilder.cs" Link="Mod\WeaponDetailsBuilder.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\..\WhipItUp-Unity\Assets\WhipItUp_UI\Runtime\UiText.cs" Link="Mod\UiText.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Presentation\Hub\ViewModels\WeaponCatalog.cs" Link="Mod\WeaponCatalog.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\..\WhipItUp-Unity\Assets\WhipItUp_UI\Runtime\ViewerSettings.cs" Link="Mod\ViewerSettings.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\..\WhipItUp-Unity\Assets\WhipItUp_UI\Runtime\ViewerMath.cs" Link="Mod\ViewerMath.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\..\WhipItUp-Unity\Assets\WhipItUp_UI\Runtime\ViewerOrbit.cs" Link="Mod\ViewerOrbit.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\..\WhipItUp-Unity\Assets\WhipItUp_UI\Runtime\ViewerPose.cs" Link="Mod\ViewerPose.cs" Condition="'$(KydlQuality)' != 'true'" />
   </ItemGroup>
 </Project>
