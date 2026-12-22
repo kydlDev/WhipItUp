@@ -76,6 +76,8 @@
     "recipes-stations",
     "flat-metal-cost",
     "give-and-equip",
-    "craft-a-paddle"
+    "craft-a-paddle",
+    "bleeding",
+    "recipe-settings-live"
   ]
 }

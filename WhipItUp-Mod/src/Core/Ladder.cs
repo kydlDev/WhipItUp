@@ -146,9 +146,8 @@ internal static class Ladder
 
     /// How much of an ingredient the game charges at a quality level: a mirror of the game's
     /// `Piece.Requirement.GetAmount` (read from assembly_valheim.dll 1.0.20): quality 1 = amount, then amountPerLevel x
-    /// (quality - 1) up to quality 3, x (4
-    /// + (quality - 4) / 2) from quality 4. The requirement setup does not set `m_upgraderResource`, so the base amount
-    /// is not added on upgrades.
+    /// (quality - 1) up to quality 3, x (4 + (quality - 4) / 2) from quality 4. The requirement setup does not set
+    /// `m_upgraderResource`, so the base amount is not added on upgrades.
     internal static int UpgradeAmount(Ingredient ingredient, int quality)
     {
         if (RuleLog.IsOn())

@@ -1,0 +1,174 @@
+{
+  "name": "bleeding",
+  "description": "A whip and a flogger make a creature bleed: five ticks of damage, one a second, and never two bleedings at once",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "whipitup.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dz": 6,
+      "owner": "me",
+      "as": "lox"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.hit",
+      "args": {
+        "prefab": "Whip_V1"
+      },
+      "contains": "hit Lox",
+      "label": "Whip_V1 hits a lox"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "whipitup.bleed.count",
+        "expect": 1
+      },
+      "timeout": 2
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.hit",
+      "args": {
+        "prefab": "Whip_V1"
+      },
+      "contains": "hit Lox",
+      "label": "a second hit while it bleeds"
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.count",
+      "expect": 1,
+      "label": "no second bleeding"
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.mark",
+      "contains": "health"
+    },
+    {
+      "do": "wait",
+      "seconds": 7
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.lostTicks",
+      "args": {
+        "prefab": "Whip_V1",
+        "ticks": 5
+      },
+      "expect": true,
+      "label": "five ticks, one a second"
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.count",
+      "expect": 0,
+      "label": "the bleeding is over"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dz": 6,
+      "owner": "me",
+      "as": "lox"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.hit",
+      "args": {
+        "prefab": "Flogger_V2"
+      },
+      "contains": "hit Lox",
+      "label": "Flogger_V2 hits a lox"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "whipitup.bleed.count",
+        "expect": 1
+      },
+      "timeout": 2
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.hit",
+      "args": {
+        "prefab": "Flogger_V2"
+      },
+      "contains": "hit Lox",
+      "label": "a second hit while it bleeds"
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.count",
+      "expect": 1,
+      "label": "no second bleeding"
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.mark",
+      "contains": "health"
+    },
+    {
+      "do": "wait",
+      "seconds": 7
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.lostTicks",
+      "args": {
+        "prefab": "Flogger_V2",
+        "ticks": 5
+      },
+      "expect": true,
+      "label": "five ticks, one a second"
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.count",
+      "expect": 0,
+      "label": "the bleeding is over"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "WhipItUp"
+    }
+  ]
+}

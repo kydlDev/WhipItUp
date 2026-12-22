@@ -134,7 +134,8 @@ public class SE_WhipItUpBleed : StatusEffect
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"SE_WhipItUpBleed.UpdateStatusEffect: returns (line 108) - inputs (dt={dt})");
+                ModLog.Every("SE_WhipItUpBleed.UpdateStatusEffect:108", LogPace.Often,
+                    $"SE_WhipItUpBleed.UpdateStatusEffect: returns (line 108) - inputs (dt={dt})");
             }
 
             return;
@@ -145,7 +146,8 @@ public class SE_WhipItUpBleed : StatusEffect
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"SE_WhipItUpBleed.UpdateStatusEffect: returns (line 119) - inputs (dt={dt})");
+                ModLog.Every("SE_WhipItUpBleed.UpdateStatusEffect:119", LogPace.Often,
+                    $"SE_WhipItUpBleed.UpdateStatusEffect: returns (line 119) - inputs (dt={dt})");
             }
 
             return;

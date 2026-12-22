@@ -12,7 +12,7 @@
 
 ### Testing
 - Unit tests: 175 passed.
-- Integration tests: 56 passed.
+- Integration tests: 65 passed.
 - TestLab tests (in game with DrakesTestLab): the full suite of 14 tests per run, run 3 times in a row on the release build, all green.
 - Visual tests: 4 (pictures of the 4 hub pages General, Viewer, Details and DebugLog, looked at in the test run: texts, values and the 3D weapon are right and nothing is cut off; only the first screen of the Details page is photographed).
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.

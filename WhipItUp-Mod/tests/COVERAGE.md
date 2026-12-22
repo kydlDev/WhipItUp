@@ -9,6 +9,8 @@
 | Damage ladder / flat metal cost | Ladder, Functions | - | damage-ladder, flat-metal-cost | - | Automated |
 | Whips skill | - | - | skills | - | Automated |
 | Give, equip, craft a paddle | - | - | give-and-equip, craft-a-paddle | - | Automated |
+| Bleeding: 5 ticks, one a second, never two at once | - | - | bleeding | - | Gap (written, not run yet) |
+| Recipe settings count at once | - | - | recipe-settings-live | a non-admin on a real server | Gap (written, not run yet) |
 | KY hub tabs, feature switches live | - | - | hub-page, feature-toggle | hub-look | Automated + Manual |
 | Settings layout, patch targets, suite rules | - | SettingsTests, PatchTargetsTests, SuiteRulesTests | - | - | Automated |
 | Lash frames data | WhipLashFramesTests | ManifestTests | - | - | Automated |

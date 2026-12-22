@@ -1,0 +1,86 @@
+{
+  "name": "recipe-settings-live",
+  "description": "A changed recipe setting counts at once, without a restart, and the default comes back",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "whipitup.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "Recipe - Paddle_V1/Resources": "Wood:3, Stone:4",
+        "Recipe - Paddle_V1/Station level": 3
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "whipitup.cost",
+        "args": {
+          "prefab": "Paddle_V1"
+        },
+        "expect": "Wood:3,Stone:4"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.station",
+      "args": {
+        "prefab": "Paddle_V1"
+      },
+      "contains": "piece_workbench 3",
+      "label": "the new station level"
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.recipe.reset",
+      "args": {
+        "prefab": "Paddle_V1"
+      },
+      "expect": 4,
+      "label": "the four settings back to the default"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "whipitup.cost",
+        "args": {
+          "prefab": "Paddle_V1"
+        },
+        "contains": "Tin:6"
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.station",
+      "args": {
+        "prefab": "Paddle_V1"
+      },
+      "contains": "piece_workbench 1",
+      "label": "the default station level"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "WhipItUp"
+    }
+  ]
+}
