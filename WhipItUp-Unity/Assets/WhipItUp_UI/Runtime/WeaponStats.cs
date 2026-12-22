@@ -83,19 +83,19 @@ internal sealed class WeaponStats
         internal float Stamina;
     }
 
-    /// One crafting ingredient: the shown item name, the amount to craft (quality 1) and the amount each upgrade level
-    /// costs.
+    /// One crafting ingredient: the shown item name, the amount to craft (quality 1) and what each upgrade costs
+    /// (quality 2, 3, 4 ...; empty = no upgrades).
     internal sealed class IngredientLine
     {
         internal readonly int Amount;
         internal readonly string Name;
-        internal readonly int PerUpgrade;
+        internal readonly int[] UpgradeCosts;
 
-        internal IngredientLine(string name, int amount, int perUpgrade)
+        internal IngredientLine(string name, int amount, params int[] upgradeCosts)
         {
             Name = name;
             Amount = amount;
-            PerUpgrade = perUpgrade;
+            UpgradeCosts = upgradeCosts ?? new int[0];
         }
     }
 }

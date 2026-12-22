@@ -183,8 +183,27 @@ internal static class WeaponStatsReader
             }
 
             s.Ingredients.Add(new WeaponStats.IngredientLine(Localize(req.m_resItem.m_itemData.m_shared.m_name),
-                req.m_amount, req.m_amountPerLevel));
+                req.m_amount, UpgradeCosts(req, drop.m_itemData.m_shared.m_maxQuality)));
         }
+    }
+
+    /// What the game charges of an ingredient for the upgrade to quality 2, 3 ... (its own GetAmount, so the flat metal
+    /// cost of FlatUpgradePatch counts too).
+    private static int[] UpgradeCosts(Piece.Requirement req, int maxQuality)
+    {
+        var upgradeCosts = new int[Math.Max(0, maxQuality - 1)];
+        for (int i = 0; i < upgradeCosts.Length; i++)
+        {
+            upgradeCosts[i] = req.GetAmount(i + 2);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WeaponStatsReader.UpgradeCosts", LogPace.Often,
+                $"WeaponStatsReader.UpgradeCosts({req.m_resItem.name}): returns {string.Join(" / ", upgradeCosts)}");
+        }
+
+        return upgradeCosts;
     }
 
     /// The shown name of the skill an item trains: our Whips skill, else the game's own text.

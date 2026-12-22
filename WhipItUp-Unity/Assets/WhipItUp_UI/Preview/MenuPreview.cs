@@ -232,8 +232,8 @@ namespace WhipItUp.Ui
             s.Attack1.StaggerMultiplier = 0.4f;
             s.Attack1.Stamina = 10f + rank;
             s.Attack1.Range = paddle ? 2f : family == "Whip" ? 4.8f : 2.6f;
-            s.Ingredients.Add(new WeaponStats.IngredientLine("Leather scraps", 10 + 2 * rank, 5));
-            s.Ingredients.Add(new WeaponStats.IngredientLine("Resin", 2 + rank, 1));
+            s.Ingredients.Add(new WeaponStats.IngredientLine("Leather scraps", 10 + 2 * rank, 5, 10, 20));
+            s.Ingredients.Add(new WeaponStats.IngredientLine("Resin", 2 + rank, 1, 2, 4));
             return s;
         }
 

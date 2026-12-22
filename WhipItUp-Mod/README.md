@@ -16,9 +16,14 @@ out when you attack, and a second attack that wraps the lash around an enemy and
   - Attack 1 is a three-hit combo with its own animations: side flick, backhand and an overhand finisher (x2 damage).
   - Attack 2 wraps the lash around the enemy's body and pulls it toward you (x2 damage, 5 m).
   - The lash coils in your hand while idle, cracks at full extension, and hit sounds play once per swing.
+- **Bleeding**: one hit of a flogger or a whip makes the target lose health once a second for 5 seconds. Armour and resistances do
+  not reduce it, and a kill counts for you. A creature has one bleeding at a time: hitting it again while it bleeds does not add a
+  second one and does not start it over, also when the other weapon comes from another KydlDev mod (Riding Crop).
 - **Whips skill**: a new skill that levels with the flogger and the whip.
-- **Weapon viewer (KY hub, F6)**: look at every weapon in 3D (rotate, pan, zoom; the whip coiled or straight) and read its stats,
-  attacks and recipe for every quality level.
+- **Your own recipes**: station, station level, amount and materials of every weapon are settings.
+- **Weapon viewer (KY hub, F6)**: look at every weapon in 3D and read its stats and attacks at quality 1 and 4 and what crafting and every upgrade costs. Drag
+  with the left mouse button to turn it, with the right one to move it, use the mouse wheel or + / - to zoom and Reset to go back.
+  The whip has a button that shows it straight or coiled.
 
 ## Weapons
 All weapons: max quality 4, +6 damage per level, durability 200 to 500 (+40 per level).
@@ -33,7 +38,7 @@ All weapons: max quality 4, +6 damage per level, durability 200 to 500 (+40 per 
 | V6 | Black forge 1 | 138.1 | 107.6 + 30.5 | 10 Asksvin hide (5/10/20), 2 Charred bone (1/2/4), 5 Blackwood (3/6/12), 6 Flametal (2/2/2) |
 | V7 | Black forge 2 | 188.7 | 150.6 + 38.2 | 10 Moose hide (5/10/20), 2 Seal hide (1/2/4), 5 Frostwood (3/6/12), 6 Gold (2/2/2) |
 
-The F6 menu shows the exact numbers of every weapon at every quality level.
+The Details tab of the F6 menu shows the exact numbers of every weapon at quality 1 and 4, and what each upgrade costs.
 
 ## How to use
 - Craft the weapons at the workbench, forge or black forge (see the table); they show up once you know the materials.
@@ -50,9 +55,18 @@ The F6 menu shows the exact numbers of every weapon at every quality level.
 | General | Enable Whip | true | Whip family and the Whips skill (restart the game after changing) |
 | General | Enable Viewer | true | Weapon viewer and details tabs in the KY hub |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
-| Recipe - (each weapon) | Crafting station, Station level, Amount, Resources | the table above | One section per weapon: where it is crafted and what it costs (`Resources` is a list like `Leather scraps:10, Resin:2`) (admin only) |
+| Recipe - (each weapon) | Crafting station, Station level, Amount, Resources | the table above | One section per weapon: where it is crafted and what it costs (`Resources` is a list like `LeatherScraps:10:5, Resin:2:1`) (admin only) |
 
-Each recipe section has `Crafting station`, `Station level`, `Amount` and `Resources` (a list like `Wood:10, Stone:5`; an item name or its prefab name). Only an admin can change them; other players get the admin's values. Changes apply while the game runs, to the open build menu too. The materials in the Weapons table are the defaults.
+Each recipe section (`Recipe - Paddle_V1` to `Recipe - Whip_V7`) has four settings:
+
+| Setting | Example | What it means |
+|---------|---------|---------------|
+| Crafting station | `piece_workbench` | Prefab name of the station: `piece_workbench`, `forge`, `blackforge`; empty = no station |
+| Station level | `2` | The station level the recipe needs (1 to 10) |
+| Amount | `1` | How many weapons one craft makes |
+| Resources | `LeatherScraps:10:5, Resin:2:1` | The materials as prefab name : amount to craft : amount to upgrade. The upgrade to quality 2 costs the last number, to quality 3 twice and to quality 4 four times as much; the metal of the rank costs the same each time. The last number may be left out |
+
+Use the prefab names (`LeatherScraps`, not "Leather scraps"). A material the game does not know is left out of the recipe, and the log says which one. Only an admin can change recipes; other players get the admin's values. Changes apply at once, without a restart. The materials in the Weapons table are the defaults.
 
 Edits to the file are picked up while the game runs.
 
@@ -62,6 +76,9 @@ WhipItUp writes `config/WhipItUp/translation/English.json` the first time the ga
 
 ## Multiplayer
 Every player (and the server) needs WhipItUp and KydlCore, and the versions must match exactly (the mod checks this on connect). Weapons and the Whips skill are shared world state, so a player without the mod cannot join.
+
+## Together with other mods
+WhipItUp is tested in the game together with the performance mods FiresFixes, FiresEasyBakeMeshes and FiresGhettoNetworking.
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.

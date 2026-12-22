@@ -149,9 +149,11 @@ internal static class WeaponDetailsBuilder
             Format(text("whipitup_station_value"), s.Station, s.StationLevel.ToString(CultureInfo.InvariantCulture)));
         foreach (WeaponStats.IngredientLine i in s.Ingredients)
         {
+            string amount = i.Amount.ToString(CultureInfo.InvariantCulture);
             g.Add(i.Name,
-                Format(text("whipitup_ingredient_value"), i.Amount.ToString(CultureInfo.InvariantCulture),
-                    i.PerUpgrade.ToString(CultureInfo.InvariantCulture)));
+                i.UpgradeCosts.Length == 0
+                    ? amount
+                    : Format(text("whipitup_ingredient_value"), amount, string.Join(" / ", i.UpgradeCosts)));
         }
 
         return g;

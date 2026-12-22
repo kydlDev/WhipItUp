@@ -180,6 +180,8 @@ public class ExactOutputTests
         WeaponStats onlyItems = Stats();
         onlyItems.Station = "";
         onlyItems.Ingredients.Add(new WeaponStats.IngredientLine("Resin", 2, 1));
+        onlyItems.Ingredients.Add(new WeaponStats.IngredientLine("Wood", 5)); // no upgrades: only the amount
+        onlyItems.Ingredients.Add(new WeaponStats.IngredientLine("Tin", 6, null));
 
         using (Assert.EnterMultipleScope())
         {
@@ -188,7 +190,10 @@ public class ExactOutputTests
             Assert.That(Rows(Filled(onlyItems).Groups.Last()),
                 Is.EqualTo(new[]
                 {
-                    "whipitup_row_station=whipitup_station_value/", "Resin=whipitup_ingredient_value/"
+                    "whipitup_row_station=whipitup_station_value/",
+                    "Resin=whipitup_ingredient_value/",
+                    "Wood=5/",
+                    "Tin=6/"
                 }));
         }
     }

@@ -62,7 +62,8 @@ public class WeaponDetailsBuilderTests
 
         foreach (Ladder.Ingredient g in Ladder.Ingredients[i])
         {
-            s.Ingredients.Add(new WeaponStats.IngredientLine(g.Item, g.Amount, g.AmountPerLevel));
+            s.Ingredients.Add(new WeaponStats.IngredientLine(g.Item, g.Amount,
+                Ladder.UpgradeAmount(g, 2), Ladder.UpgradeAmount(g, 3), Ladder.UpgradeAmount(g, 4)));
         }
 
         return s;
@@ -255,8 +256,8 @@ public class WeaponDetailsBuilderTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Row(info, "Crafting", "Station").Value, Is.EqualTo("Workbench, level 1"));
-            Assert.That(Row(info, "Crafting", "LeatherScraps").Value, Is.EqualTo("10 (+5 per upgrade)"));
-            Assert.That(Row(info, "Crafting", "Resin").Value, Is.EqualTo("2 (+1 per upgrade)"));
+            Assert.That(Row(info, "Crafting", "LeatherScraps").Value, Is.EqualTo("10 (upgrades: 5 / 10 / 20)"));
+            Assert.That(Row(info, "Crafting", "Resin").Value, Is.EqualTo("2 (upgrades: 1 / 2 / 4)"));
             Assert.That(info.Groups.Last().Rows.Count, Is.EqualTo(1 + Ladder.Ingredients[0].Length));
         }
     }

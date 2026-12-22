@@ -71,7 +71,7 @@ internal static class UiText
         { "whipitup_dmg_spirit", "Spirit" },
         { "whipitup_bleed_value", "{0} per second for {1} s" },
         { "whipitup_station_value", "{0}, level {1}" },
-        { "whipitup_ingredient_value", "{0} (+{1} per upgrade)" },
+        { "whipitup_ingredient_value", "{0} (upgrades: {1})" },
         { "whipitup_recipe_missing", "No recipe found" },
         { "whipitup_attack2_backhand", "Back-handed swing" },
         { "whipitup_attack2_grab", "Lash grab: pulls the target toward you" },
