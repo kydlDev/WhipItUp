@@ -30,8 +30,14 @@ public class ExactOutputTests
     {
         var s = new WeaponStats
         {
-            Family = "Whip", Rank = 3, Skill = "Whips", Weight = 1.5f, MaxQuality = 4, AttackForce = 20f,
-            Station = "Forge", StationLevel = 2
+            Family = "Whip",
+            Rank = 3,
+            Skill = "Whips",
+            Weight = 1.5f,
+            MaxQuality = 4,
+            AttackForce = 20f,
+            Station = "Forge",
+            StationLevel = 2
         };
         s.Damage.Add(new WeaponStats.DamageLine("slash", 10f, 0f));
         s.Attack1.ForceMultiplier = 3f;
