@@ -118,9 +118,8 @@ internal sealed class WhipItems : WeaponFamily
     }
 
     /// Attack 2 (user 2026-10-21, back with whip scale 1.5): SpearBronze's secondary (spear_throw clip) turned into a
-    /// long
-    /// narrow melee hit;
-    /// an enemy it hits gets the lash wrapped around its body and is pulled toward the player (GrabPullPatch).
+    /// long narrow melee hit; an enemy it hits gets the lash wrapped around its body and is pulled toward the player
+    /// (GrabPullPatch).
     protected override bool ConfigureSecondary(ItemDrop.ItemData.SharedData shared, int rank, float main, string name)
     {
         GameObject spear = KyPrefabs.Get(GrabSource);

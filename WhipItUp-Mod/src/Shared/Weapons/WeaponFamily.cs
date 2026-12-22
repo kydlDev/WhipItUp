@@ -292,8 +292,7 @@ internal abstract class WeaponFamily
             if (RuleLog.IsOn())
             {
                 ModLog.Every("WeaponFamily.ApplyIcon:372", LogPace.Often,
-                    $"WeaponFamily.ApplyIcon: returns (line 372) - inputs (shared={shared}, name={name}, " +
-                    $"rank={rank})");
+                    $"WeaponFamily.ApplyIcon: returns (line 372) - inputs (shared={shared}, name={name}, rank={rank})");
             }
 
             return;

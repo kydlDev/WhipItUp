@@ -31,8 +31,7 @@ internal sealed class FloggerItems : WeaponFamily
     protected override Action<Transform, Transform[]> PoseForIcon => HangForIcon;
 
     /// Turns the first bone of every fall chain so the chain points straight down in the icon (screen-down = -Y after
-    /// IconRotation);
-    /// the rest of each chain follows, a small per-chain spread keeps it from looking like one plank.
+    /// IconRotation); the rest of each chain follows, a small per-chain spread keeps it from looking like one plank.
     private static void HangForIcon(Transform root, Transform[] bones)
     {
         Vector3 down = Quaternion.Inverse(Quaternion.Euler(0f, 0f, IconHandleAngle)) *

@@ -90,8 +90,8 @@ internal static partial class WhipAnimations
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipAnimations.CollectParameters", LogPace.Often,
-                $"WhipAnimations.CollectParameters: {FloatParams.Count} float, {IntParams.Count} " +
-                $"int, {BoolParams.Count} bool");
+                $"WhipAnimations.CollectParameters: {FloatParams.Count} float, {IntParams.Count} int, " +
+                $"{BoolParams.Count} bool");
         }
     }
 

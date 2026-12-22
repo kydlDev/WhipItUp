@@ -313,9 +313,8 @@ internal sealed class WeaponArt
     }
 
     /// A bare object with the family mesh + the item's material for the icon render (iconPose: the PoseForIcon pose
-    /// when the
-    /// family has one;
-    /// false = the rest pose, which the F6 viewer shows, D-048 Q3). Null if the item has no visual.
+    /// when the family has one; false = the rest pose, which the F6 viewer shows, D-048 Q3). Null if the item has no
+    /// visual.
     internal GameObject CreateIconSource(GameObject itemPrefab, string name, bool iconPose = true)
     {
         if (RuleLog.IsOn())

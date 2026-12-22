@@ -107,8 +107,8 @@ namespace WhipItUp.EditorTools
                 t.events = spec.ev.Select(e => new AnimationEvent
                     { functionName = e.fn, floatParameter = e.p, time = e.f / last }).ToArray();
                 if (Mathf.Abs((t.lastFrame - t.firstFrame) - last) > 0.5f)
-                    Debug.LogWarning("[WhipAnimSetup] " + name + ": take is " + (t.lastFrame - t.firstFrame) + " fram" +
-                        "es long, expected " + last + " (events are placed by normalized time " + "frame " +
+                    Debug.LogWarning("[WhipAnimSetup] " + name + ": take is " + (t.lastFrame - t.firstFrame) + " " +
+                        "frames long, expected " + last + " (events are placed by normalized time " + "frame " +
                             "/ " + last + ")");
                 clips.Add(t);
                 Debug.Log("[WhipAnimSetup] body clip " + name + " (take '" + t.takeName + "', " +
@@ -132,8 +132,7 @@ namespace WhipItUp.EditorTools
                 int mapped = hd.human != null ? hd.human.Length : 0;
                 Debug.Log("[WhipAnimSetup] " + path + ": avatar '" + avatar.name + "' valid " + avatar.isValid + ", " +
                     "human " + avatar.isHuman + ", " + mapped + " human bone(s) mapped"
-                          + (mapped > 0 ? " (e.g." +
-                              " " + string.Join(", ",
+                          + (mapped > 0 ? " (e.g. " + string.Join(", ",
                                   hd.human.Take(6).Select(h => h.humanName + "=" + h.boneName)) + ")"
                                   : ""));
                 if (avatar.isHuman && mapped < 15) Debug.LogWarning("[WhipAnimSetup] expected at least 15 mapped " +
@@ -145,8 +144,7 @@ namespace WhipItUp.EditorTools
                 Debug.Log("[WhipAnimSetup] clip '" + clip.name + "' " +
                     "in " + Path.GetFileName(path) + ": " + clip.length.ToString("0.###") + " s " +
                         "at " + clip.frameRate + " fps, humanMotion " + clip.humanMotion
-                          + ", " + events.Length + " event(s" +
-                              ")" + (events.Length > 0
+                          + ", " + events.Length + " event(s)" + (events.Length > 0
                                   ? " [" + string.Join(", ",
                                       events.Select(e => e.functionName + "@" + e.time.ToString("0.###"))) + "]"
                                   : ""));

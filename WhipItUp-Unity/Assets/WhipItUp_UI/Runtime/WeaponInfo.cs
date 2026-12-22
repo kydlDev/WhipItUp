@@ -6,9 +6,8 @@ namespace WhipItUp.Ui;
 
 /// <summary>
 ///     What the menu knows about one weapon: plain data, no game types (the game side builds it:
-///     src/Ui/WeaponCatalog.cs;
-///     the Unity preview fills it with sample values). The Details tab rows (general, attacks, defence, durability,
-///     crafting) are filled in by WeaponDetailsBuilder.Fill; a weapon without stats has no groups.
+///     src/Ui/WeaponCatalog.cs; the Unity preview fills it with sample values). The Details tab rows (general, attacks,
+///     defence, durability, crafting) are filled in by WeaponDetailsBuilder.Fill; a weapon without stats has no groups.
 /// </summary>
 internal sealed class WeaponInfo
 {

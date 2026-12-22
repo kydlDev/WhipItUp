@@ -168,9 +168,8 @@ internal sealed partial class FallChains : MonoBehaviour
         }
     }
 
-    /// The bones named fall_ <chain>
-    ///     _ <index>
-    ///         , grouped by chain and ordered by index. Expected outcome: no entry for a malformed name.
+    /// The bones named fall_ &lt;chain&gt; _ &lt;index&gt;, grouped by chain and ordered by index. Expected outcome: no
+    /// entry for a malformed name.
     private SortedDictionary<string, SortedDictionary<int, Transform>> GroupBones()
     {
         var byChain = new SortedDictionary<string, SortedDictionary<int, Transform>>();

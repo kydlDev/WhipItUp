@@ -65,8 +65,8 @@ internal static partial class WeaponSounds
         if (bundle == null)
         {
             ModLog.Warn(
-                $"WeaponSounds: no bundle - weapons keep the vanilla sounds (whoosh {_whooshClip != null}, " +
-                $"slap {_slapClip != null})");
+                $"WeaponSounds: no bundle - weapons keep the vanilla sounds (whoosh {_whooshClip != null}, slap " +
+                $"{_slapClip != null})");
             bool load = _whooshClip != null && _slapClip != null;
             if (RuleLog.IsOn())
             {
@@ -213,8 +213,8 @@ internal static partial class WeaponSounds
         if (first && template == null)
         {
             ModLog.Warn(
-                $"WeaponSounds: no vanilla sound prefab to copy - weapons keep the vanilla sounds " +
-                $"(shared {shared.m_name})");
+                $"WeaponSounds: no vanilla sound prefab to copy - weapons keep the vanilla sounds (shared " +
+                $"{shared.m_name})");
         }
 
         if (RuleLog.IsOn())
@@ -243,8 +243,8 @@ internal static partial class WeaponSounds
         if (RuleLog.IsOn())
         {
             ModLog.Every("WeaponSounds.CreatePrefabs", LogPace.Often,
-                $"WeaponSounds.CreatePrefabs: whoosh {WhooshPrefab != null}, slap {SlapPrefab != null}, " +
-                $"flogger {FloggerSlapPrefab != null}, whip {WhipSlapPrefab != null}");
+                $"WeaponSounds.CreatePrefabs: whoosh {WhooshPrefab != null}, slap {SlapPrefab != null}, flogger " +
+                $"{FloggerSlapPrefab != null}, whip {WhipSlapPrefab != null}");
         }
     }
 

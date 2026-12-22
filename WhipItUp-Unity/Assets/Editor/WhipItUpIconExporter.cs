@@ -1,8 +1,8 @@
 // Renders the 21 inventory icons (Whip, Flogger, Paddle x 7 ranks) from the FBX models and the per-rank albedo textures
 // into Assets/WhipItUpIcons/<family>_Icon_V<rank>.png (transparent, 256x256, Sprite) and puts them in the "whipitup"
-// AssetBundle. The mod loads them;
-// it does not render icons at runtime (user, 2026-11-30: "there should not be any runtime rendering"). Poses match the
-// mod's former runtime icons: Whip = lash coiled, Flogger = falls hanging from the collar, Paddle = tilted 45 degrees.
+// AssetBundle. The mod loads them; it does not render icons at runtime (user, 2026-11-30: "there should not be any
+// runtime rendering"). Poses match the mod's former runtime icons: Whip = lash coiled, Flogger = falls hanging from the
+// collar, Paddle = tilted 45 degrees.
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;

@@ -63,8 +63,8 @@ namespace WhipItUp.EditorTools
                 if (mesh == null) { Debug.LogError("[WhipItUpAssetSetup] no mesh inside " + path); continue; }
                 Debug.Log("[WhipItUpAssetSetup] mesh '" + mesh.name + "' " +
                     "from " + path + ": " + mesh.vertexCount + " verts, " +
-                          (mesh.triangles.Length / 3) + " tris, bounds " + mesh.bounds.size.ToString("F3") + " centre" +
-                              " " + mesh.bounds.center.ToString("F3") +
+                          (mesh.triangles.Length / 3) + " tris, bounds " + mesh.bounds.size.ToString("F3") + " " +
+                              "centre " + mesh.bounds.center.ToString("F3") +
                           ", tangents " + (mesh.tangents.Length > 0) + ", uv " + (mesh.uv.Length > 0));
             }
 

@@ -252,8 +252,7 @@ internal static partial class WhipAnimations
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"WhipAnimations.Detach: returns true (line 298) - inputs (animator={animator}, " +
-                    $"who={who})");
+                    $"WhipAnimations.Detach: returns true (line 298) - inputs (animator={animator}, who={who})");
             }
 
             return true;
@@ -331,8 +330,8 @@ internal static partial class WhipAnimations
         if (a == null)
         {
             ModLog.Verbose(
-                $"WhipAnimations: released animator was destroyed - nothing to put back (still " +
-                $"attached: {Attached.Count})");
+                $"WhipAnimations: released animator was destroyed - nothing to put back (still attached: " +
+                $"{Attached.Count})");
         }
         else
         {

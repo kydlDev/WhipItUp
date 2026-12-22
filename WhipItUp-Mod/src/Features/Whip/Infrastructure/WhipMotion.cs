@@ -18,8 +18,7 @@ namespace WhipItUp.Weapons;
 ///     * grab (attack 2 hit, attacker's client only): the lash runs to the target and wraps its body (helix, D-086) for
 ///     GrabSeconds;
 ///     * attacking (club combo, attack 2): the lash snaps straight along the swing (pull toward the straight rest
-///     shape, little gravity),
-///     then winds back into the coil over CoilReturnSeconds;
+///     shape, little gravity), then winds back into the coil over CoilReturnSeconds;
 ///     * dropped: plain hanging physics on the ground (FallChains defaults). Tunables: ModSettings "Whip".
 /// </summary>
 internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
@@ -198,8 +197,8 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipMotion.DriveHeld", LogPace.Often,
-                $"WhipMotion.DriveHeld(): attacking {attacking}, since attack {_sinceAttack}, " +
-                $"grab {_grabTarget != null}");
+                $"WhipMotion.DriveHeld(): attacking {attacking}, since attack {_sinceAttack}, grab " +
+                $"{_grabTarget != null}");
         }
 
         if (_grabTarget != null && Time.time - _grabTime < ModSettings.WhipGrabSeconds.Value && !_grabTarget.IsDead())
@@ -308,9 +307,8 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
     }
 
     /// "item stand" / "armor stand" when this visual sits on one, else null. A found stand is kept (until the next
-    /// enable);
-    /// "none" is looked up again every 0.5 s, because the game may parent the visual to the stand after creating it.
-    /// Logged when it changes.
+    /// enable); "none" is looked up again every 0.5 s, because the game may parent the visual to the stand after
+    /// creating it. Logged when it changes.
     private string StandName()
     {
         bool known = _standChecked == 1 && (_stand != null || Time.time < _standNextCheck);

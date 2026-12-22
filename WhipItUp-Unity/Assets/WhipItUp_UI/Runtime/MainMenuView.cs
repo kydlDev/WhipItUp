@@ -23,11 +23,10 @@ internal static class MainMenuView
 
     /// Builds the window. `text` turns a text key into the shown text (game: the mod's localization, Unity: English);
     /// `weapons` is the list of all weapons (game: WeaponCatalog.Build, Unity: the preview's sample list); `startTab`
-    /// is the tab shown first (0
-    /// Viewer, 1 Details;
-    /// the game always opens on 0, the Unity preview can start on the other tab to check it without clicking;
-    /// startScroll = the body is scrolled that many UI px once laid out, preview only). `makeScene` makes the 3D scene
-    /// of the Viewer tab (null = the tab shows the name only), `viewer` = its adjustable values (null = defaults).
+    /// is the tab shown first (0 Viewer, 1 Details; the game always opens on 0, the Unity preview can start on the
+    /// other tab to check it without clicking; startScroll = the body is scrolled that many UI px once laid out,
+    /// preview only). `makeScene` makes the 3D scene of the Viewer tab (null = the tab shows the name only), `viewer` =
+    /// its adjustable values (null = defaults).
     internal static VisualElement Build(Func<string, string> text, IList<WeaponInfo> weapons, Action onClose,
         int startTab = 0, float startScroll = 0f,
         Func<IWeaponScene> makeScene = null, ViewerSettings viewer = null)

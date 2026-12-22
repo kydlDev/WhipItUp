@@ -79,8 +79,7 @@ internal static class WhipSkill
             if (RuleLog.IsOn())
             {
                 ModLog.Every("WhipSkill.SetIcon:63", LogPace.Often,
-                    $"WhipSkill.SetIcon: returns true (line 63) - inputs (icon={icon}, from={from}, " +
-                    $"force={force})");
+                    $"WhipSkill.SetIcon: returns true (line 63) - inputs (icon={icon}, from={from}, force={force})");
             }
 
             return true;

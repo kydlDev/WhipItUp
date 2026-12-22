@@ -36,9 +36,8 @@ namespace WhipItUp.Ui
         [SerializeField] int viewerLayer = 31;
 
         [Tooltip("Preview only: input sent to the menu as real UI Toolkit events when this text changes in Play mode " +
-            "(the Unity MCP has no mouse). "
-            + "Commands separated by ';': 'drag dx dy' (UI px on the viewport), 'wheel n' (n > 0 = toward the player " +
-                "= zoom out), 'click <button text>' (e.g. '+', 'Reset', a drop-down entry).")]
+            "(the Unity MCP has no mouse). Commands separated by ';': 'drag dx dy' (UI px on the viewport), 'wheel " +
+            "n' (n > 0 = toward the player = zoom out), 'click <button text>' (e.g. '+', 'Reset', a drop-down entry).")]
         [SerializeField] string inputCommand = "";
         string _lastCommand = "";
 

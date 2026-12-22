@@ -118,7 +118,7 @@ internal static class WeaponDetailsView
         return r;
     }
 
-    /// A text cell: fixed width, or (width < 0) the rest of the line.
+    /// A text cell: fixed width, or (width &lt; 0) the rest of the line.
     private static Label Cell(string content, float width, TextRole role)
     {
         Label l = UiKit.TextLabel(content, role);

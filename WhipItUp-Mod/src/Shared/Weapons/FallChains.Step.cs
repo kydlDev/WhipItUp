@@ -13,8 +13,7 @@ internal sealed partial class FallChains : MonoBehaviour
     private StepParams StepFor(float dt)
     {
         // shape keeping: a weak pull toward the rest shape per second (linear; at the user's 0.03 gravity wins and the
-        // falls hang limp);
-        // a driver may replace it (the whip's coil / lash / grab)
+        // falls hang limp); a driver may replace it (the whip's coil / lash / grab)
         var sp = new StepParams
         {
             Gravity = Vector3.down * ModSettings.FallGravity.Value * GravityScale * dt * dt,
@@ -26,8 +25,8 @@ internal sealed partial class FallChains : MonoBehaviour
         if (RuleLog.IsOn())
         {
             ModLog.Every("FallChains.StepFor", LogPace.Often,
-                $"FallChains.StepFor: returns pull {sp.Pull}, ground {sp.Ground}, keep {sp.Keep}, " +
-                $"inertia {sp.Inertia}");
+                $"FallChains.StepFor: returns pull {sp.Pull}, ground {sp.Ground}, keep {sp.Keep}, inertia " +
+                $"{sp.Inertia}");
         }
 
         return sp;
@@ -143,7 +142,7 @@ internal sealed partial class FallChains : MonoBehaviour
         return prime;
     }
 
-    /// Verlet step: the root follows the handle, inertia < 1 lets the falls partly move with it.
+    /// Verlet step: the root follows the handle, inertia &lt; 1 lets the falls partly move with it.
     private void Simulate(Chain c, Vector3[] target, StepParams sp)
     {
         int n = c.Bones.Length;

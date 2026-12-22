@@ -52,10 +52,8 @@ internal static class Ladder
     internal static readonly int[] StationLevel = { 1, 2, 1, 2, 3, 1, 2 };
 
     /// The rank metal's item prefab ids per rank, V1..V7 (user: Tin, Copper, Bronze, Iron, BlackMetal, Flametal_New,
-    /// Gold).
-    /// The first id is the user's;
-    /// the next ones are the names the AssetRipper rip uses, tried only when the first is not in the game (D-062: ids
-    /// are read from the live ObjectDB, not guessed).
+    /// Gold). The first id is the user's; the next ones are the names the AssetRipper rip uses, tried only when the
+    /// first is not in the game (D-062: ids are read from the live ObjectDB, not guessed).
     internal static readonly string[][] MetalIds =
     {
         new[] { "Tin" },
