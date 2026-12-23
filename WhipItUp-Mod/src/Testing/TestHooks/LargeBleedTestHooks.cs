@@ -99,7 +99,7 @@ internal static class LargeBleedTestHooks
 
     private static List<Character> Around(Vector3 centre)
     {
-        List<Character> around = Character.GetAllCharacters()
+        var around = Character.GetAllCharacters()
             .Where(c => !c.IsPlayer() && !c.IsDead() && Vector3.Distance(c.transform.position, centre) < SearchMetres)
             .ToList();
         ModLog.Verbose($"LargeBleed.Around: returns {around.Count} creature(s)");
@@ -129,7 +129,7 @@ internal static class LargeBleedTestHooks
 
     private static List<Character> Living()
     {
-        List<Character> living = _creatures.Where(c => c != null && !c.IsDead()).ToList();
+        var living = _creatures.Where(c => c != null && !c.IsDead()).ToList();
         ModLog.Verbose($"LargeBleed.Living: returns {living.Count} creature(s)");
         return living;
     }
@@ -173,7 +173,7 @@ internal static class LargeBleedTestHooks
     private static string Describe(List<float> frames)
     {
         const float oneInHundred = 0.99f;
-        List<float> sorted = frames.OrderBy(f => f).ToList();
+        var sorted = frames.OrderBy(f => f).ToList();
         string text = "no frames";
         if (sorted.Count > 0)
         {
