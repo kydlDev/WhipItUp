@@ -7,7 +7,6 @@ using System.Text;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using KydlCore.Ui;
-using WhipItUp.Core;
 using WhipItUp.Weapons;
 
 namespace WhipItUp.Ui;

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
-using WhipItUp.Core;
 
 namespace WhipItUp.Ui;
 

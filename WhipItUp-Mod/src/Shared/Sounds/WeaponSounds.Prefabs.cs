@@ -78,7 +78,7 @@ internal static partial class WeaponSounds
             if (list != null && list.m_effectPrefabs != null)
             {
                 found.AddRange(
-                    list.m_effectPrefabs.Where(e => e != null && EffectLists.IsSound(e.m_prefab))
+                    list.m_effectPrefabs.Where(e => e != null && KyEffects.IsSound(e.m_prefab))
                         .Select(e => e.m_prefab));
             }
         }
@@ -112,7 +112,7 @@ internal static partial class WeaponSounds
         foreach (string n in new[] { "sfx_club_hit", "sfx_sword_hit", "sfx_club_swing" })
         {
             GameObject p = KyPrefabs.Get(n);
-            if (EffectLists.IsSound(p))
+            if (KyEffects.IsSound(p))
             {
                 GameObject findTemplateResult = p;
                 if (RuleLog.IsOn())

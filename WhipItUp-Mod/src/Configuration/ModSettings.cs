@@ -8,7 +8,6 @@ using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Ui;
 using UnityEngine;
-using WhipItUp.Core;
 
 namespace WhipItUp;
 
@@ -373,43 +372,6 @@ internal static class ModSettings
         return v;
     }
 
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old(c={c})");
-        }
-
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += SectionKeyPair)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                bool oldResult = b;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 373)");
-                }
-
-                return oldResult;
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old: returns true (line 384) - inputs (c={c})");
-        }
-
-        return true;
-    }
-
     /// Expected outcome: every player entry is bound (returns that check).
     internal static bool Bind(ConfigFile c)
     {
@@ -417,18 +379,19 @@ internal static class ModSettings
             savedLines =
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects and no menus from this mod; things " +
                 "already built stay in the world."));
-        PaddleEnable = c.Bind("General", "Enable Paddle", Old(c, "Paddle", "Enable"),
+        PaddleEnable = c.Bind("General", "Enable Paddle", KyMovedSettings.Old(c, true, "Paddle", "Enable"),
             "The Paddle weapons (7 ranks, Clubs skill). Off: they are not added to the game. Needs a game restart.");
-        FloggerEnable = c.Bind("General", "Enable Flogger", Old(c, "Flogger", "Enable"),
+        FloggerEnable = c.Bind("General", "Enable Flogger", KyMovedSettings.Old(c, true, "Flogger", "Enable"),
             "The Flogger weapons (7 ranks, Whips skill). Off: they are not added to the game. Needs a game restart.");
-        WhipEnable = c.Bind("General", "Enable Whip", Old(c, "Whip", "Enable"),
+        WhipEnable = c.Bind("General", "Enable Whip", KyMovedSettings.Old(c, true, "Whip", "Enable"),
             "The Whip weapons (7 ranks, Whips skill) with their own animations and lash. Off: they are not added to " +
             "the game. Needs a game restart.");
-        ViewerEnable = c.Bind("General", "Enable Viewer", Old(c, "Viewer", "Enable"),
+        ViewerEnable = c.Bind("General", "Enable Viewer", KyMovedSettings.Old(c, true, "Viewer", "Enable"),
             "The weapon viewer and details tabs in the KY hub (F6). Off: the tabs are not shown. Works at once.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +

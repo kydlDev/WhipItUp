@@ -135,9 +135,9 @@ internal static partial class WeaponSounds
         SwapWhoosh(shared);
         if (hitPrefab != null)
         {
-            shared.m_hitEffect = EffectLists.With(EffectLists.WithoutSounds(shared.m_hitEffect), hitPrefab);
+            shared.m_hitEffect = KyEffects.With(KyEffects.WithoutSounds(shared.m_hitEffect), hitPrefab);
             shared.m_hitTerrainEffect =
-                EffectLists.With(EffectLists.WithoutSounds(shared.m_hitTerrainEffect), hitPrefab);
+                KyEffects.With(KyEffects.WithoutSounds(shared.m_hitTerrainEffect), hitPrefab);
         }
 
         bool ok = SoundsInPlace(shared, hitPrefab);
@@ -165,9 +165,9 @@ internal static partial class WeaponSounds
     /// Whether our whoosh and hit prefabs are in the weapon's effect lists (a prefab that does not exist is fine).
     private static bool SoundsInPlace(ItemDrop.ItemData.SharedData shared, GameObject hitPrefab)
     {
-        bool whooshOk = WhooshPrefab == null || EffectLists.Contains(shared.m_startEffect, WhooshPrefab) ||
-                        EffectLists.Contains(shared.m_triggerEffect, WhooshPrefab);
-        bool hitOk = hitPrefab == null || EffectLists.Contains(shared.m_hitEffect, hitPrefab);
+        bool whooshOk = WhooshPrefab == null || KyEffects.Contains(shared.m_startEffect, WhooshPrefab) ||
+                        KyEffects.Contains(shared.m_triggerEffect, WhooshPrefab);
+        bool hitOk = hitPrefab == null || KyEffects.Contains(shared.m_hitEffect, hitPrefab);
         ModLog.Verbose($"WeaponSounds.SoundsInPlace: whoosh {whooshOk}, hit {hitOk}");
         return whooshOk && hitOk;
     }
@@ -176,16 +176,16 @@ internal static partial class WeaponSounds
     /// trigger effect).
     private static void SwapWhoosh(ItemDrop.ItemData.SharedData shared)
     {
-        bool startHad = EffectLists.HasSound(shared.m_startEffect);
-        bool triggerHad = EffectLists.HasSound(shared.m_triggerEffect);
+        bool startHad = KyEffects.HasSound(shared.m_startEffect);
+        bool triggerHad = KyEffects.HasSound(shared.m_triggerEffect);
         if (WhooshPrefab != null)
         {
-            shared.m_startEffect = EffectLists.WithoutSounds(shared.m_startEffect);
-            shared.m_triggerEffect = EffectLists.WithoutSounds(shared.m_triggerEffect);
+            shared.m_startEffect = KyEffects.WithoutSounds(shared.m_startEffect);
+            shared.m_triggerEffect = KyEffects.WithoutSounds(shared.m_triggerEffect);
             shared.m_startEffect =
-                startHad ? EffectLists.With(shared.m_startEffect, WhooshPrefab) : shared.m_startEffect;
+                startHad ? KyEffects.With(shared.m_startEffect, WhooshPrefab) : shared.m_startEffect;
             shared.m_triggerEffect = triggerHad || !startHad
-                ? EffectLists.With(shared.m_triggerEffect, WhooshPrefab)
+                ? KyEffects.With(shared.m_triggerEffect, WhooshPrefab)
                 : shared.m_triggerEffect;
         }
 
@@ -204,10 +204,10 @@ internal static partial class WeaponSounds
         GameObject template = first ? FindTemplate(shared) : null;
         if (first)
         {
-            EffectLists.Log("start", shared.m_startEffect);
-            EffectLists.Log("trigger", shared.m_triggerEffect);
-            EffectLists.Log("hit", shared.m_hitEffect);
-            EffectLists.Log("hitTerrain", shared.m_hitTerrainEffect);
+            ModLog.Verbose($"WeaponSounds: start = {KyEffects.Describe(shared.m_startEffect)}");
+            ModLog.Verbose($"WeaponSounds: trigger = {KyEffects.Describe(shared.m_triggerEffect)}");
+            ModLog.Verbose($"WeaponSounds: hit = {KyEffects.Describe(shared.m_hitEffect)}");
+            ModLog.Verbose($"WeaponSounds: hitTerrain = {KyEffects.Describe(shared.m_hitTerrainEffect)}");
         }
 
         if (first && template == null)
@@ -297,15 +297,15 @@ internal static partial class WeaponSounds
         bool ok = true;
         if (WhooshPrefab != null)
         {
-            AudioClip clip = ClipTools.Boost(_whooshClip, ModSettings.WhooshGain.Value, "whoosh");
+            AudioClip clip = KyClips.Amplify(_whooshClip, ModSettings.WhooshGain.Value);
             ok &= SetClip(WhooshPrefab, clip, ModSettings.WhooshVolume.Value);
             Replace(ref _whooshMade, clip, _whooshClip);
         }
 
         if (SlapPrefab != null)
         {
-            AudioClip trimmed = ModSettings.SlapTrim.Value ? ClipTools.TrimLeadIn(_slapClip, "slap") : _slapClip;
-            AudioClip clip = ClipTools.Boost(trimmed, ModSettings.SlapGain.Value, "slap");
+            AudioClip trimmed = ModSettings.SlapTrim.Value ? KyClips.Trim(_slapClip) : _slapClip;
+            AudioClip clip = KyClips.Amplify(trimmed, ModSettings.SlapGain.Value);
             if (trimmed != _slapClip && clip != trimmed)
             {
                 Object.Destroy(trimmed); // intermediate copy no longer needed
@@ -319,7 +319,7 @@ internal static partial class WeaponSounds
         {
             // the file as it is (no trim, no gain); only the playback start moves to the impact
             ok &= SetClip(FloggerSlapPrefab, _floggerClip, ModSettings.FloggerSlapVolume.Value);
-            float start = ModSettings.FloggerSlapSync.Value ? ClipTools.OnsetSeconds(_floggerClip, "flogger slap") : 0f;
+            float start = ModSettings.FloggerSlapSync.Value ? KyClips.LeadIn(_floggerClip) : 0f;
             foreach (SoundStartOffset o in FloggerSlapPrefab.GetComponentsInChildren<SoundStartOffset>(true))
             {
                 o.StartSeconds = start;
@@ -362,7 +362,7 @@ internal static partial class WeaponSounds
         }
 
         bool ok = SetClip(prefab, clip, volume);
-        float start = sync ? ClipTools.OnsetSeconds(clip, label) : 0f;
+        float start = sync ? KyClips.LeadIn(clip) : 0f;
         foreach (SoundStartOffset o in prefab.GetComponentsInChildren<SoundStartOffset>(true))
         {
             o.StartSeconds = start;

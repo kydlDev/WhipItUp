@@ -29,20 +29,8 @@ internal static class InGameTests
     private static readonly AccessTools.FieldRef<Character, Animator> AnimatorRef =
         AccessTools.FieldRefAccess<Character, Animator>("m_animator");
 
-    internal static string Startup_ConfigBound()
-    {
-        if (ModSettings.EnableMod == null || ModSettings.DebugLog == null)
-        {
-            return "FAIL: ModSettings.Bind did not run (EnableMod / DebugLog null)";
-        }
-
-        string r = ModSettings.On
-            ? "PASS: EnableMod on, paddle " + ModSettings.PaddleOn + ", flogger " + ModSettings.FloggerOn + ", whip " +
-              ModSettings.WhipOn + ", viewer " + ModSettings.ViewerOn + ", debug log " + ModSettings.DebugLog.Value
-            : "SKIP: EnableMod is off in the config";
-        ModLog.Verbose("InGameTests: Startup_ConfigBound -> " + r);
-        return r;
-    }
+    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
+        ModSettings.DebugLog);
 
     internal static string Startup_BundleLoaded()
     {

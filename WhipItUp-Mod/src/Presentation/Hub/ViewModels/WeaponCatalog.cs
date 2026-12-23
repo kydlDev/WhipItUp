@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using WhipItUp.Core;
 using WhipItUp.Weapons;
 using WeaponLadder =
     WhipItUp.Weapons.Ladder; // the game has its own global class Ladder: this alias names the mod's one

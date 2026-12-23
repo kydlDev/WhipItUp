@@ -7,6 +7,7 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KydlCore.Integrations.Harmony;
 using UnityEngine;
 using WhipItUp.Bootstrap;
 using WhipItUp.Configuration;
@@ -56,17 +57,19 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         ModSettings.Bind(Config);
 
         int adminShared =
-            ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+            KyNetwork.ShareAdminOnly(ModSync.Sync,
+                Config); // network check + server-decided settings (KydlCore KyNetwork)
         // 1.3.0: section names, setting names, descriptions and drop-down values go into the translation table, so the
         // F6 page shows them in the player's language (the .cfg file stays English)
         KyConfigText.Register(Config);
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(WeaponNames.MergeInto(UiText.En)); // English only (PROJECT_RULES 15)
 
-        Bundle = LoadBundle();
+        Bundle = KyBundles.Load(BundleName);
         WeaponSounds.Load(Bundle);
         // Harmony patches live in src/Integrations/Harmony; each one asks ModSettings whether the mod is on
-        PatchInstaller.Apply(ModGuid, typeof(Plugin).Assembly);
+        KyPatches.ApplyAll(new HarmonyLib.Harmony(ModGuid),
+            "sounds, flat upgrade cost, whip hit-stop and whip grab may not work");
         // the features (Whips skill, paddle, flogger, whip, viewer) and the mod's tabs in the KY hub of KydlCore (it
         // owns the menu key, window and input lock). A weapon family that is off ([Paddle] / [Flogger] / [Whip] Enable,
         // or EnableMod) is not added to the game (needs a restart to change).
@@ -125,101 +128,5 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         {
             _installer.Refresh();
         }
-    }
-
-    // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks
-    // once the stream
-    //    is disposed), 2) the file next to the DLL (the Gale test profile gets both). No bundle at all is normal for a
-    //    new mod.
-    private static AssetBundle LoadBundle()
-    {
-        Assembly asm = typeof(Plugin).Assembly;
-        AssetBundle bundle = FromResource(asm);
-        bundle = bundle != null ? bundle : FromFile(asm);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Plugin.LoadBundle: returns {bundle}");
-        }
-
-        return bundle;
-    }
-
-    /// The bundle embedded in the DLL, or null.
-    private static AssetBundle FromResource(Assembly asm)
-    {
-        AssetBundle bundle = null;
-        foreach (string res in asm.GetManifestResourceNames())
-        {
-            bool ours = res == BundleName || res.EndsWith("." + BundleName, StringComparison.Ordinal);
-            bundle = bundle == null && ours ? LoadResource(asm, res) : bundle;
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Plugin.FromResource: returns {bundle}");
-        }
-
-        return bundle;
-    }
-
-    /// One embedded resource read fully into memory and loaded as a bundle (null when it cannot be loaded).
-    private static AssetBundle LoadResource(Assembly asm, string res)
-    {
-        AssetBundle b;
-        using (Stream stream = asm.GetManifestResourceStream(res))
-        {
-            using (var ms = new MemoryStream())
-            {
-                if (stream != null)
-                {
-                    stream.CopyTo(ms);
-                }
-
-                b = AssetBundle.LoadFromMemory(ms.ToArray());
-            }
-        }
-
-        if (b != null)
-        {
-            ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                           b.GetAllAssetNames().Length + " asset(s))");
-        }
-        else
-        {
-            ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
-        }
-
-        return b;
-    }
-
-    /// The bundle file next to the DLL, or null (normal for a mod without assets).
-    private static AssetBundle FromFile(Assembly asm)
-    {
-        string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
-        AssetBundle fromFile = null;
-        if (File.Exists(path))
-        {
-            fromFile = AssetBundle.LoadFromFile(path);
-            if (fromFile == null)
-            {
-                ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
-            }
-            else
-            {
-                ModLog.Verbose("Plugin: bundle loaded from " + path);
-            }
-        }
-        else
-        {
-            ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
-                           ") - fine until the mod has assets");
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Plugin.FromFile: returns {fromFile}: path={path}");
-        }
-
-        return fromFile;
     }
 }
