@@ -26,7 +26,7 @@ namespace WhipItUp;
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")] // hub, windows, translations; same as the manifest
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, EveryoneMustHave - MIGRATION_PLAN part 0).
-public sealed class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -35,7 +35,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     internal const string ModVersion = "2.0.4";
     internal const string BundleName = "whipitup";
 
-    private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; private set; }
@@ -62,7 +61,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // 1.3.0: section names, setting names, descriptions and drop-down values go into the translation table, so the
         // F6 page shows them in the player's language (the .cfg file stays English)
         KyConfigText.Register(Config);
-        _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(WeaponNames.MergeInto(UiText.En)); // English only (PROJECT_RULES 15)
 
         Bundle = KyBundles.Load(BundleName);
@@ -75,23 +73,15 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // or EnableMod) is not added to the game (needs a restart to change).
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
-        Config.SettingChanged += OnSettingChanged;
-        ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag + ", installer " +
-                       (installed ? "ok" : "had failures") + "; paddle " + ModSettings.PaddleOn + ", flogger " +
-                       ModSettings.FloggerOn + ", whip " + ModSettings.WhipOn + ", viewer " + ModSettings.ViewerOn +
-                       ")");
+        ModLog.Verbose("Plugin: Awake finished, installer " + (installed ? "ok" : "had failures") +
+                       ", " + adminShared + " setting(s) decided by the server");
     }
 
     private void Update()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Plugin.Update", LogPace.Often, $"Plugin.Update(): watcher {_cfgWatcher != null}");
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Tick();
+            ModLog.Every("Plugin.Update", LogPace.Often, $"Plugin.Update: installer={_installer != null}");
         }
 
         WhipAnimations
@@ -100,33 +90,12 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
     private void OnDestroy()
     {
-        Config.SettingChanged -= OnSettingChanged;
         if (_installer != null)
         {
             _installer.Uninstall();
             _installer = null;
         }
 
-        Dispose();
-        ModLog.Verbose($"Plugin: destroyed (installer gone {_installer == null}, watcher gone {_cfgWatcher == null})");
-    }
-
-    /// <summary>Releases what the plugin owns: the config file watcher.</summary>
-    public void Dispose()
-    {
-        bool had = _cfgWatcher != null;
-        _cfgWatcher?.Dispose();
-        _cfgWatcher = null;
-        ModLog.Verbose($"Plugin.Dispose: config watcher {(had ? "disposed" : "was not set")}");
-    }
-
-    private void OnSettingChanged(object sender, SettingChangedEventArgs e)
-    {
-        ModLog.Verbose("Plugin: config [" + e.ChangedSetting.Definition.Section + "] " +
-                       e.ChangedSetting.Definition.Key + " changed - refreshing the features");
-        if (_installer != null)
-        {
-            _installer.Refresh();
-        }
+        ModLog.Verbose($"Plugin: destroyed, installer gone={_installer == null}");
     }
 }
