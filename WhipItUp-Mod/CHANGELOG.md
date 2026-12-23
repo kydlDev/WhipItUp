@@ -24,8 +24,8 @@
 ### Testing
 - Unit tests: 163 passed (the tests of the 3D view moved to KydlCore with its code; 19 new ones compare every recipe, the rows of the details page and the log lines word for word).
 - Integration tests: 65 passed.
-- TestLab tests (in game with DrakesTestLab): the full suite of 18 tests per run (new: each of the two whip attacks hits a lox with a real swing; a whip and a flogger make a creature bleed five times, once a second and never twice at once; a changed recipe counts at once), together with the performance mods FiresFixes, FiresEasyBakeMeshes and FiresGhettoNetworking. The three full runs on the release build are not finished yet.
-- Visual tests: 5 (pictures of the 5 hub pages General, Viewer, Details, Recipe and DebugLog; being checked again after the two fixes above).
+- TestLab tests (in game with DrakesTestLab): the full suite of 20 tests per run, run 3 times in a row on the release build, all green (new: each of the two whip attacks hits a lox with a real swing; a whip and a flogger make a creature bleed five times, once a second and never twice at once; a changed recipe counts at once; thirty creatures bleed to death at the same time without slowing the game down), together with the performance mods FiresFixes, FiresEasyBakeMeshes and FiresGhettoNetworking.
+- Visual tests: 5 (pictures of the 5 hub pages General, Viewer, Details, Recipe and DebugLog, looked at in the test run: texts whole, nothing cut off).
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 98.8% of the mutants are caught by the tests, in every file at least 93%.
 - Static analysis (SonarQube): no Medium or High issues.
 
