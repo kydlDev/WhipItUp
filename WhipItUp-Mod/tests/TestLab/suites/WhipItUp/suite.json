@@ -61,6 +61,7 @@
       "value": "false"
     }
   ],
+  "setup": { "god": 1 },
   "resetBetweenTests": true,
   "tests": [
     "visual-icons",
@@ -78,6 +79,7 @@
     "give-and-equip",
     "craft-a-paddle",
     "bleeding",
-    "recipe-settings-live"
+    "recipe-settings-live",
+    "whip-attacks"
   ]
 }

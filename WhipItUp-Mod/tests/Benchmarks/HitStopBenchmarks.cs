@@ -5,8 +5,8 @@ namespace WhipItUp.Benchmarks;
 
 /// <summary>
 ///     The hit stop duration is computed for every whip hit (comparison axis: the three branches of the clamp).
-///     Runs: key press
 /// </summary>
+// Runs: key press
 [MemoryDiagnoser]
 public class HitStopBenchmarks
 {

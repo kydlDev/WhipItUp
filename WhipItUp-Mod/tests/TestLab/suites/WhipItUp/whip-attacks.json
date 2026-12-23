@@ -1,0 +1,32 @@
+{
+  "name": "whip-attacks",
+  "description": "The whip is held, lashed three times and used for its second attack on a lox with the game's own attack buttons: a real swing makes the lox bleed (GameProbe measures the moving lash here)",
+  "timeout": 120,
+  "steps": [
+    { "do": "hook", "name": "whipitup.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "spawn", "prefab": "Lox", "dz": 4, "owner": "me", "as": "lox" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "whipitup.bleed.hit", "args": { "prefab": "Whip_V1" }, "contains": "hit Lox", "label": "the lox is the creature the hooks look at" },
+    { "do": "give", "prefab": "Whip_V1", "count": 1, "equip": true },
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.inHand", "args": { "prefab": "Whip_V1" }, "expect": true }, "timeout": 8 },
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.bleed.count", "expect": 0 }, "timeout": 12 },
+    { "do": "wait", "seconds": 4 },
+    { "do": "face", "dz": 4, "pitch": 0 },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.bleed.count", "expect": 1 }, "timeout": 4 },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "wait", "seconds": 3 },
+    { "do": "pressKey", "button": "SecondaryAttack", "frames": 3 },
+    { "do": "wait", "seconds": 3 },
+    { "do": "pressKey", "button": "SecondaryAttack", "frames": 3 },
+    { "do": "wait", "seconds": 4 },
+    { "do": "check", "check": "hook", "name": "whipitup.inHand", "args": { "prefab": "Whip_V1" }, "expect": true },
+    { "do": "console", "command": "killall" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "WhipItUp" }
+  ]
+}
