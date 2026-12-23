@@ -1,0 +1,392 @@
+{
+  "name": "large-30-creatures",
+  "description": "Thirty lox in front of the whip and twelve swings in a row: no errors, and the frame rate of this test is compared with whip-attack-1",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "whipitup.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "give",
+      "prefab": "Whip_V1",
+      "count": 1,
+      "equip": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "whipitup.inHand",
+        "args": {
+          "prefab": "Whip_V1"
+        },
+        "expect": true
+      },
+      "timeout": 8
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -7.5,
+      "dz": 4,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -4.5,
+      "dz": 4,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 0,
+      "dz": 4,
+      "owner": "me",
+      "as": "nearest"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 1.5,
+      "dz": 4,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 4.5,
+      "dz": 4,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 7.5,
+      "dz": 4,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -7.5,
+      "dz": 9,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -4.5,
+      "dz": 9,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -1.5,
+      "dz": 9,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 1.5,
+      "dz": 9,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 4.5,
+      "dz": 9,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 7.5,
+      "dz": 9,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -7.5,
+      "dz": 14,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -4.5,
+      "dz": 14,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -1.5,
+      "dz": 14,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 1.5,
+      "dz": 14,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 4.5,
+      "dz": 14,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 7.5,
+      "dz": 14,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -7.5,
+      "dz": 19,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -4.5,
+      "dz": 19,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -1.5,
+      "dz": 19,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 1.5,
+      "dz": 19,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 4.5,
+      "dz": 19,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 7.5,
+      "dz": 19,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -7.5,
+      "dz": 24,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -4.5,
+      "dz": 24,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -1.5,
+      "dz": 24,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 1.5,
+      "dz": 24,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 4.5,
+      "dz": 24,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 7.5,
+      "dz": 24,
+      "owner": "me"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.target",
+      "args": {
+        "prefab": "Lox"
+      },
+      "contains": "target Lox",
+      "label": "the nearest lox"
+    },
+    {
+      "do": "lookAt",
+      "target": "nearest"
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "hook",
+      "name": "whipitup.bleed.count",
+      "expect": 1,
+      "label": "the first swing hit"
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "pressKey",
+      "button": "Attack",
+      "frames": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "WhipItUp"
+    }
+  ]
+}

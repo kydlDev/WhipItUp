@@ -1,6 +1,6 @@
 # SonarQube WhipItUp - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 01:58:26, http://localhost:9000/dashboard?id=WhipItUp
+Run 2026-12-23 02:28:09, http://localhost:9000/dashboard?id=WhipItUp
 
 | Measure | Value |
 |---|---|
@@ -10,7 +10,7 @@ Run 2026-12-23 01:58:26, http://localhost:9000/dashboard?id=WhipItUp
 | coverage | 99.6 |
 | duplicated_lines_density | 0.2 |
 | line_coverage | 100.0 |
-| ncloc | 8688 |
+| ncloc | 8698 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 1.0 |
@@ -28,7 +28,7 @@ Run 2026-12-23 01:58:26, http://localhost:9000/dashboard?id=WhipItUp
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Sounds/ClipTools.cs :107 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Bootstrap/Plugin.cs :58 - Remove the unused local variable 'adminShared'. (csharpsquid:S1481)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Core/Ladder.cs :177 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :195 - Define a constant instead of using this literal 'WhipAnimations: ' 6 times. (csharpsquid:S1192)
+- [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :205 - Define a constant instead of using this literal 'WhipAnimations: ' 6 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Unity/Assets/WhipItUp_UI/Runtime/ViewerPose.cs :56 - Define a constant instead of using this literal 'coiled' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/FallChains.Step.cs :145 - Make 'Simulate' a static method. (csharpsquid:S2325)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :420 - Define a constant instead of using this literal 'General' 7 times. (csharpsquid:S1192)
@@ -50,7 +50,7 @@ Run 2026-12-23 01:58:26, http://localhost:9000/dashboard?id=WhipItUp
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :424 - Define a constant instead of using this literal 'Enable' 5 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Domain/HitStopMath.cs :35 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] WhipItUp-Unity/Assets/WhipItUp_UI/Runtime/WeaponSelection.cs :32 - Define a constant instead of using this literal 'WeaponSelection: ' 4 times. (csharpsquid:S1192)
-- [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :354 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
+- [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :364 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Sounds/ClipTools.cs :202 - Define a constant instead of using this literal ') - used unchanged' 6 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/WeaponFamily.cs :153 - Define a constant instead of using this literal 'Items: ' 8 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/FallChains.Step.cs :195 - Make 'PointBones' a static method. (csharpsquid:S2325)
