@@ -18,6 +18,7 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal static class WeaponStatsReader
 {
+    private const int FirstUpgradeQuality = 2; // quality 1 is the crafted weapon
     /// The numbers of `family` V`rank`. Null (and a log line saying why) when the game's item database or the item is
     /// not there yet, e.g. in the main menu. Expected outcome: a WeaponStats that describes the same family and rank,
     /// or null.
@@ -194,7 +195,7 @@ internal static class WeaponStatsReader
         int[] upgradeCosts = new int[Math.Max(0, maxQuality - 1)];
         for (int i = 0; i < upgradeCosts.Length; i++)
         {
-            upgradeCosts[i] = req.GetAmount(i + 2);
+            upgradeCosts[i] = req.GetAmount(i + FirstUpgradeQuality);
         }
 
         if (RuleLog.IsOn())

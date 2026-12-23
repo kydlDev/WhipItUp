@@ -1,16 +1,16 @@
 # SonarQube WhipItUp - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 00:42:41, http://localhost:9000/dashboard?id=WhipItUp
+Run 2026-12-23 01:02:49, http://localhost:9000/dashboard?id=WhipItUp
 
 | Measure | Value |
 |---|---|
-| branch_coverage | 98.7 |
+| branch_coverage | 98.8 |
 | bugs | 0 |
 | code_smells | 48 |
 | coverage | 99.6 |
 | duplicated_lines_density | 0.2 |
 | line_coverage | 100.0 |
-| ncloc | 8637 |
+| ncloc | 8652 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 1.0 |
@@ -60,10 +60,10 @@ Run 2026-12-23 00:42:41, http://localhost:9000/dashboard?id=WhipItUp
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponCatalogTests.cs :31 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponNamesTests.cs :69 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponNamesTests.cs :43 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
-- [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponDetailsBuilderTests.cs :260 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
+- [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponDetailsBuilderTests.cs :261 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponNamesTests.cs :44 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/ViewerPoseTests.cs :68 - Call independent Assert statements from inside an Assert.Multiple (external_roslyn:NUnit2045)
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponNamesTests.cs :68 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
-- [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponDetailsBuilderTests.cs :318 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
+- [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponDetailsBuilderTests.cs :319 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponSelectionTests.cs :156 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
 - [INFO CODE_SMELL] WhipItUp-Mod/tests/Unit/WeaponCatalogTests.cs :68 - Use Assert.That(<collection>, Has.Count.EqualTo(<value>) (external_roslyn:NUnit2046)
