@@ -3,6 +3,7 @@
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KydlCore.Core;
 using KydlCore.Ui;
 using UnityEngine;
 
@@ -294,16 +295,16 @@ internal static class ModSettings
     internal static bool On => EnableMod == null || EnableMod.Value;
 
     /// A functionality is on only when EnableMod AND its own Enable are on (D-074; the rule itself is Functions.IsOn).
-    internal static bool PaddleOn => Functions.IsOn(On, PaddleEnable == null || PaddleEnable.Value);
+    internal static bool PaddleOn => FeatureRules.IsOn(On, PaddleEnable == null || PaddleEnable.Value);
 
-    internal static bool FloggerOn => Functions.IsOn(On, FloggerEnable == null || FloggerEnable.Value);
-    internal static bool WhipOn => Functions.IsOn(On, WhipEnable == null || WhipEnable.Value);
+    internal static bool FloggerOn => FeatureRules.IsOn(On, FloggerEnable == null || FloggerEnable.Value);
+    internal static bool WhipOn => FeatureRules.IsOn(On, WhipEnable == null || WhipEnable.Value);
 
     /// The Whips skill belongs to the flogger and the whip: it is registered when at least one of them is on
     /// (Functions.SkillNeeded).
     internal static bool SkillOn => Functions.SkillNeeded(FloggerOn, WhipOn);
 
-    internal static bool ViewerOn => Functions.IsOn(On, ViewerEnable == null || ViewerEnable.Value);
+    internal static bool ViewerOn => FeatureRules.IsOn(On, ViewerEnable == null || ViewerEnable.Value);
 
     /// Are the viewer / details tabs shown in the hub?
     internal static bool ViewerShown => Functions.ViewerShown(ViewerOn, PaddleOn, FloggerOn, WhipOn);

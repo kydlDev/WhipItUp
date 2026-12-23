@@ -1,7 +1,6 @@
 // Functions.cs - Which functionalities of WhipItUp are on (PROJECT_RULES 11, user 2026-10-30)
 
 using System;
-using WhipItUp.Core;
 
 namespace WhipItUp;
 
@@ -13,18 +12,6 @@ namespace WhipItUp;
 /// </summary>
 internal static class Functions
 {
-    /// Expected outcome: true only when both switches are on.
-    internal static bool IsOn(bool enableAll, bool own)
-    {
-        bool isOn = enableAll && own;
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Every("Functions.IsOn:18", LogPace.Often, $"Functions.IsOn: returns {isOn} (line 18)");
-        }
-
-        return isOn;
-    }
-
     /// The Whips skill is shared by the flogger and the whip: it is needed when at least one of them is on. Expected
     /// outcome: false only when both are off.
     internal static bool SkillNeeded(bool flogger, bool whip)

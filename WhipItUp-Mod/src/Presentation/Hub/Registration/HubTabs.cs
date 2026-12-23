@@ -20,28 +20,10 @@ internal static class HubTabs
 {
     internal const string ViewerId = "viewer";
     internal const string DetailsId = "details";
-    internal const string SettingsId = "settings";
-
     // the chosen weapon survives page switches (and hub reopenings): the list itself is read again every time a page is
     // built
     private static string _family;
     private static int _rank;
-
-    /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is
-    /// registered.
-    internal static bool RegisterModPage(ConfigFile config)
-    {
-        KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
-        KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("whipitup_tab_settings"),
-            () => KyHub.ConfigEntries(config), 10);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
-        }
-
-        return settings != null;
-    }
 
     /// The Viewer feature's Start: the weapon list and the details page. Expected outcome: both tabs are registered.
     internal static bool AddWeaponTabs()
@@ -76,25 +58,6 @@ internal static class HubTabs
         }
 
         return removeWeaponTabs;
-    }
-
-    /// Mod unload: every tab of this mod is removed. Expected outcome: no tab of this mod is left.
-    internal static bool UnregisterModPage()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"HubTabs.UnregisterModPage(): settings id {SettingsId}");
-        }
-
-        bool weapons = RemoveWeaponTabs();
-        bool settings = RemoveTab(SettingsId);
-        bool unregisterModPage = weapons && settings;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 87)");
-        }
-
-        return unregisterModPage;
     }
 
     private static bool RemoveTab(string id)
