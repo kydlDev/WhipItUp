@@ -54,6 +54,24 @@ internal static class BleedTestHooks
         return "hit " + _target.name;
     }
 
+    /// <summary>
+    ///     Makes the nearest creature with that prefab name the one the other hooks look at, without touching it (a
+    ///     creature that was hit walks away). Expected outcome: "target (creature)".
+    /// </summary>
+    [TestHook("whipitup.bleed.target")]
+    private static string Target(string prefab)
+    {
+        Player player = Player.m_localPlayer;
+        _target = player != null
+            ? Character.GetAllCharacters()
+                .Where(c => !c.IsDead() && c.name.StartsWith(prefab, StringComparison.Ordinal))
+                .OrderBy(c => Vector3.Distance(c.transform.position, player.transform.position)).FirstOrDefault()
+            : null;
+        string text = _target != null ? "target " + _target.name : "Failed: no " + prefab;
+        ModLog.Info("BleedTestHooks: " + text);
+        return text;
+    }
+
     /// <summary>How many bleeding effects of this mod the creature has right now.</summary>
     [TestHook("whipitup.bleed.count")]
     private static int Count()

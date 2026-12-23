@@ -47,6 +47,7 @@ internal sealed partial class FallChains : MonoBehaviour
         LayerMask.GetMask("Default", "static_solid", "terrain", "piece", "Default_small");
 
     private readonly List<Chain> _chains = new();
+    private readonly StepParams _step = new(); // one object, filled again every frame
 
     internal float GravityScale = 1f;
 
@@ -109,6 +110,7 @@ internal sealed partial class FallChains : MonoBehaviour
             c.Pos = new Vector3[bones.Length + 1];
             c.Prev = new Vector3[bones.Length + 1];
             c.LastAxis = new Vector3[bones.Length];
+            c.Target = new Vector3[bones.Length + 1];
             _chains.Add(c);
         }
 
@@ -293,6 +295,7 @@ internal sealed partial class FallChains : MonoBehaviour
         internal Vector3[] Pos;
         internal Vector3[] Prev; // nodes 0..n (node i = head of bone i, node n = tip)
         internal Quaternion[] RestLocal;
+        internal Vector3[] Target; // where the nodes want to be this frame (one array, filled again every frame)
         internal Vector3 TailLocal; // tip of the last bone in its own space
     }
 }

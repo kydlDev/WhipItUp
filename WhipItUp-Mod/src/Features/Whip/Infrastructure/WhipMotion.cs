@@ -1,5 +1,6 @@
 // WhipMotion.cs - Drives the whip's lash (one FallChains chain) by what its holder does (D-034), on every client ...
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -48,6 +49,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
     private readonly WhipCrack _crack = new();
 
     private bool _attachTried;
+    private Func<int, int, Vector3> _coilPoint; // made once: a new one per frame would be garbage
 
     // ---- custom whip clips (T-013): attached to the holder's animator while this visual exists
     // ---------------------------------
@@ -350,7 +352,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         bool built = _coil.Build(chains, transform);
         if (built)
         {
-            chains.Override = (c, i) => _coil.Points[Mathf.Clamp(i, 0, _coil.Points.Length - 1)];
+            chains.Override = _coilPoint ??= (c, i) => _coil.Points[Mathf.Clamp(i, 0, _coil.Points.Length - 1)];
             chains.Pull = Mathf.Lerp(ModSettings.WhipLashStiffness.Value, ModSettings.WhipCoilPull.Value, back);
             chains.GravityScale = 1f - back;
             chains.Snap = back * back; // ends fully kinematic: the settled coil does not wobble or spin
@@ -410,7 +412,12 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
                     || (a.IsInTransition(l) && AttackStates.ContainsKey(a.GetNextAnimatorStateInfo(l).shortNameHash));
         }
 
-        ModLog.Verbose($"WhipMotion.AnimatorInAttack: {found} ({(a != null ? a.name : "no animator")})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WhipMotion.AnimatorInAttack", LogPace.Often,
+                $"WhipMotion.AnimatorInAttack: {found} ({(a != null ? a.name : "no animator")})");
+        }
+
         return found;
     }
 

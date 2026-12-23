@@ -15,6 +15,7 @@
 - Needs KydlCore 1.3.0 or newer.
 - A creature has one bleeding at a time, also when a weapon of another KydlDev mod (Riding Crop) hits it. Damage and duration of the bleeding are unchanged.
 - The 3D view of the F6 page is the shared one of KydlCore now. You can turn, move, zoom and reset as before, and show the whip coiled or straight.
+- A whip in the hand no longer makes about 1 KB of garbage in every frame (lists and texts that were made new each time), so the game has less to clean up.
 - Costs less while you play: log lines that come in every frame are no longer prepared while the debug log is off. With the debug log on they are written now and then instead of in every frame, so the log stays readable.
 - Every caught error is written to the log with its exact error.
 - Works with a controller as before: the mod has no keys or menus of its own besides the game's attack buttons and the KY hub.
@@ -22,7 +23,7 @@
 ### Testing
 - Unit tests: 163 passed (the tests of the 3D view moved to KydlCore with its code; 19 new ones compare every recipe, the rows of the details page and the log lines word for word).
 - Integration tests: 65 passed.
-- TestLab tests (in game with DrakesTestLab): the full suite of 17 tests per run (new: the whip is held and swung with both attacks; a whip and a flogger make a creature bleed five times, once a second and never twice at once; a changed recipe counts at once), together with the performance mods FiresFixes, FiresEasyBakeMeshes and FiresGhettoNetworking. The three full runs on the release build are not finished yet.
+- TestLab tests (in game with DrakesTestLab): the full suite of 18 tests per run (new: each of the two whip attacks hits a lox with a real swing; a whip and a flogger make a creature bleed five times, once a second and never twice at once; a changed recipe counts at once), together with the performance mods FiresFixes, FiresEasyBakeMeshes and FiresGhettoNetworking. The three full runs on the release build are not finished yet.
 - Visual tests: 5 (pictures of the 5 hub pages General, Viewer, Details, Recipe and DebugLog; being checked again after the two fixes above).
 - Coverage of the testable code: 100%. Mutation testing (Stryker): 98.8% of the mutants are caught by the tests, in every file at least 93%.
 - Static analysis (SonarQube): no Medium or High issues.

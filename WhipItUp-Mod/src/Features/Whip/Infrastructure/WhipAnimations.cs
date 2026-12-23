@@ -25,6 +25,7 @@ internal static partial class WhipAnimations
 
     private static readonly Dictionary<Animator, Holder> Attached = new();
 
+    private static readonly List<Animator> Done = new(); // asked every frame: one list, filled again
     private static readonly Dictionary<int, float> FloatParams = new();
     private static readonly Dictionary<int, int> IntParams = new();
     private static readonly Dictionary<int, bool> BoolParams = new();
@@ -304,7 +305,8 @@ internal static partial class WhipAnimations
     /// The animators whose whip was released at least one frame ago.
     private static List<Animator> ReleasedAnimators()
     {
-        var done = new List<Animator>();
+        List<Animator> done = Done;
+        done.Clear();
         foreach (KeyValuePair<Animator, Holder> kv in Attached)
         {
             if (kv.Value.ReleaseFrame >= 0 && Time.frameCount > kv.Value.ReleaseFrame)

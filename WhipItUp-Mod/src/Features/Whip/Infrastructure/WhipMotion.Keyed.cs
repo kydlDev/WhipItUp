@@ -1,5 +1,6 @@
 // WhipMotion.Keyed.cs - keyed lash playback
 
+using System;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -9,11 +10,21 @@ namespace WhipItUp.Weapons;
 
 internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
 {
+    // the keyed frame that plays now: fields and one function for all frames, so a swing leaves no garbage
+    private FallChains _keyedChains;
+    private WhipLashFrames _keyedLash;
+    private string _keyedNow;
+    private Func<int, int, Vector3> _keyedPoint;
+    private float _keyedTime;
+
     /// Puts every node on its keyed position of this frame and plays the crack of the lash.
     private void ApplyKeyed(FallChains chains, WhipLashFrames lash, string clip, float t)
     {
-        Transform self = transform;
-        chains.Override = (c, i) => KeyedPoint(lash, clip, t, self, chains, c, i);
+        _keyedLash = lash;
+        _keyedNow = clip;
+        _keyedTime = t;
+        _keyedChains = chains;
+        chains.Override = _keyedPoint ??= KeyedPoint;
         chains.Pull = KeyedPull;
         chains.GravityScale = 0f;
         chains.Snap = 1f; // exactly on the keys: the lash shape is the animation, not physics
@@ -33,18 +44,18 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
     }
 
     /// One node's keyed world position (its own position when the clip has no key for it).
-    private static Vector3 KeyedPoint(WhipLashFrames lash, string clip, float t, Transform self, FallChains chains,
-        int c, int i)
+    private Vector3 KeyedPoint(int chain, int node)
     {
         float x;
         float y;
         float z;
-        Vector3 point = lash.Sample(clip, t, i, out x, out y, out z)
-            ? self.TransformPoint(new Vector3(x, y, z))
-            : chains.NodePosition(c, i);
+        Vector3 point = _keyedLash.Sample(_keyedNow, _keyedTime, node, out x, out y, out z)
+            ? transform.TransformPoint(new Vector3(x, y, z))
+            : _keyedChains.NodePosition(chain, node);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WhipMotion.KeyedPoint", LogPace.Often, $"WhipMotion.KeyedPoint: returns {point} (node {i})");
+            ModLog.Every("WhipMotion.KeyedPoint", LogPace.Often, $"WhipMotion.KeyedPoint: returns {point} (node " +
+                $"{node})");
         }
 
         return point;

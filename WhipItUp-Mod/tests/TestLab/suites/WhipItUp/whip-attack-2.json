@@ -1,0 +1,24 @@
+{
+  "name": "whip-attack-2",
+  "description": "The second attack (wraps and pulls) hits a fresh lox: a real swing makes it bleed",
+  "timeout": 60,
+  "steps": [
+    { "do": "hook", "name": "whipitup.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "give", "prefab": "Whip_V1", "count": 1, "equip": true },
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.inHand", "args": { "prefab": "Whip_V1" }, "expect": true }, "timeout": 8 },
+    { "do": "wait", "seconds": 4 },
+    { "do": "spawn", "prefab": "Lox", "dz": 4, "owner": "me", "as": "lox" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "hook", "name": "whipitup.bleed.target", "args": { "prefab": "Lox" }, "contains": "target Lox", "label": "a fresh lox, not hit yet" },
+    { "do": "hook", "name": "whipitup.bleed.count", "expect": 0, "label": "it does not bleed yet" },
+    { "do": "lookAt", "target": "lox" },
+    { "do": "pressKey", "button": "SecondaryAttack", "frames": 3 },
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.bleed.count", "expect": 1 }, "timeout": 4 },
+    { "do": "wait", "seconds": 3 },
+    { "do": "console", "command": "killall" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "WhipItUp" }
+  ]
+}

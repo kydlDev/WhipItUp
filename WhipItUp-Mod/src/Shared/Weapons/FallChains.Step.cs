@@ -14,14 +14,12 @@ internal sealed partial class FallChains : MonoBehaviour
     {
         // shape keeping: a weak pull toward the rest shape per second (linear; at the user's 0.03 gravity wins and the
         // falls hang limp); a driver may replace it (the whip's coil / lash / grab)
-        var sp = new StepParams
-        {
-            Gravity = Vector3.down * ModSettings.FallGravity.Value * GravityScale * dt * dt,
-            Pull = Mathf.Clamp01((Pull >= 0f ? Pull : ModSettings.FallStiffness.Value) * dt),
-            Ground = GroundHeight(),
-            Keep = Mathf.Clamp01(1f - ModSettings.FallDamping.Value),
-            Inertia = Mathf.Clamp01(ModSettings.FallInertia.Value)
-        };
+        StepParams sp = _step;
+        sp.Gravity = Vector3.down * ModSettings.FallGravity.Value * GravityScale * dt * dt;
+        sp.Pull = Mathf.Clamp01((Pull >= 0f ? Pull : ModSettings.FallStiffness.Value) * dt);
+        sp.Ground = GroundHeight();
+        sp.Keep = Mathf.Clamp01(1f - ModSettings.FallDamping.Value);
+        sp.Inertia = Mathf.Clamp01(ModSettings.FallInertia.Value);
         if (RuleLog.IsOn())
         {
             ModLog.Every("FallChains.StepFor", LogPace.Often,
@@ -90,7 +88,7 @@ internal sealed partial class FallChains : MonoBehaviour
     private static Vector3[] TargetsOf(Chain c)
     {
         int n = c.Bones.Length;
-        var target = new Vector3[n + 1];
+        Vector3[] target = c.Target;
         for (int i = 0; i < n; i++)
         {
             target[i] = c.Bones[i].position;
