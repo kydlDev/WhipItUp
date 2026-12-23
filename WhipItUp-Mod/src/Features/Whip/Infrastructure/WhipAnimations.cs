@@ -170,6 +170,16 @@ internal static partial class WhipAnimations
         }
     }
 
+    /// Makes the override of this character's controller while it loads, not when the first whip is taken in hand.
+    internal static bool Prepare(Animator animator)
+    {
+        RuntimeAnimatorController original = animator != null ? animator.runtimeAnimatorController : null;
+        bool wanted = original != null && WhipClipSlots.Clips.Count > 0 && ModSettings.WhipCustomAnimations.Value;
+        bool prepared = wanted && WhipClipSlots.OverrideFor(original) != null;
+        ModLog.Verbose($"WhipAnimations.Prepare: returns {prepared} (animator {animator}, controller {original})");
+        return prepared;
+    }
+
     /// A whip visual appeared in this character's hand. Expected outcome: true when the whip clips are active on its
     /// animator.
     internal static bool Attach(Animator animator, string who)

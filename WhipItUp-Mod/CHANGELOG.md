@@ -16,6 +16,7 @@
 - A creature has one bleeding at a time, also when a weapon of another KydlDev mod (Riding Crop) hits it. Damage and duration of the bleeding are unchanged.
 - The 3D view of the F6 page is the shared one of KydlCore now. You can turn, move, zoom and reset as before, and show the whip coiled or straight.
 - A whip in the hand no longer makes about 1 KB of garbage in every frame (lists and texts that were made new each time), so the game has less to clean up.
+- Taking the first whip in hand caused a tiny hitch, because its animations were prepared at that moment. They are prepared while your character loads now.
 - Costs less while you play: log lines that come in every frame are no longer prepared while the debug log is off. With the debug log on they are written now and then instead of in every frame, so the log stays readable.
 - Every caught error is written to the log with its exact error.
 - Works with a controller as before: the mod has no keys or menus of its own besides the game's attack buttons and the KY hub.
