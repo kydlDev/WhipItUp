@@ -38,7 +38,7 @@ internal sealed partial class FallChains : MonoBehaviour
         float ground = float.NegativeInfinity;
         RaycastHit hit;
         if (Grounded && Physics.Raycast(transform.position + Vector3.up * GroundRayLift,
-            Vector3.down, out hit, GroundRayLength,
+                Vector3.down, out hit, GroundRayLength,
                 GroundMask))
         {
             ground = hit.point.y + GroundClearance;
