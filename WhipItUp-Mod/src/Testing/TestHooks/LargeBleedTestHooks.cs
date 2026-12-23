@@ -13,21 +13,36 @@ internal static class LargeBleedTestHooks
 
     /// <summary>Starts the test on every creature near the player.</summary>
     [TestHook("whipitup.large.start")]
-    private static string Begin(string weapon, bool bleed) => Bleed.Start(weapon, bleed);
+    private static string Begin(string weapon, bool bleed)
+    {
+        return Bleed.Start(weapon, bleed);
+    }
 
     /// <summary>Is the test over?</summary>
     [TestHook("whipitup.large.done")]
-    private static bool Done() => Bleed.Done();
+    private static bool Done()
+    {
+        return Bleed.Done();
+    }
 
     /// <summary>How many creatures had a bleeding right after the hits.</summary>
     [TestHook("whipitup.large.bleeding")]
-    private static int Bleeding() => Bleed.Bleeding();
+    private static int Bleeding()
+    {
+        return Bleed.Bleeding();
+    }
 
     /// <summary>How many of them are still alive.</summary>
     [TestHook("whipitup.large.alive")]
-    private static int Alive() => Bleed.Alive();
+    private static int Alive()
+    {
+        return Bleed.Alive();
+    }
 
     /// <summary>Mean, 99 % and longest frame of every phase in milliseconds.</summary>
     [TestHook("whipitup.large.result")]
-    private static string Result() => Bleed.Result();
+    private static string Result()
+    {
+        return Bleed.Result();
+    }
 }

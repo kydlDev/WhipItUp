@@ -1,10 +1,7 @@
 // ModSettings.cs - All settings in one place (user rule, every mod)
 
 using System;
-using System.Collections;
-using System.Reflection;
 using BepInEx.Configuration;
-using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Ui;
 using UnityEngine;
@@ -380,7 +377,7 @@ internal static class ModSettings
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
         EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
-            "EnableAll"),
+                "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects and no menus from this mod; things " +
                 "already built stay in the world."));

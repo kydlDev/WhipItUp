@@ -29,8 +29,11 @@ internal static class InGameTests
     private static readonly AccessTools.FieldRef<Character, Animator> AnimatorRef =
         AccessTools.FieldRefAccess<Character, Animator>("m_animator");
 
-    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigBound()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
     internal static string Startup_BundleLoaded()
     {

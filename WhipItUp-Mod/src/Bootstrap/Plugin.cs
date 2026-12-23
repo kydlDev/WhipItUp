@@ -3,9 +3,9 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
+using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Integrations.Harmony;
 using UnityEngine;
@@ -68,7 +68,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         Bundle = KyBundles.Load(BundleName);
         WeaponSounds.Load(Bundle);
         // Harmony patches live in src/Integrations/Harmony; each one asks ModSettings whether the mod is on
-        KyPatches.ApplyAll(new HarmonyLib.Harmony(ModGuid),
+        KyPatches.ApplyAll(new Harmony(ModGuid),
             "sounds, flat upgrade cost, whip hit-stop and whip grab may not work");
         // the features (Whips skill, paddle, flogger, whip, viewer) and the mod's tabs in the KY hub of KydlCore (it
         // owns the menu key, window and input lock). A weapon family that is off ([Paddle] / [Flogger] / [Whip] Enable,
