@@ -191,7 +191,7 @@ internal static class WeaponStatsReader
     /// cost of FlatUpgradePatch counts too).
     private static int[] UpgradeCosts(Piece.Requirement req, int maxQuality)
     {
-        var upgradeCosts = new int[Math.Max(0, maxQuality - 1)];
+        int[] upgradeCosts = new int[Math.Max(0, maxQuality - 1)];
         for (int i = 0; i < upgradeCosts.Length; i++)
         {
             upgradeCosts[i] = req.GetAmount(i + 2);

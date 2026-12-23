@@ -429,8 +429,7 @@ internal static class ModSettings
             "The Whip weapons (7 ranks, Whips skill) with their own animations and lash. Off: they are not added to " +
             "the game. Needs a game restart.");
         ViewerEnable = c.Bind("General", "Enable Viewer", Old(c, "Viewer", "Enable"),
-            "The weapon viewer and details tabs in the KY hub (F6). Off: the tabs are not shown. Works at " +
-            "once.");
+            "The weapon viewer and details tabs in the KY hub (F6). Off: the tabs are not shown. Works at once.");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
