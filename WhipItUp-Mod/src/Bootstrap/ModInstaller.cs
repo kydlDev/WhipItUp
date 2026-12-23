@@ -53,7 +53,9 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override bool UnregisterPage()
     {
-        bool gone = base.UnregisterPage() & HubTabs.RemoveWeaponTabs();
+        bool pageGone = base.UnregisterPage();
+        bool tabsGone = HubTabs.RemoveWeaponTabs();
+        bool gone = pageGone && tabsGone;
         ModLog.Verbose($"ModInstaller.UnregisterPage: returns {gone}");
         return gone;
     }

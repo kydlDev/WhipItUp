@@ -1,31 +1,30 @@
-# SonarQube WhipItUp - ERROR (Medium/High impact issues: 1; Sonar server gate: ERROR)
+# SonarQube WhipItUp - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 20:31:12, http://localhost:9000/dashboard?id=WhipItUp
+Run 2026-12-23 23:46:06, http://localhost:9000/dashboard?id=WhipItUp
 
 | Measure | Value |
 |---|---|
-| branch_coverage | 98.8 |
+| branch_coverage | 98.7 |
 | bugs | 0 |
-| code_smells | 45 |
+| code_smells | 44 |
 | coverage | 99.6 |
 | duplicated_lines_density | 0.2 |
 | line_coverage | 100.0 |
-| ncloc | 8027 |
+| ncloc | 7968 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 1.0 |
 | sqale_rating | 1.0 |
 | vulnerabilities | 0 |
 
-## Open issues (45), most severe first
+## Open issues (44), most severe first
 
-- [MAJOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :21 - Remove the unused private field 'SectionKeyPair'. (csharpsquid:S1144)
+- [BLOCKER CODE_SMELL] WhipItUp-Mod/src/Bootstrap/ModInstaller.cs :56 - Correct this '&' to '&&' and extract the right operand to a variable if it should always be evaluated. (csharpsquid:S2178)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :88 - Loop should be simplified by calling Select(kv => kv.Value) (csharpsquid:S3267)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Sounds/WeaponSounds.cs :85 - Define a constant instead of using this literal 'WeaponSounds: '' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :106 - Define a constant instead of using this literal 'Flogger' 6 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :204 - Define a constant instead of using this literal 'Viewer' 12 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :190 - Define a constant instead of using this literal 'Falls' 4 times. (csharpsquid:S1192)
-- [MINOR CODE_SMELL] WhipItUp-Mod/src/Bootstrap/Plugin.cs :59 - Remove the unused local variable 'adminShared'. (csharpsquid:S1481)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Core/Ladder.cs :177 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :384 - Define a constant instead of using this literal 'Enable' 5 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :205 - Define a constant instead of using this literal 'WhipAnimations: ' 6 times. (csharpsquid:S1192)
@@ -42,7 +41,7 @@ Run 2026-12-23 20:31:12, http://localhost:9000/dashboard?id=WhipItUp
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Weapons/WeaponArt.cs :79 - Define a constant instead of using this literal 'WeaponArt: ' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipCoil.cs :168 - Define a constant instead of using this literal '0.000' 9 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Sounds/WeaponSounds.Prefabs.cs :53 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
-- [MINOR CODE_SMELL] WhipItUp-Mod/src/Testing/InGameTests.cs :97 - Define a constant instead of using this literal 'SKIP: the whip is off in the config' 5 times. (csharpsquid:S1192)
+- [MINOR CODE_SMELL] WhipItUp-Mod/src/Testing/InGameTests.cs :94 - Define a constant instead of using this literal 'SKIP: the whip is off in the config' 5 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipItems.cs :96 - Define a constant instead of using this literal 'WhipItems: ' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :62 - Define a constant instead of using this literal 'Paddle' 15 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipStand.cs :110 - Define a constant instead of using this literal '0.000' 4 times. (csharpsquid:S1192)
