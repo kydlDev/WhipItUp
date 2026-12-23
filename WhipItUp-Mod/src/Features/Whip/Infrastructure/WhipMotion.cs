@@ -49,11 +49,11 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
     private readonly WhipCrack _crack = new();
 
     private bool _attachTried;
-    private Func<int, int, Vector3> _coilPoint; // made once: a new one per frame would be garbage
 
     // ---- custom whip clips (T-013): attached to the holder's animator while this visual exists
     // ---------------------------------
     private Animator _attached;
+    private Func<int, int, Vector3> _coilPoint; // made once: a new one per frame would be garbage
 
     private Character _grabLogged;
     private Character _grabTarget;

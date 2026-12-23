@@ -55,7 +55,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         if (RuleLog.IsOn())
         {
             ModLog.Every("WhipMotion.KeyedPoint", LogPace.Often, $"WhipMotion.KeyedPoint: returns {point} (node " +
-                $"{node})");
+                                                                 $"{node})");
         }
 
         return point;

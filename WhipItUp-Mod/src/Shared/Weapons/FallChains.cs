@@ -295,7 +295,7 @@ internal sealed partial class FallChains : MonoBehaviour
         internal Vector3[] Pos;
         internal Vector3[] Prev; // nodes 0..n (node i = head of bone i, node n = tip)
         internal Quaternion[] RestLocal;
-        internal Vector3[] Target; // where the nodes want to be this frame (one array, filled again every frame)
         internal Vector3 TailLocal; // tip of the last bone in its own space
+        internal Vector3[] Target; // where the nodes want to be this frame (one array, filled again every frame)
     }
 }
