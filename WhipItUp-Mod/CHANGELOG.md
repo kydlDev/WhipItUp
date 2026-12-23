@@ -12,6 +12,7 @@
 - The text of the setting Enable Viewer said that it needs a restart. It works at once.
 
 ### Changed
+- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
 - Needs KydlCore 1.3.0 or newer.
 - A creature has one bleeding at a time, also when a weapon of another KydlDev mod (Riding Crop) hits it. Damage and duration of the bleeding are unchanged.
 - The 3D view of the F6 page is the shared one of KydlCore now. You can turn, move, zoom and reset as before, and show the whip coiled or straight.
