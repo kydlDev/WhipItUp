@@ -10,6 +10,15 @@
       "label": "start on the arena spot"
     },
     {
+      "do": "console",
+      "command": "killall",
+      "label": "no wild creature among the 30"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
       "do": "give",
       "prefab": "Whip_V1",
       "count": 1,
