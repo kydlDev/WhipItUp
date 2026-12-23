@@ -19,6 +19,7 @@ namespace WhipItUp.Ui;
 internal static class WeaponStatsReader
 {
     private const int FirstUpgradeQuality = 2; // quality 1 is the crafted weapon
+
     /// The numbers of `family` V`rank`. Null (and a log line saying why) when the game's item database or the item is
     /// not there yet, e.g. in the main menu. Expected outcome: a WeaponStats that describes the same family and rank,
     /// or null.
