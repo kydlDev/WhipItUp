@@ -18,7 +18,6 @@ namespace WhipItUp;
 /// </summary>
 internal static class ModSettings
 {
-    private const int SectionKeyPair = 2;
     private const float Epsilon6 = 1e-6f;
 
     // the studio light of the Viewer tab: brighter than KydlCore's default, because the weapons are dark
