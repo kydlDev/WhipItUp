@@ -1,7 +1,6 @@
 // HubTabs.cs - The mod's menu = tabs in the KY hub of KydlCore (F6)
 
 using System.Collections.Generic;
-using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 
@@ -19,7 +18,9 @@ namespace WhipItUp.Ui;
 internal static class HubTabs
 {
     internal const string ViewerId = "viewer";
+
     internal const string DetailsId = "details";
+
     // the chosen weapon survives page switches (and hub reopenings): the list itself is read again every time a page is
     // built
     private static string _family;

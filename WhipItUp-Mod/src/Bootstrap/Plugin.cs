@@ -1,10 +1,8 @@
 // Plugin.cs - WhipItUp
 
-using System;
 using System.Globalization;
 using System.IO;
 using BepInEx;
-using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Integrations.Harmony;
