@@ -23,15 +23,15 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
 {
-    private const float Number3 = 3f;
-    private const int Number4 = 4;
-    private const float Number0p5 = 0.5f;
-    private const float Number0p25 = 0.25f;
-    private const double Number0p03 = 0.03;
-    private const float Number60 = 60f;
-    private const float Number0p01 = 0.01f;
+    private const float CoilCheckSeconds = 3f;
+    private const int CoilLogStep = 4;
+    private const float StandCheckSeconds = 0.5f;
+    private const float KeyedLogSeconds = 0.25f;
+    private const double MaxRootGap = 0.03;
+    private const float KeyedPull = 60f;
+    private const float MinReturnSeconds = 0.01f;
     private const float Epsilon5 = 1e-5f;
-    private const float Number99 = 99f;
+    private const float LongAgo = 99f;
 
     private static readonly AccessTools.FieldRef<Character, Animator> AnimatorRef =
         AccessTools.FieldRefAccess<Character, Animator>("m_animator");
@@ -103,7 +103,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         }
 
         Holder = GetComponentInParent<Character>();
-        _sinceAttack = Number99;
+        _sinceAttack = LongAgo;
         _grabTarget = null;
         _attachTried = false;
         _standChecked = -1;
@@ -235,7 +235,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         {
             // idle: wind into the coil quickly (linear blend over CoilReturnSeconds), no gravity once coiled
             DriveCoil(chains,
-                Mathf.Clamp01(_sinceAttack / Mathf.Max(Number0p01, ModSettings.WhipCoilReturnSeconds.Value)),
+                Mathf.Clamp01(_sinceAttack / Mathf.Max(MinReturnSeconds, ModSettings.WhipCoilReturnSeconds.Value)),
                 null);
         }
     }
@@ -332,7 +332,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
     {
         string was = _standChecked == 1 ? _stand ?? "none" : "unknown";
         _standChecked = 1;
-        _standNextCheck = Time.time + Number0p5;
+        _standNextCheck = Time.time + StandCheckSeconds;
         string armorStand = GetComponentInParent<ArmorStand>() != null ? "armor stand" : null;
         _stand = GetComponentInParent<ItemStand>() != null ? "item stand" : armorStand;
         if ((_stand ?? "none") != was)
@@ -383,7 +383,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         {
             _coil.Logged = true;
             var sb = new StringBuilder("WhipMotion: coil points (world): ");
-            for (int i = 0; i < _coil.Points.Length; i += Number4)
+            for (int i = 0; i < _coil.Points.Length; i += CoilLogStep)
             {
                 sb.Append(i).Append('=').Append(_coil.Points[i].ToString("F2", CultureInfo.InvariantCulture))
                     .Append(' ');
@@ -395,7 +395,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         _coil.Logged = _coil.Logged && back >= 1f;
         if (back >= 1f && Time.time >= _nextDiag)
         {
-            _nextDiag = Time.time + Number3; // coil health every 3 s while coiled
+            _nextDiag = Time.time + CoilCheckSeconds; // coil health every 3 s while coiled
             _coil.LogHealth(chains, transform);
         }
     }

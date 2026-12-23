@@ -27,17 +27,19 @@ internal interface IFallDriver
 
 internal sealed partial class FallChains : MonoBehaviour
 {
-    private const float Number170 = 170f;
+    private const float OppositeAngle = 170f;
 
     private const float Epsilon6 = 1e-6f;
-    private const float Number0p5 = 0.5f;
+    private const float GroundRayLift = 0.5f;
+    private const float MinAxisSquare = 0.5f;
     private const float Epsilon0p0001 = 1e-4f;
-    private const float Number0p01 = 0.01f;
+    private const float GroundClearance = 0.01f;
+    private const float SmallestAngle = 0.01f;
     private const float Epsilon10 = 1e-10f;
-    private const float Number0p999 = 0.999f;
-    private const float Number3 = 3f;
-    private const float Number0p1 = 0.1f;
-    private const int Number2 = 2;
+    private const float FullSnap = 0.999f;
+    private const float GroundRayLength = 3f;
+    private const float UsualTailLength = 0.1f;
+    private const int BoneNumberPart = 2;
 
     private const float TeleportDistance = 2f;
 
@@ -103,7 +105,7 @@ internal sealed partial class FallChains : MonoBehaviour
             }
 
             // tip: same local offset as the last bone's head is from its parent bone (chains are evenly split)
-            c.TailLocal = bones.Length > 1 ? bones[bones.Length - 1].localPosition : Vector3.up * Number0p1;
+            c.TailLocal = bones.Length > 1 ? bones[bones.Length - 1].localPosition : Vector3.up * UsualTailLength;
             c.Pos = new Vector3[bones.Length + 1];
             c.Prev = new Vector3[bones.Length + 1];
             c.LastAxis = new Vector3[bones.Length];
@@ -178,7 +180,7 @@ internal sealed partial class FallChains : MonoBehaviour
             string[] parts = t.name.Split('_');
             bool named = t.name.StartsWith("fall_", StringComparison.Ordinal) && t.name.Length >= 9 &&
                          parts.Length == 3;
-            if (named && int.TryParse(parts[Number2], out int b))
+            if (named && int.TryParse(parts[BoneNumberPart], out int b))
             {
                 if (!byChain.ContainsKey(parts[1]))
                 {

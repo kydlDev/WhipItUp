@@ -18,7 +18,7 @@ namespace WhipItUp.Testing;
 /// </summary>
 internal static class ModTestHooks
 {
-    private const int Number7 = 7;
+    private const int RankCount = 7;
 
     private static ItemDrop.ItemData.SharedData Shared(string prefab)
     {
@@ -176,7 +176,7 @@ internal static class ModTestHooks
         var names = new List<string>();
         foreach (string f in new[] { "Paddle", "Flogger", "Whip" })
         {
-            for (int r = 1; r <= Number7; r++)
+            for (int r = 1; r <= RankCount; r++)
             {
                 string n = f + "_V" + r;
                 if (ObjectDB.instance.GetItemPrefab(n) != null)

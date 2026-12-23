@@ -14,7 +14,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WhipLashFrames
 {
-    private const int Number2 = 2;
+    private const int ZOffset = 2;
 
     private readonly Dictionary<string, Clip> _clips = new(StringComparer.Ordinal);
     internal int Count => _clips.Count;
@@ -111,7 +111,7 @@ internal sealed class WhipLashFrames
         int k = node * 3;
         x = ra[k] + (rb[k] - ra[k]) * w;
         y = ra[k + 1] + (rb[k + 1] - ra[k + 1]) * w;
-        z = ra[k + Number2] + (rb[k + Number2] - ra[k + Number2]) * w;
+        z = ra[k + ZOffset] + (rb[k + ZOffset] - ra[k + ZOffset]) * w;
         if (RuleLog.IsOn())
         {
             RuleLog.Every("WhipLashFrames.Sample:258", LogPace.Often,

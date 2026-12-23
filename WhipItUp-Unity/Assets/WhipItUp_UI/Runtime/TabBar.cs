@@ -15,11 +15,11 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal sealed class TabBar
 {
-    private const int Number22 = 22;
+    private const int TabSidePadding = 22;
 
-    private const int Number3 = 3;
-    private const int Number8 = 8;
-    private const int Number4 = 4;
+    private const int TabUnderline = 3;
+    private const int TabPadding = 8;
+    private const int TabGap = 4;
 
     private const float
         RailMargin = 18f; // the window body's own side padding, so the bar lines up with the content below it
@@ -36,7 +36,7 @@ internal sealed class TabBar
         Root.style.flexShrink = 0;
         Root.style.marginLeft = RailMargin;
         Root.style.marginRight = RailMargin;
-        Root.style.marginTop = Number8;
+        Root.style.marginTop = TabPadding;
         Root.style.borderBottomWidth = 1;
         Root.style.borderBottomColor = UiKit.Border;
         for (int i = 0; i < names.Count; i++)
@@ -45,14 +45,14 @@ internal sealed class TabBar
             var b = new Button(() => Select(index)) { text = names[i] };
             b.style.flexShrink = 0;
             b.style.marginLeft = 0;
-            b.style.marginRight = Number4;
+            b.style.marginRight = TabGap;
             b.style.marginTop = 0;
             b.style.marginBottom = 0;
-            UiKit.Pad(b, Number8, Number22);
+            UiKit.Pad(b, TabPadding, TabSidePadding);
             b.style.borderTopWidth = 0;
             b.style.borderLeftWidth = 0;
             b.style.borderRightWidth = 0;
-            b.style.borderBottomWidth = Number3;
+            b.style.borderBottomWidth = TabUnderline;
             UiKit.Radius(b, 0);
             UiKit.Fade(b, "background-color", "color");
             b.RegisterCallback<PointerEnterEvent>(e => Paint(index, true));

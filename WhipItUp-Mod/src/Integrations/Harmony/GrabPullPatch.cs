@@ -17,7 +17,7 @@ namespace WhipItUp.Weapons;
 [HarmonyPatch(typeof(Character), nameof(Character.Damage))]
 internal static class GrabPullPatch
 {
-    private const float Number0p15 = 0.15f;
+    private const float PullLift = 0.15f;
 
     private static readonly AccessTools.FieldRef<Humanoid, bool> SecondaryRef =
         AccessTools.FieldRefAccess<Humanoid, bool>("m_currentAttackIsSecondary");
@@ -38,7 +38,7 @@ internal static class GrabPullPatch
             Vector3 dir = attacker.transform.position - __instance.transform.position;
             dir.y = 0f;
             float dist = dir.magnitude;
-            hit.m_dir = (dir.normalized + Vector3.up * Number0p15).normalized;
+            hit.m_dir = (dir.normalized + Vector3.up * PullLift).normalized;
             hit.m_pushForce = ModSettings.WhipPullForce.Value;
             int wraps = 0;
             foreach (WhipMotion m in attacker.GetComponentsInChildren<WhipMotion>())

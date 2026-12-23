@@ -18,14 +18,14 @@ namespace WhipItUp.Sounds;
 [HarmonyPatch(typeof(EffectList), nameof(EffectList.Create))]
 internal static class SlapOncePerSwingPatch
 {
-    private const float Number100 = 100f;
+    private const float LongAgo = 100f;
 
     private const float SameSwingSeconds = 0.25f;
 
     /// The keyed lash's crack (D-086) uses the same gate: true = no slap played within SameSwingSeconds, so it may play
     /// now (and a hit slap of the same swing right after it is dropped). Time.time of the last slap / crack that played
     /// (-100 = none yet).
-    internal static float LastSlapTime { get; private set; } = -Number100;
+    internal static float LastSlapTime { get; private set; } = -LongAgo;
 
     internal static bool TryClaim(string why)
     {

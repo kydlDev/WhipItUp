@@ -14,7 +14,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class LashReader
 {
-    private const int Number3 = 3;
+    private const int ValuesPerNode = 3;
 
     private readonly Dictionary<string, WhipLashFrames.Clip> _clips;
     private readonly Action<string> _log;
@@ -184,9 +184,9 @@ internal sealed class LashReader
         string[] v = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         row = new float[v.Length];
         string problem = null;
-        if (v.Length != _cur.Nodes * Number3)
+        if (v.Length != _cur.Nodes * ValuesPerNode)
         {
-            problem = "has " + v.Length + " values, expected " + _cur.Nodes * Number3;
+            problem = "has " + v.Length + " values, expected " + _cur.Nodes * ValuesPerNode;
         }
         else if (!AllNumbers(v, row))
         {

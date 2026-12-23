@@ -12,7 +12,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal static class WhipStand
 {
-    private const float Number0p05 = 0.05f;
+    private const float MinDirectionSquare = 0.05f;
     private const float Epsilon0p0001 = 1e-4f;
 
     private const float
@@ -117,7 +117,7 @@ internal static class WhipStand
         // instead)
         float h = axisNow.magnitude;
         var dn = Vector3.ProjectOnPlane(Vector3.down, n);
-        if (dn.sqrMagnitude < Number0p05)
+        if (dn.sqrMagnitude < MinDirectionSquare)
         {
             dn = Vector3.ProjectOnPlane(-axisNow, n);
         }

@@ -20,7 +20,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal abstract class WeaponFamily
 {
-    private const float Number45 = 45f;
+    private const float UsualIconTilt = 45f;
 
     /// Every registered family by name ("Paddle", "Flogger", "Whip"): the F6 viewer asks it for models.
     private static readonly Dictionary<string, WeaponFamily> Registered = new();
@@ -35,7 +35,7 @@ internal abstract class WeaponFamily
     protected abstract float Grip { get; }
     protected abstract float Scale { get; }
     protected virtual HitSound HitSound => HitSound.Slap;
-    protected virtual float IconTiltDegrees => Number45;
+    protected virtual float IconTiltDegrees => UsualIconTilt;
 
     /// Rotation of the model in the icon render (the icon camera, KyIcons, looks along -Z, screen-right = world -X; the
     /// model's long axis is +Y).

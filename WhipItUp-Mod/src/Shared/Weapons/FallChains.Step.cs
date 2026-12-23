@@ -37,10 +37,11 @@ internal sealed partial class FallChains : MonoBehaviour
     {
         float ground = float.NegativeInfinity;
         RaycastHit hit;
-        if (Grounded && Physics.Raycast(transform.position + Vector3.up * Number0p5, Vector3.down, out hit, Number3,
+        if (Grounded && Physics.Raycast(transform.position + Vector3.up * GroundRayLift,
+            Vector3.down, out hit, GroundRayLength,
                 GroundMask))
         {
-            ground = hit.point.y + Number0p01;
+            ground = hit.point.y + GroundClearance;
         }
 
         if (RuleLog.IsOn())
@@ -185,7 +186,7 @@ internal sealed partial class FallChains : MonoBehaviour
         for (int i = 1; snapping && i <= c.Bones.Length; i++)
         {
             c.Pos[i] = Vector3.Lerp(c.Pos[i], target[i], Snap);
-            if (Snap >= Number0p999)
+            if (Snap >= FullSnap)
             {
                 c.Prev[i] = c.Pos[i]; // settled: no velocity left to carry over
             }
@@ -274,7 +275,7 @@ internal sealed partial class FallChains : MonoBehaviour
         Vector3 f = from.normalized;
         Vector3 t = to.normalized;
         float angle = Vector3.Angle(f, t);
-        if (angle < Number0p01)
+        if (angle < SmallestAngle)
         {
             Quaternion turnResult = Quaternion.identity;
             if (RuleLog.IsOn())
@@ -286,10 +287,10 @@ internal sealed partial class FallChains : MonoBehaviour
         }
 
         var axis = Vector3.Cross(f, t);
-        if (axis.sqrMagnitude < Epsilon0p0001 || angle > Number170)
+        if (axis.sqrMagnitude < Epsilon0p0001 || angle > OppositeAngle)
         {
             Vector3 last = c.LastAxis[i];
-            axis = last.sqrMagnitude > Number0p5 ? Vector3.ProjectOnPlane(last, f) : Vector3.Cross(f, Vector3.up);
+            axis = last.sqrMagnitude > MinAxisSquare ? Vector3.ProjectOnPlane(last, f) : Vector3.Cross(f, Vector3.up);
             if (axis.sqrMagnitude < Epsilon6)
             {
                 axis = Vector3.Cross(f, Vector3.right);

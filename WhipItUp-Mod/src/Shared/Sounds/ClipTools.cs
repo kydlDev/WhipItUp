@@ -20,7 +20,7 @@ namespace WhipItUp.Sounds;
 internal static class ClipTools
 {
     private const float Epsilon0p001 = 0.001f;
-    private const float Number1000 = 1000f;
+    private const float MillisecondsPerSecond = 1000f;
     private const float Epsilon0p0001 = 0.0001f;
 
     private const float OnsetFraction = 0.10f; // impact = first sample at 10% of the peak (-20 dB)
@@ -289,7 +289,8 @@ internal static class ClipTools
             ModLog.Verbose("ClipTools: " + label + ": '" + source.name + "' peak " +
                            peak.ToString("0.000", CultureInfo.InvariantCulture) + ", x" +
                            gain.ToString("0.00", CultureInfo.InvariantCulture) + ", "
-                           + (start * Number1000 / source.frequency).ToString("0", CultureInfo.InvariantCulture) +
+                           + (start * MillisecondsPerSecond / source.frequency).ToString("0",
+                               CultureInfo.InvariantCulture) +
                            " ms lead-in removed (" +
                            source.length.ToString("0.000", CultureInfo.InvariantCulture) + " s -> " +
                            result.length.ToString("0.000", CultureInfo.InvariantCulture) + " s)");

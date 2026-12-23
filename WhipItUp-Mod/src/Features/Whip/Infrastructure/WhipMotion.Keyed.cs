@@ -14,7 +14,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
     {
         Transform self = transform;
         chains.Override = (c, i) => KeyedPoint(lash, clip, t, self, chains, c, i);
-        chains.Pull = Number60;
+        chains.Pull = KeyedPull;
         chains.GravityScale = 0f;
         chains.Snap = 1f; // exactly on the keys: the lash shape is the animation, not physics
         _crack.Play(lash, clip, t, transform, Holder != null ? Holder.name : "?");
@@ -27,7 +27,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         if (clip != _keyedClip || Time.time >= _nextKeyedLog)
         {
             LogKeyed(chains, lash, clip, t);
-            _nextKeyedLog = Time.time + Number0p25;
+            _nextKeyedLog = Time.time + KeyedLogSeconds;
             _keyedClip = clip;
         }
     }
@@ -62,7 +62,7 @@ internal sealed partial class WhipMotion : MonoBehaviour, IFallDriver
         if (clip != _keyedClip && chains.ChainCount > 0)
         {
             ModLog.Check("WhipMotion: keyed lash start vs the real lash start (" + clip + ")",
-                (start - chains.RootPosition(0)).magnitude, 0.0, Number0p03, "m");
+                (start - chains.RootPosition(0)).magnitude, 0.0, MaxRootGap, "m");
         }
 
         lash.Sample(clip, t, chains.ChainCount > 0 ? chains.NodeCount(0) - 1 : 0, out x, out y, out z);

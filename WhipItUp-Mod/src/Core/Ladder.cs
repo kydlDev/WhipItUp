@@ -326,7 +326,7 @@ internal static class Ladder
 
     internal readonly record struct Ingredient
     {
-        private const int Number2 = 2;
+        private const int HalfOfAmount = 2;
         internal readonly int Amount;
 
         /// Item ids to try in this order when the first one is not in the game (null = just Item).
@@ -372,7 +372,7 @@ internal static class Ladder
 
         /// Upgrade cost per level: the explicit value when one was given, else half the base amount, rounded up, at
         /// least 1 (crop rule).
-        internal int AmountPerLevel => _perLevel > 0 ? _perLevel : Math.Max(1, (Amount + 1) / Number2);
+        internal int AmountPerLevel => _perLevel > 0 ? _perLevel : Math.Max(1, (Amount + 1) / HalfOfAmount);
 
         public override string ToString()
         {

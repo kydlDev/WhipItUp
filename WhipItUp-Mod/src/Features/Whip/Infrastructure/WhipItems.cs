@@ -17,7 +17,7 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WhipItems : WeaponFamily
 {
-    private const float Number30 = 30f;
+    private const float WhipIconTilt = 30f;
 
     internal const string FamilyName = "Whip";
     private const string GrabSource = "SpearBronze"; // its secondary 'spear_throw' clip is the throw of attack 2
@@ -29,7 +29,7 @@ internal sealed class WhipItems : WeaponFamily
     protected override HitSound HitSound => HitSound.WhipSlap;
 
     /// Icon (user 2026-10-21): the whip with the lash coiled (also the Whips skill icon, from Whip_V1).
-    protected override float IconTiltDegrees => Number30;
+    protected override float IconTiltDegrees => WhipIconTilt;
 
     protected override Action<Transform, Transform[]> PoseForIcon => CoilForIcon;
 

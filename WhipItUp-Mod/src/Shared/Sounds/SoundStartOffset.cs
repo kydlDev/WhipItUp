@@ -15,8 +15,8 @@ namespace WhipItUp.Sounds;
 /// </summary>
 internal sealed class SoundStartOffset : MonoBehaviour
 {
-    private const float Number0p01 = 0.01f;
-    private const int Number10 = 10;
+    private const float EndMargin = 0.01f;
+    private const int MaxWaitFrames = 10;
 
     internal float StartSeconds;
     private int _frames;
@@ -24,7 +24,7 @@ internal sealed class SoundStartOffset : MonoBehaviour
 
     private void Update()
     {
-        if (StartSeconds <= 0f || _sources == null || ++_frames > Number10)
+        if (StartSeconds <= 0f || _sources == null || ++_frames > MaxWaitFrames)
         {
             enabled = false;
             if (RuleLog.IsOn())
@@ -43,7 +43,7 @@ internal sealed class SoundStartOffset : MonoBehaviour
                 continue;
             }
 
-            s.time = Mathf.Min(StartSeconds, s.clip.length - Number0p01);
+            s.time = Mathf.Min(StartSeconds, s.clip.length - EndMargin);
             ModLog.Verbose("Sound: '" + s.clip.name + "' jumped to " +
                            s.time.ToString("0.000", CultureInfo.InvariantCulture) + " s (frame " +
                            _frames + ")");

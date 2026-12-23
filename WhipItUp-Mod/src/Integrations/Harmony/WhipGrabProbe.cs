@@ -17,9 +17,9 @@ namespace WhipItUp.Weapons;
 [HarmonyPatch(typeof(Attack), "DoMeleeAttack")]
 internal static class WhipGrabProbe
 {
-    private const float Number0p5 = 0.5f;
-    private const float Number3 = 3f;
-    private const float Number60 = 60f;
+    private const float HalfAngle = 0.5f;
+    private const float NearMissRange = 3f;
+    private const float NearMissAngle = 60f;
 
     private static readonly AccessTools.FieldRef<Attack, Humanoid> CharacterRef =
         AccessTools.FieldRefAccess<Attack, Humanoid>("m_character");
@@ -83,7 +83,7 @@ internal static class WhipGrabProbe
         d.y = 0f;
         dist = d.magnitude;
         angle = Vector3.Angle(who.transform.forward, d);
-        bool inFront = candidate && dist <= attack.m_attackRange + Number3 && angle <= Number60;
+        bool inFront = candidate && dist <= attack.m_attackRange + NearMissRange && angle <= NearMissAngle;
         ModLog.Verbose($"WhipGrabProbe.InFront: {(c != null ? c.name : "null")} -> {inFront} ({dist} m, {angle} deg)");
         return inFront;
     }
@@ -123,12 +123,12 @@ internal static class WhipGrabProbe
         if (best == null)
         {
             line = "Whip: attack 2 hit check (" + shape + ") - no creature within " +
-                   (attack.m_attackRange + Number3) + " m / 60 deg in front";
+                   (attack.m_attackRange + NearMissRange) + " m / 60 deg in front";
         }
         else
         {
             float centre = best.GetCenterPoint().y - who.transform.position.y;
-            bool inside = bestDist <= attack.m_attackRange && bestAngle <= attack.m_attackAngle * Number0p5;
+            bool inside = bestDist <= attack.m_attackRange && bestAngle <= attack.m_attackAngle * HalfAngle;
             line = "Whip: attack 2 hit check (" + shape + ") - nearest in front: " + best.name + " at " +
                    bestDist.ToString("0.0", CultureInfo.InvariantCulture) + " m, " +
                    bestAngle.ToString("0", CultureInfo.InvariantCulture) + " deg off the aim, height " +

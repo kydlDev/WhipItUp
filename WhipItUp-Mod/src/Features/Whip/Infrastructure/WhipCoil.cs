@@ -13,13 +13,13 @@ namespace WhipItUp.Weapons;
 /// </summary>
 internal sealed class WhipCoil
 {
-    private const float Number4 = 4f;
+    private const float ShiftEaseBones = 4f;
     private const float Epsilon10 = 1e-10f;
     private const float Epsilon8 = 1e-8f;
     private const float Epsilon5 = 1e-5f;
     private const float Epsilon0p0001 = 1e-4f;
     private const float Epsilon6 = 1e-6f;
-    private const float Number99 = 99f;
+    private const float LongAgo = 99f;
 
     private const double
         CoilMismatchTolerance =
@@ -46,7 +46,7 @@ internal sealed class WhipCoil
     internal bool? LastOk { get; private set; }
 
     internal string LastDetail { get; private set; }
-    internal float LastAt { get; private set; } = -Number99;
+    internal float LastAt { get; private set; } = -LongAgo;
 
     /// The coil's 'down' for a handle axis: in the hand the world down across the handle; on a board the in-plane
     /// perpendicular that points down.
@@ -203,7 +203,8 @@ internal sealed class WhipCoil
         Vector3 shift = axis * ModSettings.WhipCoilDrop.Value;
         for (int i = 1; i < n; i++)
         {
-            Points[i] += shift * Mathf.Clamp01(i / Number4); // ease the shift in so the first bones stay attached
+            // ease the shift in so the first bones stay attached
+            Points[i] += shift * Mathf.Clamp01(i / ShiftEaseBones);
         }
 
         if (RuleLog.IsOn())

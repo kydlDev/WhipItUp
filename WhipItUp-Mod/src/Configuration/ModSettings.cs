@@ -22,7 +22,7 @@ namespace WhipItUp;
 /// </summary>
 internal static class ModSettings
 {
-    private const int Number2 = 2;
+    private const int SectionKeyPair = 2;
     private const float Epsilon6 = 1e-6f;
 
     // the studio light of the Viewer tab: brighter than KydlCore's default, because the weapons are dark
@@ -386,7 +386,7 @@ internal static class ModSettings
         // way)
         PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += SectionKeyPair)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             bool b;

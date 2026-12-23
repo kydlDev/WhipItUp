@@ -17,10 +17,10 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal static class MainMenuView
 {
-    private const int Number3000 = 3000;
+    private const int LayoutCheckForMs = 3000;
 
-    private const int Number400 = 400;
-    private const int Number600 = 600;
+    private const int LayoutCheckAfterMs = 400;
+    private const int LayoutCheckEveryMs = 600;
 
     /// Builds the window. `text` turns a text key into the shown text (game: the mod's localization, Unity: English);
     /// `weapons` is the list of all weapons (game: WeaponCatalog.Build, Unity: the preview's sample list); `startTab`
@@ -56,8 +56,8 @@ internal static class MainMenuView
                 {
                     body.ScrollTo(startScroll);
                     UiLog.Verbose("MainMenuView: body scrolled to " + startScroll + " UI px (preview start option)");
-                }).StartingIn(Number400).Every(Number600)
-                .ForDuration(Number3000); // repeated: the layout is not final at the first try
+                }).StartingIn(LayoutCheckAfterMs).Every(LayoutCheckEveryMs)
+                .ForDuration(LayoutCheckForMs); // repeated: the layout is not final at the first try
         }
 
         UiLog.Verbose("MainMenuView: built (" + (weapons != null ? weapons.Count : 0) + " weapon(s), " + tabs.Length +

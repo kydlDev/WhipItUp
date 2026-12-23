@@ -15,9 +15,9 @@ namespace WhipItUp.Ui;
 /// </summary>
 internal static class WeaponDetailsBuilder
 {
-    private const int Number6 = 6;
+    private const int GroupsWithAttack2 = 6;
 
-    private const int Number5 = 5;
+    private const int GroupsWithoutAttack2 = 5;
 
     private const string NumberFormat = "0.#";
     private const float SameWithin = 0.05f; // values closer than this look equal at the shown precision
@@ -63,7 +63,7 @@ internal static class WeaponDetailsBuilder
         Log(log, "WeaponDetailsBuilder: " + info + ": " + info.Groups.Count + " group(s) [" +
                  string.Join(", ", parts.ToArray()) + "], " + rows + " row(s), max quality " + q
                  + ", max column " + (info.HasMaxColumn ? "shown" : "not needed"));
-        return info.Groups.Count == (s.Attack2 != null ? Number6 : Number5);
+        return info.Groups.Count == (s.Attack2 != null ? GroupsWithAttack2 : GroupsWithoutAttack2);
     }
 
     private static DetailGroup General(WeaponStats s, Func<string, string> text)
