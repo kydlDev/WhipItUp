@@ -82,6 +82,7 @@
     "recipe-settings-live",
     "whip-attack-1",
     "whip-attack-2",
-    "large-30-creatures"
+    "large-30-no-bleeding",
+    "large-30-bleeding"
   ]
 }
