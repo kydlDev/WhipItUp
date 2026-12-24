@@ -3,32 +3,27 @@
 ## 2.0.4
 
 ### New
-- **Your own recipes.** Every weapon has recipe settings on the F6 page and in the config file: crafting station, station level, amount and materials (for example `LeatherScraps:10:5, Resin:2:1`). A change counts at once, without a restart. The default recipes are unchanged. Only an admin can change them; other players get the admin's values.
-- **Play it in your language.** The names, the tooltips, the Bleeding effect and the settings page (section names, setting names, descriptions) can be translated: copy `config/WhipItUp/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side. A line you leave out stays English, and so does the `.cfg` file itself.
+- **Your own recipes:** station, station level, amount and materials of every weapon are settings, for example `LeatherScraps:10:5, Resin:2:1`. A change counts at once. Only an admin can change them; the other players get the admin's values.
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/WhipItUp/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
 
 ### Fixed
-- The Details page showed the upgrade cost as one number ("+5 per upgrade"), but the game asks more for every next upgrade. It now shows what each upgrade really costs, for example `10 (upgrades: 5 / 10 / 20)`.
+- The Details page showed the upgrade cost as one number, but the game asks more for every next upgrade. It now shows what each upgrade really costs, for example `10 (upgrades: 5 / 10 / 20)`.
 - 3D view: the end of a long weapon was cut off at the left edge when the page opened. The whole weapon fits now, also while you turn it.
 - The text of the setting Enable Viewer said that it needs a restart. It works at once.
 
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer.
-- A creature has one bleeding at a time, also when a weapon of another KydlDev mod (Riding Crop) hits it. Damage and duration of the bleeding are unchanged.
-- The 3D view of the F6 page is the shared one of KydlCore now. You can turn, move, zoom and reset as before, and show the whip coiled or straight.
-- A whip in the hand no longer makes about 1 KB of garbage in every frame (lists and texts that were made new each time), so the game has less to clean up.
-- Taking the first whip in hand caused a tiny hitch, because its animations were prepared at that moment. They are prepared while your character loads now.
-- Costs less while you play: log lines that come in every frame are no longer prepared while the debug log is off. With the debug log on they are written now and then instead of in every frame, so the log stays readable.
-- Every caught error is written to the log with its exact error.
-- Works with a controller as before: the mod has no keys or menus of its own besides the game's attack buttons and the KY hub.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- A creature has one bleeding at a time, also when a weapon of another KydlDev mod (Riding Crop) hits it. Its damage and duration are unchanged.
+- The game runs smoother with a whip: no more garbage of about 1 KB per frame while you hold one, and no more tiny hitch when you take the first one in hand.
+- README: shorter.
 
 ### Testing
-- Unit tests: 163 passed (the tests of the 3D view moved to KydlCore with its code; 19 new ones compare every recipe, the rows of the details page and the log lines word for word).
-- Integration tests: 65 passed.
-- TestLab tests (in game with DrakesTestLab): the full suite of 20 tests per run, run 3 times in a row on the release build, all green (new: each of the two whip attacks hits a lox with a real swing; a whip and a flogger make a creature bleed five times, once a second and never twice at once; a changed recipe counts at once; thirty creatures bleed to death at the same time without slowing the game down), together with the performance mods FiresFixes, FiresEasyBakeMeshes and FiresGhettoNetworking.
-- Visual tests: 5 (pictures of the 5 hub pages General, Viewer, Details, Recipe and DebugLog, looked at in the test run: texts whole, nothing cut off).
-- Coverage of the testable code: 100%. Mutation testing (Stryker): 98.8% of the mutants are caught by the tests, in every file at least 93%.
-- Static analysis (SonarQube): no Medium or High issues.
+- Unit tests: 159 (4 of them check a rule with random values, FsCheck)
+- Integration tests: 65
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 98.4% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 6, all inside their time limits
+- TestLab tests: 20 in the suite; the runs in the game on this build are still to come
+- Visual tests: 5 (the F6 pages)
 
 ## 2.0.3
 

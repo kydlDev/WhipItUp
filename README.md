@@ -1,66 +1,45 @@
-#Note
-
-Mod requested by MissBeaHive from twitch.tv
-
 # WhipItUp
 
-Three new weapon families for Valheim, the **Paddle**, the **Flogger** and the **Whip**, each in seven colour ranks from the
-Meadows to the Mountains, plus a new **Whips** skill. The whip has its own animations, a lash that coils in your hand and snaps
-out when you attack, and a second attack that wraps the lash around an enemy and pulls it toward you.
+Three weapon families, the **Paddle**, the **Flogger** and the **Whip**, each in seven ranks from the Meadows to the Mountains and beyond, plus a new **Whips** skill.
+
+*Requested by MissBeaHive from twitch.tv.*
 
 ## Features
-- **21 craftable weapons**: Paddle, Flogger and Whip in seven ranks (V1 to V7), each rank with its own colours and name.
-- **Paddle** (Clubs skill): blunt damage. Attack 2 is a heavy back-handed swing with a wrist roll (x2.5 damage).
-- **Flogger** (Whips skill): slash damage plus bleeding (5 s). Attack 2 is a heavy overhead strike (x2.5 damage).
-- **Whip** (Whips skill): slash damage plus bleeding, and almost twice the reach of a club (4.8 m).
-  - Attack 1 is a three-hit combo with its own animations: side flick, backhand and an overhand finisher (x2 damage).
-  - Attack 2 wraps the lash around the enemy's body and pulls it toward you (x2 damage, 5 m).
-  - The lash coils in your hand while idle, cracks at full extension, and hit sounds play once per swing.
-- **Whips skill**: a new skill that levels with the flogger and the whip.
-- **Weapon viewer (KY hub, F6)**: look at every weapon in 3D (rotate, pan, zoom; the whip coiled or straight) and read its stats,
-  attacks and recipe for every quality level.
+- **Paddle** (Clubs skill): blunt damage. Second attack: a heavy back-handed swing (x2.5).
+- **Flogger** (Whips skill): slash damage and bleeding. Second attack: a heavy overhead strike (x2.5).
+- **Whip** (Whips skill): slash damage, bleeding and almost twice the reach of a club (4.8 m). A three-hit combo with its own animations; the last hit deals double damage. Second attack: the lash wraps around an enemy up to 5 m away and pulls it to you (x2).
+- **Bleeding:** once a second for 5 seconds; armour and resistances do not reduce it. A creature has one bleeding at a time, also when a weapon of another KydlDev mod hits it.
+- **Weapon viewer (F6):** every weapon in 3D, with its stats, attacks and costs.
 
 ## Weapons
-All weapons: max quality 4, +6 damage per level, durability 200 to 500 (+40 per level).
 
-| Rank | Station | Paddle (blunt) | Flogger / Whip (slash + bleed per s) | Materials to craft (upgrade to quality 2 / 3 / 4) |
-|------|---------|----------------|--------------------------------------|--------------------------|
-| V1 | Workbench 1 | 30 | 20 + 10 | 10 Leather scraps (5/10/20), 2 Resin (1/2/4), 5 Wood (3/6/12), 6 Tin (2/2/2) |
-| V2 | Workbench 2 | 40.5 | 28 + 12.5 | 10 Deer hide (5/10/20), 2 Bronze (1/2/4), 5 Fine wood (3/6/12), 6 Copper (2/2/2) |
-| V3 | Forge 1 | 54.8 | 39.2 + 15.6 | 10 Bear hide (5/10/20), 2 Surtling core (1/2/4), 5 Core wood (3/6/12), 6 Bronze (2/2/2) |
-| V4 | Forge 2 | 74.4 | 54.9 + 19.5 | 10 Wolf pelt (5/10/20), 2 Obsidian (1/2/4), 5 Fine wood (3/6/12), 6 Iron (2/2/2) |
-| V5 | Forge 3 | 101.3 | 76.8 + 24.4 | 10 Lox pelt (5/10/20), 2 Tar (1/2/4), 5 Ancient bark (3/6/12), 6 Black metal (2/2/2) |
-| V6 | Black forge 1 | 138.1 | 107.6 + 30.5 | 10 Asksvin hide (5/10/20), 2 Charred bone (1/2/4), 5 Blackwood (3/6/12), 6 Flametal (2/2/2) |
-| V7 | Black forge 2 | 188.7 | 150.6 + 38.2 | 10 Moose hide (5/10/20), 2 Seal hide (1/2/4), 5 Frostwood (3/6/12), 6 Gold (2/2/2) |
+| Rank | Station | Paddle | Flogger / Whip (slash + bleed per second) | Materials |
+|---|---|--:|--:|---|
+| V1 | Workbench 1 | 30 | 20 + 10 | 10 Leather scraps, 2 Resin, 5 Wood, 6 Tin |
+| V2 | Workbench 2 | 40.5 | 28 + 12.5 | 10 Deer hide, 2 Bronze, 5 Fine wood, 6 Copper |
+| V3 | Forge 1 | 54.8 | 39.2 + 15.6 | 10 Bear hide, 2 Surtling core, 5 Core wood, 6 Bronze |
+| V4 | Forge 2 | 74.4 | 54.9 + 19.5 | 10 Wolf pelt, 2 Obsidian, 5 Fine wood, 6 Iron |
+| V5 | Forge 3 | 101.3 | 76.8 + 24.4 | 10 Lox pelt, 2 Tar, 5 Ancient bark, 6 Black metal |
+| V6 | Black forge 1 | 138.1 | 107.6 + 30.5 | 10 Asksvin hide, 2 Charred bone, 5 Blackwood, 6 Flametal |
+| V7 | Black forge 2 | 188.7 | 150.6 + 38.2 | 10 Moose hide, 2 Seal hide, 5 Frostwood, 6 Gold |
 
-The F6 menu shows the exact numbers of every weapon at every quality level.
+Up to quality 4, +6 damage and +40 durability per level (durability 200 to 500). The Details tab in F6 shows what each upgrade costs.
 
-## How to use
-- Craft the weapons at the workbench, forge or black forge (see the table); they show up once you know the materials.
-- Press **F6** to open the KY hub (KydlCore); the WhipItUp tabs hold the weapon viewer, the details and the settings.
+## Settings
+Press **F6** and pick WhipItUp, or edit `BepInEx/config/com.kydldev.WhipItUp.cfg`.
 
-## Configuration
-`BepInEx/config/com.kydldev.WhipItUp.cfg` (or the in-game configuration manager):
+| Setting | Default | What it does |
+|---|---|---|
+| Enable Mod | true | The whole mod, also while playing |
+| Enable Paddle, Enable Flogger, Enable Whip | true | One weapon family (needs a game restart) |
+| Enable Viewer | true | The viewer and details tabs |
+| Recipe - (each weapon) | see the table | Station, station level, amount and materials (admin only, applies at once) |
+| DebugLog / Enable | false | Detailed log lines for bug reports |
 
-| Section | Setting | Default | What it does |
-|---------|---------|---------|--------------|
-| General | Enable Mod | true | Switches the whole mod on / off while playing |
-| General | Enable Paddle | true | Paddle family (restart the game after changing) |
-| General | Enable Flogger | true | Flogger family and the Whips skill (restart the game after changing) |
-| General | Enable Whip | true | Whip family and the Whips skill (restart the game after changing) |
-| General | Enable Viewer | true | Weapon viewer and details tabs in the KY hub |
-| DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
-| Recipe - (each weapon) | Crafting station, Station level, Amount, Resources | the table above | One section per weapon: where it is crafted and what it costs (`Resources` is a list like `Leather scraps:10, Resin:2`) (admin only) |
-
-Each recipe section has `Crafting station`, `Station level`, `Amount` and `Resources` (a list like `Wood:10, Stone:5`; an item name or its prefab name). Only an admin can change them; other players get the admin's values. Changes apply while the game runs, to the open build menu too. The materials in the Weapons table are the defaults.
-
-Edits to the file are picked up while the game runs.
+Materials are written as `LeatherScraps:10:5, Resin:2:1`: prefab name, amount to craft, amount to upgrade. The FAQ on the mod page explains it in full.
 
 ## Multiplayer
-Every player (and the server) needs WhipItUp and KydlCore, and the versions must match exactly (the mod checks this on connect). Weapons and the Whips skill are shared world state, so a player without the mod cannot join.
-
-## Bug reports
-Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
+Every player and the server need WhipItUp and KydlCore, in exactly the same version.
 
 ---
 
