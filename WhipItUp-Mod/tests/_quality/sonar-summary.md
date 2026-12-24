@@ -1,25 +1,24 @@
 # SonarQube WhipItUp - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 23:46:06, http://localhost:9000/dashboard?id=WhipItUp
+Run 2026-12-23 23:56:29, http://localhost:9000/dashboard?id=WhipItUp
 
 | Measure | Value |
 |---|---|
 | branch_coverage | 98.7 |
 | bugs | 0 |
-| code_smells | 44 |
+| code_smells | 43 |
 | coverage | 99.6 |
 | duplicated_lines_density | 0.2 |
 | line_coverage | 100.0 |
-| ncloc | 7968 |
+| ncloc | 7970 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 1.0 |
 | sqale_rating | 1.0 |
 | vulnerabilities | 0 |
 
-## Open issues (44), most severe first
+## Open issues (43), most severe first
 
-- [BLOCKER CODE_SMELL] WhipItUp-Mod/src/Bootstrap/ModInstaller.cs :56 - Correct this '&' to '&&' and extract the right operand to a variable if it should always be evaluated. (csharpsquid:S2178)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Features/Whip/Infrastructure/WhipAnimations.cs :88 - Loop should be simplified by calling Select(kv => kv.Value) (csharpsquid:S3267)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Shared/Sounds/WeaponSounds.cs :85 - Define a constant instead of using this literal 'WeaponSounds: '' 4 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] WhipItUp-Mod/src/Configuration/ModSettings.cs :106 - Define a constant instead of using this literal 'Flogger' 6 times. (csharpsquid:S1192)
