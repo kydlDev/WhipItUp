@@ -1,0 +1,19 @@
+{
+  "name": "slap-on-time",
+  "description": "The slap of a flogger and of a whip is heard at the moment of the hit: the sound starts at its impact, not at its lead-in, also in the copy the game makes",
+  "timeout": 45,
+  "steps": [
+    { "do": "hook", "name": "whipitup.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "whipitup.slap.play", "args": { "weapon": "flogger" }, "regex": "^prefab (0\\.[1-9]\\d\\d) s, copy \\1 s$", "label": "the copy of the flogger slap keeps its start" },
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.slap.atImpact", "expect": true }, "timeout": 0.5 },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "whipitup.slap.play", "args": { "weapon": "whip" }, "regex": "^prefab (0\\.[1-9]\\d\\d) s, copy \\1 s$", "label": "the copy of the whip slap keeps its start" },
+    { "do": "wait", "until": { "check": "hook", "name": "whipitup.slap.atImpact", "expect": true }, "timeout": 0.5 },
+    { "do": "wait", "seconds": 2 }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "logContains", "source": "WhipItUp", "text": "jumped to 0.2" },
+    { "check": "noErrors", "source": "WhipItUp" }
+  ]
+}

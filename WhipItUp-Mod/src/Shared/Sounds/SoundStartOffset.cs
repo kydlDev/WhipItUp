@@ -18,7 +18,10 @@ internal sealed class SoundStartOffset : MonoBehaviour
     private const float EndMargin = 0.01f;
     private const int MaxWaitFrames = 10;
 
+    /// <summary>Where the clip starts (s); serialized, so the copies the game makes of the prefab keep it.</summary>
+    [SerializeField]
     internal float StartSeconds;
+
     private int _frames;
     private AudioSource[] _sources;
 
