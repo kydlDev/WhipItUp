@@ -38,6 +38,8 @@ Press **F6** and pick WhipItUp, or edit `BepInEx/config/com.kydldev.WhipItUp.cfg
 
 Materials are written as `LeatherScraps:10:5, Resin:2:1`: prefab name, amount to craft, amount to upgrade. The FAQ on the mod page explains it in full.
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Every player and the server need WhipItUp and KydlCore, in exactly the same version.
 
